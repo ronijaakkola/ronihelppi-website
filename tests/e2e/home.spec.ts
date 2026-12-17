@@ -42,6 +42,12 @@ test.describe('Home Page', () => {
   const rowProjects = (page: import('@playwright/test').Page, list: string) =>
     page.locator(list).first().locator('li > a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
 
+  // The order a visitor sees is the order of the pictures. Comparing projects
+  // alone is not enough: each project has several pictures, so two different
+  // orders can share one sequence of projects.
+  const rowPictures = (page: import('@playwright/test').Page, list: string) =>
+    page.locator(list).first().locator('li > a img').evaluateAll((images) => images.map((img) => img.getAttribute('src')));
+
   // Every card's next two cards come from other projects, also across the loop
   const expectSpreadOut = (row: (string | null)[]) => {
     row.forEach((href, i) => {
@@ -62,8 +68,8 @@ test.describe('Home Page', () => {
       expectSpreadOut(row);
       // The second copy, which carries the loop, is in the same order
       expect(await rowProjects(page, '.marquee-set[aria-hidden]')).toEqual(row);
-      orders.push(row.join());
-      orders.push((await rowProjects(page, '.swipe-track')).join());
+      orders.push((await rowPictures(page, '.marquee-set')).join());
+      orders.push((await rowPictures(page, '.swipe-track')).join());
     }
     expect(orders[0], 'moving row').not.toBe(orders[2]);
     expect(orders[1], 'swipe row').not.toBe(orders[3]);
