@@ -128,6 +128,10 @@ No `if (count > 1)` guards around assertions, and no assertions on authored pros
 Mount detection in shared Lab specs and `lab:record` waits on `STAGE_READY` from `src/lab/stage-contract.mjs`, never on which elements a demo renders.
 **Why:** "a `button` is visible" timed out on the input-only expanding-search demo (#125).
 
+### Random outcomes are compared by what the visitor sees
+A test that checks two random picks differ compares the rendered result (which pictures, in which order), not a stand-in such as the project links, which can coincide while the result differs.
+**Why:** the home row's "new order every visit" test compared project links and failed on about one build in six (#147).
+
 ### Short accessible names use `exact: true`
 `getByRole` with a short name inside a container that renders content text passes `exact: true`.
 **Why:** `{ name: 'Search' }` also matched a result row and failed strict mode (#125).
