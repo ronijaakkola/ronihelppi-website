@@ -763,13 +763,51 @@ ol {
   text-decoration-color: var(--color-accent-line);
 }
 
-/* A link to another site gets a small arrow. The link is one atomic box, so
-   the punctuation after it (rehype-external-link-punctuation) can't wrap away
-   from it (tests/e2e/typography.spec.ts). */
+/* A link to another site gets a small arrow after its last word. It is drawn
+   as the link's background: an inline box's background runs as one strip
+   across all its lines (box-decoration-break: slice), so `right` is the end
+   of the last line, and the end padding only exists there. The link stays
+   inline, so it wraps like the text around it, and no box sits between its
+   last word and the punctuation after it (rehype-external-link-punctuation),
+   which therefore can't wrap away. */
+:root {
+  --external-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E");
+  --external-arrow-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f4f0' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='light'] {
+  --external-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23625e56' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E");
+  --external-arrow-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1b18' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E");
+}
+
 :is(.prose-content a[href^='http'], .contact-external-link) {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+  padding-right: 1.05em;
+  background: var(--external-arrow) right 0.05em center / 0.9em 0.9em no-repeat;
+  transition: color 120ms ease, text-decoration-color 120ms ease, background-position 150ms var(--ease-out);
+}
+
+:is(.prose-content a[href^='http'], .contact-external-link):hover,
+:is(.prose-content a[href^='http'], .contact-external-link):focus-visible {
+  background-image: var(--external-arrow-hover);
+}
+
+/* The arrow nudges up and to the right; hover only where it can't stick */
+:is(.prose-content a[href^='http'], .contact-external-link):focus-visible {
+  background-position: right 0 center;
+  background-position-y: calc(50% - 1px);
+}
+
+@media (hover: hover) {
+  :is(.prose-content a[href^='http'], .contact-external-link):hover {
+    background-position: right 0 center;
+    background-position-y: calc(50% - 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.prose-content a[href^='http'], .contact-external-link) {
+    transition: none;
+  }
 }
 
 .external-link-group {
@@ -778,40 +816,6 @@ ol {
 
 .external-link-group > a {
   white-space: normal;
-}
-
-:is(.prose-content a[href^='http'], .contact-external-link)::after {
-  content: '';
-  display: inline-block;
-  width: 0.9em;
-  height: 0.9em;
-  flex-shrink: 0;
-  background-color: var(--color-text-muted);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E") center / contain no-repeat;
-  transition: transform 150ms var(--ease-out), background-color 120ms ease;
-}
-
-:is(.prose-content a[href^='http'], .contact-external-link):hover::after,
-:is(.prose-content a[href^='http'], .contact-external-link):focus-visible::after {
-  background-color: var(--color-text);
-}
-
-:is(.prose-content a[href^='http'], .contact-external-link):focus-visible::after {
-  transform: translate(1px, -1px);
-}
-
-@media (hover: hover) {
-  :is(.prose-content a[href^='http'], .contact-external-link):hover::after {
-    transform: translate(1px, -1px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :is(.prose-content a[href^='http'], .contact-external-link)::after {
-    transition: none;
-    transform: none !important;
-  }
 }
 
 /* Inline code: its own soft background */
@@ -1429,9 +1433,3 @@ button:focus-visible,
   overflow: hidden;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .contact-external-link::after {
-    transition: none;
-    transform: none !important;
-  }
-}
