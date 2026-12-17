@@ -38,6 +38,10 @@ Text that steps back (an inactive logo, a muted label) takes `--color-text-muted
 
 ## CSS and layout
 
+### Phone overrides keep the design's alignment
+A breakpoint rule that changes size or spacing leaves alignment (`justify-content`, `text-align`) as the design's frames set it at every width. Change alignment only where the design's phone frame does.
+**Why:** project link buttons were centred in the desktop facts card but switched to left-aligned on phones, which the phone frame doesn't do; the user spotted it (#147).
+
 ### A pattern fix covers every occurrence
 When a diff fixes a CSS pattern (clipping, borders, stagger delays), `src/` is searched for the same pattern and every copy is fixed in the same change.
 **Why:** `overflow: hidden` clipping focus outlines was fixed on some pages and the user found it on three more; #109 and #110 fixed article borders and left the cards broken.
