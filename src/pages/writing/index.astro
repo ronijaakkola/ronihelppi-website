@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostListItem from '../../components/PostListItem.astro';
-import SectionHeading from '../../components/SectionHeading.astro';
-import Divider from '../../components/Divider.astro';
+import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { getTitleFromEntry } from '../../utils/title';
 import { sortByDateDesc } from '../../utils/sortByDate';
@@ -32,85 +31,64 @@ const schemas = [
 >
   <main id="main-content" class="main">
     <div class="layout">
-      <div class="prose">
-        <div class="content">
-          <header class="page-header">
-            <h1 class="page-title">Writing<span class="visually-hidden"> on Design & Technology</span></h1>
-            <div class="intro">
-              <p>
-                This is the part of the site where I work ideas out in public. Expect notes on design, software, AI tooling, and the weirdly productive space where those overlap.
-              </p>
-              <p>
-                If you prefer feeds to social apps, you can follow along via <a href="/rss.xml">RSS</a>.
-              </p>
-            </div>
-          </header>
-          <Divider class="intro-divider" />
-          <section class="posts-section">
-            <div class="posts-list">
-              {posts.map((post) => (
-                <PostListItem
-                  title={getTitleFromEntry(post)}
-                  date={post.data.date}
-                  href={`/writing/${post.id}`}
-                  description={post.data.description}
-                />
-              ))}
-            </div>
-          </section>
-        </div>
-      </div>
+      <header class="page-header">
+        <h1 class="page-title">Writing<span class="visually-hidden"> on Design & Technology</span></h1>
+        <p class="page-intro intro">
+          This is the part of the site where I work ideas out in public. Expect notes on design, software, AI tooling, and the weirdly productive space where those overlap.
+        </p>
+        <a href="/rss.xml" class="button rss-button">
+          Follow via RSS
+          <Icon name="rss" />
+        </a>
+      </header>
+      <ul class="posts-list">
+        {posts.map((post) => (
+          <li>
+            <PostListItem
+              title={getTitleFromEntry(post)}
+              date={post.data.date}
+              href={`/writing/${post.id}`}
+              description={post.data.description}
+              titleStyle="display"
+            />
+          </li>
+        ))}
+      </ul>
     </div>
   </main>
 </BaseLayout>
 
 <style>
-  .content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-md);
-  }
-
   .page-header {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-sm);
+    align-items: flex-start;
+    gap: 24px;
+    padding-bottom: 64px;
   }
 
-  :global(.intro-divider) {
-    margin-block: var(--gap-2xs);
-  }
-
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-xs);
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body-tight);
-    line-height: var(--leading-body);
-    color: var(--color-text-secondary);
-    max-width: 40rem;
-  }
-
-  .intro a {
-    color: var(--color-text-secondary);
-    text-decoration-line: underline;
-  }
-
-  .intro a:hover,
-  .intro a:focus-visible {
-    color: var(--color-text-primary);
-  }
-
-  .posts-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-md);
+  .rss-button {
+    margin-top: 4px;
   }
 
   .posts-list {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-lg);
+    margin-top: -24px;
+  }
+
+  @media (max-width: 600px) {
+    .page-header {
+      gap: 20px;
+      padding-bottom: 40px;
+    }
+
+    .rss-button {
+      height: 44px;
+    }
+
+    .posts-list {
+      margin-top: -16px;
+    }
   }
 </style>

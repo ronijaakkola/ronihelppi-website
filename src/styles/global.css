@@ -1070,7 +1070,9 @@ ol {
   line-height: 26px;
   color: var(--shiki-foreground);
   overflow-x: auto;
-  white-space: pre;
+  /* Prompts and commands wrap rather than scroll sideways */
+  white-space: pre-wrap;
+  word-break: break-word;
   tab-size: 2;
 }
 
@@ -1139,6 +1141,11 @@ ol {
 
 .code-copy-btn.label-swapping {
   filter: blur(2px);
+}
+
+.code-copy-btn.is-copied::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.75 12.9C6.6 14 8 15.6 9.2 17.5C11.6 12.9 14.8 9.3 19.25 6.5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.75 12.9C6.6 14 8 15.6 9.2 17.5C11.6 12.9 14.8 9.3 19.25 6.5'/%3E%3C/svg%3E");
 }
 
 .code-block-wrapper:hover .code-copy-btn,

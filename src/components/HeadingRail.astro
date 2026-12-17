@@ -12,7 +12,7 @@ const { headings } = Astro.props;
   headings.length > 0 && (
     <nav class="heading-rail" aria-label="On this page" data-heading-rail>
       <ol class="heading-rail-list" role="list">
-        {headings.map((heading, i) => (
+        {headings.map((heading) => (
           <li class="heading-rail-item">
             <a
               href={`#${heading.slug}`}
@@ -20,7 +20,6 @@ const { headings } = Astro.props;
               data-rail-link={heading.slug}
             >
               <span class="heading-rail-tick" aria-hidden="true" />
-              <span class="heading-rail-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <span class="heading-rail-text">{heading.text}</span>
             </a>
           </li>
@@ -47,7 +46,7 @@ const { headings } = Astro.props;
   .heading-rail {
     display: none;
     position: fixed;
-    left: var(--gap-lg);
+    left: 24px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 20;
@@ -62,8 +61,8 @@ const { headings } = Astro.props;
     position: absolute;
     inset: 0;
     z-index: -1;
-    border-radius: var(--radius-md);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
     opacity: 0;
     transition: opacity 0.2s ease;
     pointer-events: none;
@@ -85,12 +84,12 @@ const { headings } = Astro.props;
     flex-direction: column;
     gap: 0;
     margin: 0;
-    padding: var(--gap-2xs);
+    padding: 12px;
     list-style: none;
     max-height: 80vh;
     overflow: hidden;
-    border: 0.5px solid transparent;
-    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    border-radius: 24px;
     background: transparent;
     transition:
       background-color 0.2s ease,
@@ -99,13 +98,12 @@ const { headings } = Astro.props;
 
   .heading-rail:hover .heading-rail-list,
   .heading-rail:focus-within .heading-rail-list {
-    background: var(--color-bg);
-    border-color: var(--color-border);
+    background: var(--color-surface);
+    border-color: var(--color-line);
     overflow-y: auto;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .heading-rail-number,
     .heading-rail-text {
       transform: none;
     }
@@ -118,10 +116,12 @@ const { headings } = Astro.props;
   .heading-rail-link {
     display: flex;
     align-items: center;
-    padding: 2px var(--gap-3xs);
-    border-radius: var(--radius-sm);
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 12px;
     text-decoration: none;
-    color: var(--color-text-secondary);
+    color: var(--color-text-muted);
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   .heading-rail-tick {
@@ -129,19 +129,17 @@ const { headings } = Astro.props;
     /* Layout width is the ACTIVE size; inactive ticks paint at half width via
        scaleX so the grow/shrink runs on the GPU (animating `width` re-runs
        layout on every scroll-spy change) and labels align across rows. */
-    width: 28px;
-    height: 2px;
-    border-radius: 1px;
-    background: var(--color-divider);
-    transform: scaleX(0.5);
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-text) 25%, transparent);
+    transform: scaleX(0.584);
     transform-origin: left center;
     transition:
       transform 0.2s var(--ease-out),
       background-color 0.25s ease;
   }
 
-  /* The section number ("01", "02" …), mirroring the inline TOC. Like the text
-     it is clipped away when collapsed and revealed on hover/focus. */
   /* The label reveal. Width/margin never animate per-frame — they SNAP (0s
      duration) so the scroll-spy layout stays cheap. The visible motion is
      opacity + a small translateX slide, entirely on the GPU. What makes both
@@ -158,37 +156,6 @@ const { headings } = Astro.props;
        is invisible and the eye only ever sees a clean fade-out, never a clip.
 
      prefers-reduced-motion drops all of this to an instant snap (see below). */
-  .heading-rail-number {
-    flex-shrink: 0;
-    max-width: 0;
-    margin-left: 0;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateX(-4px);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    letter-spacing: var(--tracking-small);
-    line-height: 1.4;
-    color: var(--color-text-secondary);
-    transition:
-      opacity 0.2s var(--ease-out),
-      transform 0.2s var(--ease-out),
-      max-width 0s linear 0.2s,
-      margin-left 0s linear 0.2s;
-  }
-
-  .heading-rail:hover .heading-rail-number,
-  .heading-rail:focus-within .heading-rail-number {
-    max-width: 3ch;
-    margin-left: var(--gap-2xs);
-    opacity: 1;
-    transform: translateX(0);
-    transition:
-      opacity 0.2s var(--ease-out),
-      transform 0.2s var(--ease-out),
-      max-width 0s linear 0s,
-      margin-left 0s linear 0s;
-  }
 
   .heading-rail-text {
     max-width: 0;
@@ -199,8 +166,7 @@ const { headings } = Astro.props;
     opacity: 0;
     transform: translateX(-4px);
     font-family: var(--font-sans);
-    font-size: var(--text-code);
-    letter-spacing: var(--tracking-small);
+    font-size: 14px;
     line-height: 1.4;
     color: inherit;
     transition:
@@ -212,8 +178,8 @@ const { headings } = Astro.props;
 
   .heading-rail:hover .heading-rail-text,
   .heading-rail:focus-within .heading-rail-text {
-    max-width: 220px;
-    margin-left: var(--gap-2xs);
+    max-width: 300px;
+    margin-left: 12px;
     opacity: 1;
     transform: translateX(0);
     transition:
@@ -226,35 +192,37 @@ const { headings } = Astro.props;
   /* In-view section (the scroll-spy script sets aria-current="location").
      The active line turns white and gently grows in length. */
   .heading-rail-link[aria-current='location'] {
-    color: var(--color-text-primary);
+    color: var(--color-text);
+    font-weight: 500;
   }
 
   .heading-rail-link[aria-current='location'] .heading-rail-tick {
     transform: scaleX(1);
-    background: var(--color-text-primary);
+    background: var(--color-accent-line);
   }
 
   /* Match the site's hover/focus feedback convention */
+  /* Pointed at: a soft background and the line turns white */
   .heading-rail-link:hover,
   .heading-rail-link:focus-visible {
-    color: var(--color-text-primary);
+    color: var(--color-text);
+    background: var(--color-surface-raised);
   }
 
   .heading-rail-link:hover .heading-rail-tick,
   .heading-rail-link:focus-visible .heading-rail-tick {
-    background: var(--color-text-primary);
+    background: var(--color-text);
   }
 
   .heading-rail-link:focus-visible {
-    outline: 2px solid var(--color-text-primary);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .heading-rail::after,
     .heading-rail-list,
     .heading-rail-tick,
-    .heading-rail-number,
     .heading-rail-text {
       transition: none;
     }
@@ -266,8 +234,8 @@ const { headings } = Astro.props;
   import { onPage } from '../utils/page-lifecycle';
 
   // Roughly the reading focus line: a section becomes "current" once its heading
-  // has scrolled to within this many pixels of the viewport top. The header is
-  // not sticky on desktop, so a small offset is enough.
+  // has scrolled to within this many pixels of the viewport top, just below
+  // the sticky nav.
   const ACTIVATION_OFFSET = 140;
 
   interface TrackedHeading {
