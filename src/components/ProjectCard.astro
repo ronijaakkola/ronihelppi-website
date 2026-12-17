@@ -74,10 +74,13 @@ const position = showcase?.position;
     background: var(--color-surface);
   }
 
+  /* Rounded itself, not only clipped by the frame: during the cover morph the
+     browser draws the picture outside its frame, so the clip doesn't apply */
   .project-card-media :global(.project-card-image) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: inherit;
     transition: transform 400ms var(--ease-out);
   }
 

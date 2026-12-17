@@ -46,3 +46,18 @@ export function pickActiveHeadingId(
   }
   return activeId;
 }
+
+/**
+ * Whether the reader has reached the article's first section: its heading is at
+ * or above the activation line, or the page is scrolled to the bottom (a page too
+ * short to scroll the heading that far). The rail shows only from there on, so it
+ * stays out of the way over the post's title and cover picture.
+ */
+export function hasReachedFirstHeading(
+  headings: HeadingPosition[],
+  offset: number,
+  atBottom = false
+): boolean {
+  if (headings.length === 0) return false;
+  return atBottom || headings[0].top - offset <= 0;
+}

@@ -663,7 +663,6 @@ ol {
   font-weight: 500;
   letter-spacing: var(--tracking-display);
   color: var(--color-text);
-  scroll-margin-top: calc(var(--header-height-scrolled) + 16px);
 }
 
 .prose-content h2 {
@@ -690,10 +689,6 @@ ol {
 
 .prose-content > :first-child {
   margin-top: 0;
-}
-
-.prose-content :is(h1, h5, h6) {
-  scroll-margin-top: calc(var(--header-height-scrolled) + 16px);
 }
 
 /* Heading anchors: a link icon on hover or keyboard focus */
@@ -1209,8 +1204,9 @@ ol {
   background: var(--color-surface);
 }
 
+/* Spaced like the article's other cards (code, figures) */
 .prose-content .toc-card {
-  margin-block: 8px 12px;
+  margin-block: calc(var(--block-gap) + 8px);
 }
 
 .toc-header {

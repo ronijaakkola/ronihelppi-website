@@ -141,7 +141,8 @@
     height: auto;
     object-fit: contain;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    /* Same corners as the picture in the article (global.css) */
+    border-radius: var(--radius-card);
     opacity: 0;
     transform: scale(0.95);
     cursor: zoom-out;
@@ -235,7 +236,14 @@
   :global(.lightbox-trigger:focus-visible) {
     outline: 2px solid var(--color-text-primary);
     outline-offset: 2px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
+  }
+
+  @media (max-width: 600px) {
+    .lightbox-image,
+    :global(.lightbox-trigger:focus-visible) {
+      border-radius: 20px;
+    }
   }
 
   /* Reduced motion */

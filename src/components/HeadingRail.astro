@@ -51,6 +51,17 @@ const { headings } = Astro.props;
     transform: translateY(-50%);
     z-index: 20;
     max-height: 80vh;
+    /* Faded out until the reader reaches the first heading (the script sets
+       data-shown); keyboard focus brings it back anywhere on the page. */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .heading-rail[data-shown],
+  .heading-rail:focus-within {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   /* Hover shadow lives on a pseudo whose opacity animates (composite-only)
@@ -230,7 +241,7 @@ const { headings } = Astro.props;
 </style>
 
 <script>
-  import { pickActiveHeadingId, type HeadingPosition } from '../utils/heading-rail';
+  import { pickActiveHeadingId, hasReachedFirstHeading, type HeadingPosition } from '../utils/heading-rail';
   import { onPage } from '../utils/page-lifecycle';
 
   // Roughly the reading focus line: a section becomes "current" once its heading
@@ -368,12 +379,12 @@ const { headings } = Astro.props;
       endSuppression();
     }
 
+    // Narrowed copy: TypeScript doesn't carry the null check above into the
+    // hoisted update() below
+    const shownRail = rail;
     let ticking = false;
     function update() {
       ticking = false;
-      // Manual scrolling still tracks the active heading; only the programmatic
-      // click-scroll is ignored, until it settles.
-      if (suppressSpy) return;
       const positions: HeadingPosition[] = tracked.map((item) => ({
         id: item.id,
         top: item.heading.getBoundingClientRect().top,
@@ -383,6 +394,13 @@ const { headings } = Astro.props;
       const atBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 2;
+      shownRail.toggleAttribute(
+        'data-shown',
+        hasReachedFirstHeading(positions, ACTIVATION_OFFSET, atBottom)
+      );
+      // Manual scrolling still tracks the active heading; only the programmatic
+      // click-scroll is ignored, until it settles.
+      if (suppressSpy) return;
       setActive(pickActiveHeadingId(positions, ACTIVATION_OFFSET, atBottom));
     }
     function onScroll() {

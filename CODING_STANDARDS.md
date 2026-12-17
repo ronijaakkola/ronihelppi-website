@@ -66,6 +66,14 @@ Either a container or its children animate in, not both.
 `clip-path` shapes on view-transition snapshots give positions and radii in `%`.
 **Why:** a px `circle()` covered only half the screen on 2x displays, so the theme wipe stalled mid-way; it was misdiagnosed twice as easing (#116).
 
+### An element with a `view-transition-name` carries its own radius
+A morphing picture inside a rounded, clipping frame gets `border-radius: inherit` itself. During the transition the browser draws it outside the frame's clip.
+**Why:** project card pictures showed square corners for the whole page transition, then snapped round; the user spotted it (#147).
+
+### Anchor jumps are offset in one place
+The sticky-nav clearance is `scroll-padding-top` on `html`; elements don't add their own `scroll-margin-top` on top of it. A scroll-spy's activation line sits below where a jump lands.
+**Why:** headings carried both offsets, so a rail jump landed below the spy's line and the previous section lit up (#147).
+
 ### Visibility of primary content has a non-`:has()` path
 Content that must become visible (a demo under its poster) is revealed by a state the script sets directly, with `:has()` as an enhancement at most.
 **Why:** a `:has()`-only poster fade would leave the demo covered forever where `:has()` is unsupported (#133 review).

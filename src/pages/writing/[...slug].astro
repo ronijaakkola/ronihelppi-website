@@ -323,7 +323,7 @@ const schemas = [
   .related-post :global(.related-post-arrow) {
     flex-shrink: 0;
     color: var(--color-text-muted);
-    transition: color 150ms ease, transform 200ms var(--ease-out);
+    transition: color 150ms ease;
   }
 
   .related-post:hover,
@@ -334,16 +334,6 @@ const schemas = [
   .related-post:hover :global(.related-post-arrow),
   .related-post:focus-visible :global(.related-post-arrow) {
     color: var(--color-text);
-  }
-
-  .related-post:focus-visible :global(.related-post-arrow) {
-    transform: translateX(3px);
-  }
-
-  @media (hover: hover) {
-    .related-post:hover :global(.related-post-arrow) {
-      transform: translateX(3px);
-    }
   }
 
   .related-post:active {

@@ -13,8 +13,8 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
 ---
 
 <header class="header">
-  <!-- The bar is fixed; .header keeps its full height in the flow, so the bar
-       can shrink on scroll without moving the page. -->
+  <!-- The bar is fixed and compact; .header keeps the page's top spacing in
+       the flow. -->
   <div class="nav-bar">
     <div class="nav">
       <a href="/" class="logo" aria-label="Roni Helppi, home">Roni Helppi</a>
@@ -94,16 +94,20 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     position: fixed;
     inset: 0 0 auto;
     z-index: 50;
-    height: var(--header-height);
+    height: var(--header-height-scrolled);
     padding-inline: var(--nav-gutter);
     display: flex;
     align-items: center;
     view-transition-name: header;
-    transition: height 300ms var(--ease-out);
+    transition: transform 250ms var(--ease-out);
   }
 
-  :global(html[data-scrolled]) .nav-bar {
-    height: var(--header-height-scrolled);
+  /* Out of the way while reading: the bar and its dimmed edge slide up off
+     the screen (the script sets data-nav-hidden). Never while the menu is
+     open or closing. */
+  :global(html[data-nav-hidden]) .header:not(.menu-open, .menu-closing) .nav-bar,
+  :global(html[data-nav-hidden]) .header:not(.menu-open, .menu-closing) ~ .edge-top {
+    transform: translateY(-100%);
   }
 
   ::view-transition-old(header),
@@ -113,6 +117,12 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     animation: none !important;
     opacity: 1 !important;
     mix-blend-mode: normal !important;
+  }
+
+  /* The bar is see-through, so the old page's snapshot would show under the
+     live one while it changes height. The live bar alone is the header. */
+  ::view-transition-old(header) {
+    opacity: 0 !important;
   }
 
   /* A theme toggle captures the whole viewport as one snapshot, so the reveal
@@ -318,7 +328,9 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     inset-inline: 0;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 250ms ease;
+    transition:
+      opacity 250ms ease,
+      transform 250ms var(--ease-out);
   }
 
   /* Blur on ::before (masked to the very edge), dim on ::after */
@@ -329,30 +341,21 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     inset: 0;
   }
 
+  /* A band exactly the bar's height with a sharp bottom edge: 92% of the page
+     colour over a blur */
   .edge-top {
     top: 0;
     z-index: 40;
-    height: calc(var(--header-height-scrolled) + 4px);
+    height: var(--header-height-scrolled);
   }
 
   .edge-top::before {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    mask-image: linear-gradient(to bottom, #000 0, #000 15%, transparent 42%);
   }
 
-  /* Holds 92% of the page colour behind the bar, then fades out (smoothstep
-     from 55% to 100% of the edge). */
   .edge-top::after {
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-bg) 92%, transparent) 0%,
-      color-mix(in srgb, var(--color-bg) 92%, transparent) 55%,
-      color-mix(in srgb, var(--color-bg) 80%, transparent) 65%,
-      color-mix(in srgb, var(--color-bg) 46%, transparent) 77.5%,
-      color-mix(in srgb, var(--color-bg) 12%, transparent) 90%,
-      transparent 100%
-    );
+    background-color: color-mix(in srgb, var(--color-bg) 92%, transparent);
   }
 
   .edge-bottom {
@@ -473,10 +476,6 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     z-index: 60;
   }
 
-  :global(html[data-scrolled]) .header.menu-open .nav-bar {
-    height: var(--header-height);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .nav-bar,
     .edge,
@@ -523,24 +522,9 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
   }
 
   @media (max-width: 600px) {
-    .edge-top {
-      height: calc(var(--header-height-scrolled) + 4px);
-    }
-
     .edge-top::before {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      mask-image: linear-gradient(to bottom, #000 0, transparent 40%);
-    }
-
-    .edge-top::after {
-      background: linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--color-bg) 92%, transparent) 0%,
-        color-mix(in srgb, var(--color-bg) 92%, transparent) 75%,
-        color-mix(in srgb, var(--color-bg) 46%, transparent) 87.5%,
-        transparent 100%
-      );
     }
 
     .edge-bottom {
@@ -556,6 +540,7 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
 
 <script>
   import { onPage } from '../utils/page-lifecycle';
+  import { initialNavScroll, nextNavScroll } from '../utils/nav-visibility';
 
   // ---- Current section: the nav pill, the menu link and the logo on home --
 
@@ -583,9 +568,21 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
 
   // ---- Scroll state: shrink the bar, show the edges ----------------------
 
+  const SCROLL_KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
+
   function initScrollState() {
     const root = document.documentElement;
+    const header = document.querySelector('.header');
+    const controller = new AbortController();
+    const { signal } = controller;
     let frame = 0;
+
+    // The bar slides away while the reader scrolls down and returns on a small
+    // scroll up (src/utils/nav-visibility.ts). An in-page jump (heading rail,
+    // Contents card, heading anchors) is not the reader scrolling, so the bar
+    // keeps its state until they next scroll themselves.
+    let nav = initialNavScroll(window.scrollY);
+    let jumping = false;
 
     const update = () => {
       frame = 0;
@@ -594,7 +591,33 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
       root.toggleAttribute('data-scrolled', y > 8);
       root.toggleAttribute('data-scrollable', max > 8);
       root.toggleAttribute('data-at-end', y >= max - 8);
+
+      const topZone = parseFloat(getComputedStyle(root).getPropertyValue('--header-height')) || 0;
+      nav = jumping
+        ? { ...initialNavScroll(y), hidden: nav.hidden && y > topZone }
+        : nextNavScroll(nav, y, topZone);
+      root.toggleAttribute('data-nav-hidden', nav.hidden);
     };
+
+    const show = () => {
+      nav = { ...nav, hidden: false };
+      root.removeAttribute('data-nav-hidden');
+    };
+
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) jumping = true;
+    }, { signal });
+    const readerScrolls = () => { jumping = false; };
+    window.addEventListener('wheel', readerScrolls, { passive: true, signal });
+    window.addEventListener('touchmove', readerScrolls, { passive: true, signal });
+    window.addEventListener('keydown', (event) => {
+      if (SCROLL_KEYS.has(event.key)) readerScrolls();
+    }, { signal });
+
+    // Tabbing into the hidden bar brings it back (a click's focus doesn't)
+    header?.addEventListener('focusin', (event) => {
+      if (event.target instanceof Element && event.target.matches(':focus-visible')) show();
+    }, { signal });
 
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -610,6 +633,7 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     return () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      controller.abort();
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
