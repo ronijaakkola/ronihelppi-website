@@ -22,7 +22,6 @@ const projectsCollection = defineCollection({
   schema: ({ image }) => z.object({
     date: z.coerce.date(),
     order: z.number().int().optional(),
-    span: z.union([z.literal(1), z.literal(2)]).default(1),
     description: z.string().min(1),
     tags: z.array(z.string()).optional(),
     coverImage: image().optional(),

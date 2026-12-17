@@ -1,30 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CascadeAnimation from '../../components/CascadeAnimation.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import { getTitleFromEntry } from '../../utils/title';
 import { sortProjects } from '../../utils/sortProjects';
-import { balanceTabletGrid } from '../../utils/balanceGrid';
 
 const projects = sortProjects(await getCollection('projects'));
 
-// Tablet balancing for the initial (unfiltered) render. On the 2-column tablet
-// grid a narrow card can be stranded alone in a one-slot row; promote those to
-// full width up front so the layout is correct before the filter script hydrates
-// (it recomputes this on every filter change). Uses the same pure helper the
-// client script does, keyed off `span: 2` = wide.
-const initialBalance = balanceTabletGrid(projects.map((item) => item.data.span === 2));
+const getCategoryFromTag = (tag: string) => tag.replace('#', '');
 
-// Extract unique categories from tags
-function getCategoryFromTag(tag: string): string {
-  return tag.replace('#', '');
-}
-
-// Build category counts
+// Filters come from the content tags: "All" first, then the categories A–Z
 const categoryCounts = new Map<string, number>();
-categoryCounts.set('all', projects.length);
-
 projects.forEach((item) => {
   item.data.tags?.forEach((tag) => {
     const category = getCategoryFromTag(tag);
@@ -32,19 +19,11 @@ projects.forEach((item) => {
   });
 });
 
-// Build filters dynamically from content tags
-// "All" filter always comes first, then alphabetically sorted categories
-const categoryKeys = Array.from(categoryCounts.keys())
-  .filter((k) => k !== 'all')
-  .sort();
-
 const filters = [
-  { id: 'all', label: 'All', count: categoryCounts.get('all') || 0 },
-  ...categoryKeys.map((k) => ({
-    id: k,
-    label: k.charAt(0).toUpperCase() + k.slice(1),
-    count: categoryCounts.get(k) || 0,
-  })),
+  { id: 'all', label: 'All', count: projects.length },
+  ...Array.from(categoryCounts.keys())
+    .sort()
+    .map((k) => ({ id: k, label: k.charAt(0).toUpperCase() + k.slice(1), count: categoryCounts.get(k) || 0 })),
 ];
 
 const schemas = [
@@ -69,18 +48,12 @@ const schemas = [
   schemas={schemas}
 >
   <main id="main-content" class="main">
-    <div class="layout projects-layout">
-      <div class="content">
-        <header class="page-header">
-          <h1 class="page-title">Projects<span class="visually-hidden"> — UX Design & Case Studies</span></h1>
-          <div class="intro">
-            <p>
-              A mix of shipped client work, experiments, and games. Some are polished case studies, some are smaller builds that were worth documenting because they taught me something specific.
-            </p>
-          </div>
-        </header>
-        <section class="projects-section">
-        <!-- Filters -->
+    <div class="layout">
+      <header class="page-header">
+        <h1 class="page-title">Projects<span class="visually-hidden"> — UX Design & Case Studies</span></h1>
+        <p class="page-intro intro">
+          A mix of shipped client work, experiments, and games. Some are polished case studies, some are smaller builds that were worth documenting because they taught me something specific.
+        </p>
         <div class="filters" role="group" aria-label="Filter projects by category">
           {filters.map((filter, index) => (
             <button
@@ -90,66 +63,25 @@ const schemas = [
               aria-pressed={index === 0 ? 'true' : 'false'}
             >
               <span class="filter-name">{filter.label}</span>
-              <span class="filter-count">[{filter.count}]</span>
+              <span class="filter-count">{filter.count}</span>
             </button>
           ))}
         </div>
-
-        <!-- Filter status for screen readers -->
         <div class="visually-hidden" aria-live="polite" id="filter-status"></div>
+      </header>
 
-        <!-- Bento Grid -->
-        <div class="bento-grid">
-          {projects.map((item, index) => {
-            const title = getTitleFromEntry(item);
-            const categories = item.data.tags?.map(getCategoryFromTag) || [];
-            const coverImage = item.data.coverImage;
-            // LCP / eager / cascade decisions stay keyed off the final sorted
-            // position, so the flagship (first) card is always prioritized.
-            const isPrimaryLcpCandidate = index === 0;
-            const isAboveTheFoldCandidate = index < 2;
-            // Image size candidates derive from the card's span, not its
-            // position: a wide (span 2) card renders larger at every breakpoint.
-            const isWide = item.data.span === 2;
-            // A card fills the tablet row when it is authored wide OR promoted by
-            // the balancer, so its tablet `sizes` clause must be full width — else
-            // the browser picks an undersized source for a full-width render. Phone
-            // and desktop are unaffected: balancing only applies in the 601–960px
-            // tablet range, so the desktop candidate still keys off `isWide`.
-            const isFullWidthTablet = isWide || initialBalance[index];
-            const tabletSize = isFullWidthTablet ? 'calc(100vw - 40px)' : 'calc(50vw - 32px)';
-            const imageSizes = `(max-width: 600px) calc(100vw - 40px), (max-width: 960px) ${tabletSize}, ${isWide ? '605px' : '289px'}`;
-
-            return (
-              <a
-                href={`/projects/${item.id}`}
-                class:list={['grid-item', 'card-frame', { 'grid-item--wide': isWide, 'grid-item--balance': initialBalance[index], 'cascade-item': !isAboveTheFoldCandidate }]}
-                data-categories={categories.join(',')}
-                style={`--cascade-delay: ${Math.max(index - 1, 0) * 60}ms`}
-              >
-                {coverImage ? (
-                  <Image
-                    src={coverImage}
-                    alt=""
-                    class="grid-item-image"
-                    widths={isWide ? [372, 605, 744, 1168] : [289, 372, 584, 744]}
-                    sizes={imageSizes}
-                    format="webp"
-                    quality={70}
-                    loading={isAboveTheFoldCandidate ? 'eager' : 'lazy'}
-                    fetchpriority={isPrimaryLcpCandidate ? 'high' : 'auto'}
-                    style={`view-transition-name: project-cover-${item.id}`}
-                  />
-                ) : null}
-                <div class="grid-item-overlay">
-                  <span class="grid-item-title">{title}</span>
-                  <span class="grid-item-year">{item.data.date.getFullYear()}</span>
-                </div>
-              </a>
-            );
-          })}
-        </div>
-        </section>
+      <div class="bento-grid">
+        {projects.map((item, index) => (
+          <ProjectCard
+            project={item}
+            class:list={['grid-item', { 'cascade-item': index >= 3 }]}
+            data-categories={item.data.tags?.map(getCategoryFromTag).join(',') ?? ''}
+            style={`--cascade-delay: ${Math.max(index - 2, 0) * 60}ms`}
+            sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc((100vw - 96px) / 3), 282px"
+            eager={index < 3}
+            morph
+          />
+        ))}
       </div>
     </div>
   </main>
@@ -157,356 +89,125 @@ const schemas = [
 </BaseLayout>
 
 <style>
-  .projects-layout {
-    max-width: var(--layout-width);
-  }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-lg);
-    width: 100%;
-  }
-
   .page-header {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-sm);
+    align-items: flex-start;
+    gap: 24px;
+    padding-bottom: 40px;
   }
 
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-xs);
-    max-width: 44rem;
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body-tight);
-    line-height: var(--leading-body);
-    color: var(--color-text-secondary);
-  }
-
-  .intro a {
-    color: var(--color-text-secondary);
-    text-decoration-line: underline;
-  }
-
-  .intro a:hover,
-  .intro a:focus-visible {
-    color: var(--color-text-primary);
-  }
-
-  .projects-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-md);
-  }
-
-  /* Filters */
+  /* Project filter: a track of pills; the chosen one turns light */
   .filters {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: var(--gap-2xs);
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
   }
 
   .filter-chip {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: 6px 10px;
+    gap: 6px;
     min-height: 32px;
-    border-radius: var(--radius-sm);
-    border: 0.5px solid var(--color-border);
-    background: var(--color-bg);
+    padding: 4px 14px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-text-muted);
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    letter-spacing: var(--tracking-mono);
-    line-height: normal;
-    transition: background-color 100ms ease, color 100ms ease, transform 150ms var(--ease-out);
+    transition: color 150ms ease, background-color 150ms ease, transform 150ms var(--ease-out);
+  }
+
+  .filter-count {
+    font-weight: 400;
+    color: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filter-chip:hover,
+  .filter-chip:focus-visible {
+    color: var(--color-text);
+    background: var(--color-surface-raised);
   }
 
   .filter-chip:active {
-    transform: scale(0.97);
-  }
-
-  .filter-chip .filter-name {
-    color: var(--color-text-primary);
-  }
-
-  .filter-chip .filter-count {
-    color: var(--color-text-secondary);
-    font-weight: 400;
-    margin-left: 0.25em;
+    transform: scale(0.96);
+    background: var(--color-surface-raised-pressed);
   }
 
   .filter-chip.active {
-    background: var(--color-button-bg);
-  }
-
-  .filter-chip.active .filter-name {
-    color: var(--color-button-text);
+    background: var(--color-text);
+    color: var(--color-bg);
   }
 
   .filter-chip.active .filter-count {
-    color: var(--color-button-text-muted);
-    font-weight: 400;
-  }
-
-  .filter-chip:not(.active):hover,
-  .filter-chip:not(.active):focus-visible {
-    background: var(--color-surface-hover);
+    color: color-mix(in srgb, var(--color-bg) 60%, transparent);
   }
 
   .filter-chip:focus-visible {
-    outline: 2px solid var(--color-text-primary);
     outline-offset: 2px;
   }
 
-  /* Bento Grid */
+  /* ---- Grid ---------------------------------------------------------------- */
+
   .bento-grid {
-    display: grid;
-    /* Positioned so a leaving card can be pinned absolutely at its old slot
-       (see the filter script) while the surviving cards reflow and glide. */
     position: relative;
-    grid-template-columns: repeat(3, 1fr);
-    /* Author-order row placement, never dense: a wide card that cannot fit the
-       remaining columns wraps to the next row and leaves the trailing slot
-       empty rather than pulling a later card up to backfill it. */
-    grid-auto-flow: row;
-    gap: var(--gap-md);
-    width: calc(100% + 8px);
-    padding: 4px;
-    margin: -4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 40px;
   }
 
-  /* Clipping and the hairline come from `.card-frame` (global.css): the border
-     is drawn on `::after`, above the image, never on this clipping box. */
-  .grid-item {
-    height: 224px;
-    border-radius: var(--radius-md);
-    background: var(--color-overlay-light);
-    transition: transform 150ms var(--ease-out);
-    text-decoration: none;
-  }
-
-  .grid-item:hover::after,
-  .grid-item:focus-visible::after {
-    border-color: var(--color-text-primary);
-  }
-
-  /* Touch press feedback: a card has a boundary and an image, so scale reads as
-     a physical press (0.99 — gentle, since a full-width card moves its edges
-     several px even at a small factor). opacity:1 overrides the global text
-     link dip, which would otherwise flash the cover image. */
-  @media (hover: none) {
-    .grid-item:active {
-      opacity: 1;
-      transform: scale(0.99);
-    }
-  }
-
-  /* Keyboard focus always zooms; :hover is gated so a touch tap's sticky
-     hover doesn't run the zoom during navigation (and leave it zoomed in
-     bfcache on back). */
-  .grid-item:focus-visible .grid-item-image {
-    transform: scale(1.015);
-  }
-
-  @media (hover: hover) {
-    .grid-item:hover .grid-item-image {
-      transform: scale(1.015);
-    }
-  }
-
-  .grid-item.hidden {
+  .bento-grid :global(.grid-item.hidden) {
     display: none;
   }
 
-  /* Filtering motion is driven in JS via the Web Animations API — a FLIP glide
-     for surviving cards, plus fade/scale for entering and leaving ones (see the
-     filter script below). A leaving card is pinned out of grid flow while it
-     fades, so the grid reflows immediately and the survivors glide into place
-     rather than teleporting. Only transform/opacity animate — GPU-friendly. */
-  .grid-item.is-leaving {
-    pointer-events: none;
-  }
-
-  .grid-item-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1);
-    transition: transform 250ms var(--ease-out);
-  }
-
-  .grid-item-overlay {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    padding: 12px 16px;
-    gap: var(--gap-2xs);
-    pointer-events: none;
-  }
-
-  .grid-item-title,
-  .grid-item-year {
-    font-family: var(--font-mono);
-    color: var(--color-text-primary);
-    background: var(--color-overlay-light);
-    backdrop-filter: blur(8px);
-    padding: 4px 8px;
-    border-radius: var(--radius-sm);
-    letter-spacing: var(--tracking-mono);
-  }
-
-  .grid-item-title {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    font-size: var(--text-code);
-  }
-
-  .grid-item-year {
-    flex-shrink: 0;
-    font-size: 12px;
-    color: var(--color-text-secondary);
-  }
-
-  /* Wide cards span two columns. Driven by each project's `span` frontmatter
-     (span: 2) rather than positional nth-child rules, so authoring order and
-     content decide the layout. */
-  .grid-item--wide {
-    grid-column: span 2;
-  }
-
-  /* Cascade Animation */
-  @keyframes cascade-in {
+  /* Entrance for cards below the first row */
+  @keyframes card-in {
     from {
       opacity: 0;
       transform: translateY(8px);
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
-  .cascade-animate .cascade-item {
-    animation: cascade-in 0.4s var(--ease-out) both;
-    animation-delay: var(--cascade-delay, 0ms);
+  :global(.cascade-animate .grid-item.cascade-item) {
+    animation: card-in 0.4s var(--ease-out) var(--cascade-delay, 0ms) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cascade-animate .cascade-item {
+    :global(.cascade-animate .grid-item.cascade-item) {
       animation: none;
     }
-
-    /* Filtering snaps to the new layout: the filter script skips all FLIP/fade
-       animation under reduced motion, so no CSS is needed here. */
-
-    .grid-item-image {
-      transition: none;
-    }
-
-    /* Drop the touch press scale (movement). Cards forgo press feedback under
-       reduced motion; they still navigate, and the reader opted out of motion. */
-    .grid-item {
-      transition: none;
-    }
-
-    .grid-item:active {
-      transform: none;
-    }
   }
 
-  /* Responsive - Tablet */
   @media (max-width: 960px) {
     .bento-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: var(--gap-md);
-    }
-
-    /* Two columns: a wide card fills the whole row. */
-    .grid-item--wide {
-      grid-column: 1 / -1;
+      column-gap: 12px;
     }
   }
 
-  /* Tablet balancing: a narrow card that would otherwise be stranded alone in a
-     one-slot row is promoted to fill the whole row. Scoped to the 601–960px
-     tablet range only — it must not touch the desktop 3-column layout (above)
-     nor the phone single column (below), where the class is inert. The set of
-     promoted cards is authored server-side for the initial render and
-     recomputed by the filter script whenever the visible cards change. */
-  @media (min-width: 601px) and (max-width: 960px) {
-    .grid-item--balance {
-      grid-column: 1 / -1;
-    }
-  }
-
-  /* Touch devices: real hit areas keep wrapped filter rows separate. */
-  @media (hover: none) {
-    .filter-chip {
-      min-height: 44px;
-    }
-
-  }
-
-  /* Responsive - Phone */
+  /* Phone: one card per row, the year beside the name */
   @media (max-width: 600px) {
+    .page-header {
+      gap: 20px;
+      padding-bottom: 28px;
+    }
+
     .bento-grid {
-      grid-template-columns: 1fr;
-      gap: var(--gap-sm);
-    }
-
-    .grid-item {
-      height: 180px;
-    }
-
-    /* Single column: wide cards reset to a normal full-width column. */
-    .grid-item--wide {
-      grid-column: auto;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 32px;
     }
   }
 </style>
 
 <script>
-  import { balanceTabletGrid } from '../../utils/balanceGrid';
   import { onPage } from '../../utils/page-lifecycle';
-
-  // Recompute tablet balancing over the currently visible cards, so a narrow
-  // card never sits alone in a one-slot row (including after filtering). Reset
-  // the class on every card first, then promote the stranded narrow cards among
-  // those still visible, in author (DOM) order.
-  // Keep a card's tablet image `sizes` in sync with its tablet width. Only the
-  // `(max-width: 960px)` clause changes — the phone and desktop candidates stay
-  // as authored — so a full-width (wide or balance-promoted) card advertises the
-  // full-width source and never loads an undersized one.
-  function setTabletSizes(item: HTMLElement, fullWidth: boolean) {
-    const img = item.querySelector<HTMLImageElement>('.grid-item-image');
-    const sizes = img?.getAttribute('sizes');
-    if (!img || !sizes) return;
-    const tablet = fullWidth ? 'calc(100vw - 40px)' : 'calc(50vw - 32px)';
-    img.setAttribute('sizes', sizes.replace(/\(max-width: 960px\) calc\([^)]*\)/, `(max-width: 960px) ${tablet}`));
-  }
-
-  function rebalanceGrid(gridItems: NodeListOf<HTMLElement>) {
-    gridItems.forEach((item) => item.classList.remove('grid-item--balance'));
-
-    const visible = Array.from(gridItems).filter(
-      (item) => !item.classList.contains('hidden') && !item.classList.contains('is-leaving')
-    );
-    const promote = balanceTabletGrid(visible.map((item) => item.classList.contains('grid-item--wide')));
-    visible.forEach((item, i) => {
-      if (promote[i]) item.classList.add('grid-item--balance');
-      // Wide and promoted-narrow cards fill the tablet row; un-promoted narrow
-      // cards revert to the half-width clause.
-      setTabletSizes(item, item.classList.contains('grid-item--wide') || promote[i]);
-    });
-  }
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -532,7 +233,6 @@ const schemas = [
       }
     });
 
-    rebalanceGrid(gridItems);
   }
 
   // --- Filter transition (FLIP) --------------------------------------------
@@ -651,9 +351,6 @@ const schemas = [
         exiting.push(item);
       }
     });
-
-    // Recompute tablet balancing over the post-change visible set.
-    rebalanceGrid(gridItems);
 
     // LAST + INVERT + PLAY: glide every survivor from its old spot to its new one.
     // All measuring and animate() calls happen in this one synchronous task, so

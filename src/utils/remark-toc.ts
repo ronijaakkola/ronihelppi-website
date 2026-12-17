@@ -31,7 +31,7 @@ export function remarkToc() {
 
         const rows = headings
           .map((h, i) => {
-            const num = String(i + 1).padStart(2, '0');
+            const num = String(i + 1);
             const safeText = h.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const safeSlug = h.slug.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
             return `<li class="toc-row"><a href="#${safeSlug}" class="toc-link"><span class="toc-number" aria-hidden="true">${num}</span><span class="toc-text">${safeText}</span></a></li>`;
@@ -41,7 +41,7 @@ export function remarkToc() {
         const html: Html = {
           type: 'html',
           value: `<nav class="toc-card" aria-label="Table of contents">
-<div class="toc-header"><span class="toc-label">Table of contents</span><span class="toc-count">${label}</span></div>
+<div class="toc-header"><span class="toc-label">Contents</span><span class="toc-count">${label}</span></div>
 <ol class="toc-list" role="list">
 ${rows}
 </ol>
