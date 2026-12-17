@@ -120,3 +120,27 @@ test('a jump to a heading leaves the nav as it is until the reader scrolls', asy
   await page.mouse.wheel(0, 200);
   await expect.poll(() => barBottom(page)).toBeLessThanOrEqual(0);
 });
+
+// ---- Page transitions --------------------------------------------------------
+
+test('page navigations are a plain fade: besides the page, only the header has its own transition layer', async ({ page }) => {
+  const named = () =>
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll('*'))
+        .map((el) => getComputedStyle(el).viewTransitionName)
+        .filter((name) => name && name !== 'none')
+    );
+
+  // The list pages and the pages their cards lead to (where pictures used to morph)
+  await page.goto('/projects');
+  expect(await named()).toEqual(['root', 'header']);
+  await page.locator('.project-card').first().click();
+  await expect(page).toHaveURL(/\/projects\/.+/);
+  expect(await named()).toEqual(['root', 'header']);
+
+  await page.goto('/lab');
+  expect(await named()).toEqual(['root', 'header']);
+  await page.locator('.lab-card').first().click();
+  await expect(page).toHaveURL(/\/lab\/.+/);
+  expect(await named()).toEqual(['root', 'header']);
+});

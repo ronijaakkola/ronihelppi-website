@@ -215,24 +215,6 @@ test.describe('Project card layout', () => {
     expect(Math.abs(first.width - second.width)).toBeLessThan(1);
     expect(second.y).toBeGreaterThan(first.y + first.height);
   });
-
-  // The cover morph draws each picture outside its frame's clip, so a picture
-  // that is only clipped round shows square corners for the whole transition.
-  test('morphing pictures are rounded themselves, like their frame', async ({ page }) => {
-    await page.goto('/projects');
-    const frame = page.locator('.project-card-media').first();
-    const radius = await frame.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-    expect(radius).not.toBe('0px');
-    await expect(frame.locator('img')).toHaveCSS('border-top-left-radius', radius);
-
-    await frame.click();
-    const cover = page.locator('.cover-image');
-    const coverRadius = await page
-      .locator('.cover-image-container')
-      .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-    expect(coverRadius).not.toBe('0px');
-    await expect(cover).toHaveCSS('border-top-left-radius', coverRadius);
-  });
 });
 
 // A transform with no visual displacement: either `none`, or the 2D identity

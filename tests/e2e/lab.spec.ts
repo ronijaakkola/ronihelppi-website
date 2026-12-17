@@ -106,9 +106,6 @@ test.describe('Lab preview to demo handoff', () => {
       const href = (await card.getAttribute('href'))!;
       const slug = href.split('/').pop()!;
 
-      // The preview and the demo stage share a view-transition name so the router morphs one into the other.
-      await expect(card.locator('.lab-preview')).toHaveCSS('view-transition-name', `lab-${slug}`);
-
       // Before any JavaScript runs, the demo page already reserves the stage box with the poster in it.
       const html = await (await page.request.get(href)).text();
       expect(html).toMatch(/<div[^>]*style="aspect-ratio: [^"]+"[^>]*data-lab-shell/);
@@ -117,7 +114,6 @@ test.describe('Lab preview to demo handoff', () => {
       await card.click();
       await expect(page).toHaveURL(new RegExp(`${href}/?$`));
       const shell = page.locator(SHELL);
-      await expect(shell).toHaveCSS('view-transition-name', `lab-${slug}`);
 
       // The preview video is gone and the demo has taken over. There is one poster, the server-rendered
       // one, and it fades out only once the stage reports the demo has mounted.

@@ -87,7 +87,6 @@ const schemas = [
               quality={82}
               loading="eager"
               fetchpriority="high"
-              style={`view-transition-name: project-cover-${item.id}`}
             />
           </div>
         )}
@@ -184,12 +183,10 @@ const schemas = [
     background: var(--color-surface);
   }
 
-  /* Rounded itself: the cover morph draws it outside the container's clip */
   .cover-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: inherit;
   }
 
   /* Facts: a soft card with the project's links at the bottom */

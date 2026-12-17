@@ -66,10 +66,6 @@ Either a container or its children animate in, not both.
 `clip-path` shapes on view-transition snapshots give positions and radii in `%`.
 **Why:** a px `circle()` covered only half the screen on 2x displays, so the theme wipe stalled mid-way; it was misdiagnosed twice as easing (#116).
 
-### An element with a `view-transition-name` carries its own radius
-A morphing picture inside a rounded, clipping frame gets `border-radius: inherit` itself. During the transition the browser draws it outside the frame's clip.
-**Why:** project card pictures showed square corners for the whole page transition, then snapped round; the user spotted it (#147).
-
 ### Anchor jumps are offset in one place
 The sticky-nav clearance is `scroll-padding-top` on `html`; elements don't add their own `scroll-margin-top` on top of it. A scroll-spy's activation line sits below where a jump lands.
 **Why:** headings carried both offsets, so a rail jump landed below the spy's line and the previous section lit up (#147).
@@ -89,7 +85,7 @@ On an Astro component tag it compiles to a prop the component ignores. Check for
 **Why:** `<Header transition:persist />` never persisted anything, and three comments described a header that did (#132).
 
 ### `client:only` islands sit in a server-rendered shell
-The shell has the final size (`aspect-ratio`) and a static stand-in such as the poster; the island fills it with `position: absolute; inset: 0`. The stand-in hides from mount state, not a timer. A list preview that morphs into it shares its `transition:name`.
+The shell has the final size (`aspect-ratio`) and a static stand-in such as the poster; the island fills it with `position: absolute; inset: 0`. The stand-in hides from mount state, not a timer.
 **Why:** the Lab stage popped in after hydration with three separate snaps and a layout shift (#121).
 
 ### Component modules export only components

@@ -14,11 +14,9 @@ interface Props extends HTMLAttributes<'a'> {
   eager?: boolean;
   /** The page's main picture: fetched first */
   priority?: boolean;
-  /** Shares the cover's view transition with the project page's cover */
-  morph?: boolean;
 }
 
-const { project, sizes, aspect = '282 / 240', eager = false, priority = false, morph = false, class: className, ...rest } = Astro.props;
+const { project, sizes, aspect = '282 / 240', eager = false, priority = false, class: className, ...rest } = Astro.props;
 const title = getTitleFromEntry(project);
 const year = project.data.date.getFullYear();
 // The card shows the project's first showcase picture, else its cover
@@ -43,7 +41,7 @@ const position = showcase?.position;
         quality={72}
         loading={eager ? 'eager' : 'lazy'}
         fetchpriority={priority ? 'high' : 'auto'}
-        style={[morph && `view-transition-name: project-cover-${project.id}`, position && `object-position: ${position}`].filter(Boolean).join('; ') || undefined}
+        style={position && `object-position: ${position}`}
       />
     )}
   </span>
@@ -74,13 +72,10 @@ const position = showcase?.position;
     background: var(--color-surface);
   }
 
-  /* Rounded itself, not only clipped by the frame: during the cover morph the
-     browser draws the picture outside its frame, so the clip doesn't apply */
   .project-card-media :global(.project-card-image) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: inherit;
     transition: transform 400ms var(--ease-out);
   }
 
