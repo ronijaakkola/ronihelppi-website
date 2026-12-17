@@ -335,11 +335,8 @@ test.describe('You might also enjoy', () => {
   ];
 
   for (const { url, relatedHref } of POSTS) {
-    test(`${url} ends with a divider and a link to the other post`, async ({ page }) => {
+    test(`${url} ends with a card linking to the other post`, async ({ page }) => {
       await page.goto(url);
-
-      // A divider separates the post body from the section.
-      await expect(page.locator('.prose .divider')).toBeAttached();
 
       const section = page.locator('.related-posts');
       await expect(section.locator('.section-heading')).toHaveText('You might also enjoy');

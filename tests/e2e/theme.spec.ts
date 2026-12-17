@@ -8,7 +8,7 @@ test.describe('Theme switching', () => {
   test('defaults to dark when no choice has been made', async ({ page }) => {
     await page.goto('/');
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
-    await expect(themeColor(page)).toHaveAttribute('content', '#0b0b0b');
+    await expect(themeColor(page)).toHaveAttribute('content', '#161616');
   });
 
   test('toggle switches to light and updates browser theme-color', async ({ page }) => {
@@ -20,14 +20,14 @@ test.describe('Theme switching', () => {
     await toggle.click();
 
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
-    await expect(themeColor(page)).toHaveAttribute('content', '#f6f4f3');
+    await expect(themeColor(page)).toHaveAttribute('content', '#f7f3eb');
     await expect(toggle).toHaveAttribute('aria-label', 'Switch to dark theme');
 
     // The light background token should be applied.
     const bg = await page.evaluate(() =>
       getComputedStyle(document.body).backgroundColor
     );
-    expect(bg).toBe('rgb(246, 244, 243)');
+    expect(bg).toBe('rgb(247, 243, 235)');
   });
 
   test('toggle icon swaps with a subtle blur morph', async ({ page }) => {
@@ -142,7 +142,7 @@ test.describe('Theme switching', () => {
 
     // Applied before first paint by the inline init script.
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
-    await expect(themeColor(page)).toHaveAttribute('content', '#f6f4f3');
+    await expect(themeColor(page)).toHaveAttribute('content', '#f7f3eb');
   });
 
   test('persists across Astro View Transitions navigation', async ({ page }) => {
@@ -155,7 +155,7 @@ test.describe('Theme switching', () => {
     await expect(page).toHaveURL(/\/about\/?$/);
 
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
-    await expect(themeColor(page)).toHaveAttribute('content', '#f6f4f3');
+    await expect(themeColor(page)).toHaveAttribute('content', '#f7f3eb');
     // Label stays in sync after the swap.
     await expect(page.locator('#theme-toggle')).toHaveAttribute(
       'aria-label',

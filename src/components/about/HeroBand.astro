@@ -11,23 +11,23 @@ const alt =
     About me<span class="visually-hidden"> — Roni Helppi</span>
   </h1>
 
-  <!-- Placed after the heading so on mobile it floats beside the intro paragraph
-       (heading stays full-width above). On desktop the grid places it by area. -->
+  <!-- After the heading in source order: on phones it sits beside the heading -->
   <div class="hero-photo">
     <Image
       src={portrait}
       alt={alt}
-      widths={[320, 640]}
-      sizes="(max-width: 720px) 130px, 320px"
+      widths={[240, 420, 840]}
+      sizes="(max-width: 720px) 132px, 420px"
       format="webp"
       quality={82}
       loading="eager"
     />
   </div>
+
   <p class="intro">
-    I design things, build things, and occasionally convince people they're the same thing.
+    I design things, build things, and occasionally convince people they’re the same thing.
     At <a href="https://reaktor.com" target="_blank" rel="noopener noreferrer">Reaktor<span class="visually-hidden"> (opens in new tab)</span></a> I work as a consultant across design and engineering.
-    On my own time, I'm deep in AI, generative tools, and pushing the edges of what design and code can do together.
+    On my own time, I’m deep in AI, generative tools, and pushing the edges of what design and code can do together.
   </p>
   <p class="intro-secondary">
     If you are interested in my work, check the <a href="/projects">projects</a> page. My posts and notes you can find from the <a href="/writing">writing</a> page. Smaller interaction experiments live in the <a href="/lab">lab</a>.
@@ -35,100 +35,90 @@ const alt =
 </section>
 
 <style>
-  /* ---- Desktop: portrait beside the whole text block, fading into the page ---- */
+  /* Text on the left, the portrait on the right melting into the page */
   .hero {
-    width: 100%;
     display: grid;
-    /* Text column is sized to the copy (not 1fr) and the group packs left, so the
-       portrait sits just past the paragraph instead of at the far layout edge. */
-    grid-template-columns: minmax(0, 31rem) 320px;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    /* The text block sits in the middle of the portrait's height */
     grid-template-areas:
-      'title      photo'
-      'intro      photo'
-      'secondary  photo';
-    column-gap: var(--gap-lg);
-    row-gap: var(--gap-sm);
-    justify-content: start;
-    /* Top-align, then nudge the photo down so the top of the head sits around the
-       baseline of the "About me" heading rather than floating above it. */
+      '.         photo'
+      'title     photo'
+      'intro     photo'
+      'secondary photo'
+      '.         photo';
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: 56px;
+    row-gap: 24px;
     align-items: start;
   }
 
-  /* Typography comes from the global .page-title utility; this only handles layout. */
+  /* Cancel the gap under the empty first row */
+  .hero-title {
+    margin-top: -24px;
+  }
+
   .hero-title {
     grid-area: title;
   }
 
   .intro {
     grid-area: intro;
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-primary);
+    max-width: 480px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--color-text);
   }
 
   .intro-secondary {
     grid-area: secondary;
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body-tight);
-    line-height: var(--leading-body);
-    color: var(--color-text-secondary);
-  }
-
-  .intro a,
-  .intro-secondary a {
-    text-decoration-line: underline;
+    max-width: 480px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
   }
 
   .intro-secondary a {
-    color: var(--color-text-secondary);
+    color: inherit;
   }
 
   .intro-secondary a:hover,
   .intro-secondary a:focus-visible {
-    color: var(--color-text-primary);
+    color: var(--color-text);
   }
 
   .hero-photo {
     grid-area: photo;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    margin-top: var(--gap-xs);
-    /* Bottom fade melts the hoodie into the page; the horizontal fade dissolves
-       both shoulders. Intersected so the centred head and face stay fully opaque. */
+    align-self: center;
+    margin-block: -24px;
+    width: 340px;
+    height: 440px;
+    overflow: hidden;
+    /* Bottom fade melts the hoodie into the page; the sides dissolve the
+       shoulders. Intersected so the face stays fully opaque. */
     -webkit-mask-image:
-      linear-gradient(to bottom, #000 58%, transparent 100%),
-      linear-gradient(to right, transparent 0%, #000 20%, #000 80%, transparent 100%);
+      linear-gradient(to bottom, #000 68%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-image:
-      linear-gradient(to bottom, #000 58%, transparent 100%),
-      linear-gradient(to right, transparent 0%, #000 20%, #000 80%, transparent 100%);
+      linear-gradient(to bottom, #000 68%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
     mask-composite: intersect;
   }
 
   .hero-photo :global(img) {
-    width: 100%;
-    height: 100%;
+    width: 420px;
+    max-width: none;
+    height: 420px;
+    margin: 20px 0 0 -40px;
     object-fit: cover;
-    object-position: 50% 15%;
   }
 
-  /* Portrait entrance — a photographic focus-pull: fade + the cascade's 8px
-     rise while the blur resolves to sharp, delayed 100ms so the copy lands
-     first. Pure CSS so it replays whenever the element enters the DOM: full
-     page loads AND View Transitions navigations alike. `backwards` holds the
-     hidden from-state through the delay. Total stays within the 700ms
-     animation window the accessibility tests wait for. */
+  /* A focus-pull: fade, a small rise and the blur resolving, just after the copy */
   @keyframes photo-reveal {
     from {
       opacity: 0;
       transform: translateY(8px);
       filter: blur(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
     }
   }
 
@@ -142,43 +132,68 @@ const alt =
     }
   }
 
-  /* ---- Mobile: a compact framed print floated beside the heading; the intro
-         wraps around it and continues full-width below. Heading reads first. ---- */
-  @media (max-width: 720px) {
+  /* Tablet: a narrower portrait */
+  @media (max-width: 960px) {
     .hero {
-      display: flow-root; /* establishes a BFC so the float is contained */
+      grid-template-columns: minmax(0, 1fr) 240px;
+      column-gap: 32px;
     }
 
     .hero-photo {
-      float: right;
-      width: 130px;
-      aspect-ratio: 4 / 5;
-      margin: var(--gap-4xs) 0 var(--gap-sm) var(--gap-md);
-      /* Framed, not faded. Transparent so the cutout sits on the body colour,
-         with just the hairline border defining the frame. */
-      -webkit-mask-image: none;
-      mask-image: none;
-      background: transparent;
-      border-radius: var(--radius-md);
-      box-shadow: 0 0 0 0.5px var(--color-border);
-      overflow: hidden;
+      width: 240px;
+      height: 320px;
     }
 
     .hero-photo :global(img) {
-      object-position: 50% 20%;
+      width: 300px;
+      height: 300px;
+      margin: 16px 0 0 -30px;
+    }
+  }
+
+  /* Phone: the heading with a small portrait beside it, then the copy */
+  @media (max-width: 720px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 132px;
+      grid-template-areas:
+        'title     photo'
+        'intro     intro'
+        'secondary secondary';
+      grid-template-rows: auto auto auto;
+      column-gap: 16px;
+      row-gap: 20px;
     }
 
     .hero-title {
-      margin-bottom: var(--gap-sm);
+      align-self: center;
+      margin-top: 0;
+    }
+
+    .hero-photo {
+      width: 132px;
+      height: 140px;
+      margin-bottom: 8px;
+    }
+
+    .hero-photo :global(img) {
+      width: 148px;
+      height: 148px;
+      margin: 0 0 0 -8px;
+    }
+
+    .intro,
+    .intro-secondary {
+      max-width: none;
     }
 
     .intro {
-      margin-bottom: var(--gap-sm);
-      max-width: none;
+      font-size: 16px;
+      line-height: 1.5;
     }
 
     .intro-secondary {
-      max-width: none;
+      font-size: 15px;
+      line-height: 1.5;
     }
   }
 </style>

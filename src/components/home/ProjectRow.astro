@@ -1,0 +1,432 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { getTitleFromEntry } from '../../utils/title';
+import { showcaseOrders, showcaseRow } from '../../utils/showcase';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+
+// Wide screens: a row of hand-picked pictures that keeps moving (design.pen,
+// "Moving row"). Phones: one card per project, its first picture, to swipe
+// through. Both come in a new order on every visit: the build prepares orders
+// that keep pictures of one project apart, and the script below picks one.
+const HEIGHT = 270;
+const GAP = 16;
+const SPEED = 32; // px per second
+const ORDERS = 24;
+
+const items = showcaseRow(projects).map(({ project, picture }, i) => {
+  const aspect = Math.min(picture.src.width / picture.src.height, 16 / 9);
+  return {
+    i,
+    project,
+    picture,
+    title: getTitleFromEntry(project),
+    width: Math.round(HEIGHT * aspect),
+  };
+});
+const itemOrders = showcaseOrders(items.map((item) => item.project.id), ORDERS);
+const rowItems = (itemOrders[0] ?? []).map((i) => items[i]);
+const trackWidth = items.reduce((sum, item) => sum + item.width + GAP, 0);
+const duration = `${Math.round(trackWidth / SPEED)}s`;
+
+const cards = projects
+  .filter((project) => project.data.showcase?.length)
+  .map((project, i) => ({
+    i,
+    project,
+    title: getTitleFromEntry(project),
+    picture: project.data.showcase![0],
+  }));
+const cardOrders = showcaseOrders(cards.map((card) => card.project.id), ORDERS);
+const rowCards = (cardOrders[0] ?? []).map((i) => cards[i]);
+---
+
+<div class="project-marquee" style={`--duration: ${duration}`} data-orders={JSON.stringify(itemOrders)}>
+  <div class="marquee-track">
+    {[0, 1].map((copy) => (
+      <ul class="marquee-set" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1}>
+        {rowItems.map(({ i, project, picture, title, width }) => (
+          <li data-i={i}>
+            <a href={`/projects/${project.id}`} class="marquee-item" style={`--w: ${width}px`}>
+              <Image
+                src={picture.src}
+                alt={picture.alt}
+                widths={[width, width * 2]}
+                sizes={`(max-width: 960px) ${Math.round((width * 220) / HEIGHT)}px, ${width}px`}
+                class="marquee-picture"
+                style={picture.position ? `object-position: ${picture.position}` : undefined}
+                loading="lazy"
+              />
+              <span class="marquee-name">
+                {title}
+                <Icon name="arrow-right" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<div class="project-swipe" data-swipe-row data-orders={JSON.stringify(cardOrders)}>
+  <ul class="swipe-track">
+    {rowCards.map(({ i, project, title, picture }) => (
+      <li data-i={i}>
+        <a href={`/projects/${project.id}`} class="swipe-card">
+          <span class="swipe-media">
+            <Image src={picture.src} alt={picture.alt} widths={[280, 560, 840]} sizes="280px" class="swipe-picture" style={picture.position ? `object-position: ${picture.position}` : undefined} loading="lazy" />
+          </span>
+          <span class="swipe-name">{title}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script is:inline>
+  // Put both rows in one of their prepared orders before they show: now on a
+  // fresh load, and on astro:after-swap when navigating here, because the
+  // router reruns this script only after the new page has faded in.
+  (() => {
+    const arrange = () => {
+      document.querySelectorAll('[data-orders]:not([data-arranged])').forEach((row) => {
+        const orders = JSON.parse(row.dataset.orders);
+        const order = orders[Math.floor(Math.random() * orders.length)] ?? [];
+        row.querySelectorAll('ul').forEach((list) => {
+          const cards = [...list.children];
+          list.append(...order.map((i) => cards.find((card) => card.dataset.i === String(i))));
+        });
+        row.setAttribute('data-arranged', '');
+      });
+    };
+    if (!window.__arrangeShowcase) {
+      window.__arrangeShowcase = true;
+      document.addEventListener('astro:after-swap', arrange);
+    }
+    arrange();
+  })();
+</script>
+
+<style>
+  /* ---- Moving row (tablet and desktop) ------------------------------------ */
+
+  .project-marquee {
+    --h: 270px;
+    position: relative;
+    height: var(--h);
+    overflow: hidden;
+  }
+
+  /* Both sides fade into the page: dim over the outer 120px, blur at the edge */
+  .project-marquee::before,
+  .project-marquee::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    z-index: 2;
+    width: 120px;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .project-marquee::before {
+    left: 0;
+    background: linear-gradient(to right, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 70%, transparent) 30%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 20%, transparent 40%), linear-gradient(to right, #000, transparent);
+    mask-composite: add;
+  }
+
+  .project-marquee::after {
+    right: 0;
+    background: linear-gradient(to left, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 70%, transparent) 30%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 0%, #000 20%, transparent 40%), linear-gradient(to left, #000, transparent);
+    mask-composite: add;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--duration) linear infinite;
+  }
+
+  /* Pointing at the row (or tabbing into it) stops it */
+  .project-marquee:hover .marquee-track,
+  .project-marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .marquee-set {
+    display: flex;
+    gap: 16px;
+    padding-right: 16px;
+  }
+
+  .marquee-item {
+    position: relative;
+    display: block;
+    width: var(--w);
+    height: var(--h);
+    border-radius: var(--radius-media);
+    overflow: hidden;
+    background: var(--color-surface);
+    text-decoration: none;
+  }
+
+  .marquee-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid var(--color-line);
+    pointer-events: none;
+  }
+
+  .marquee-item :global(.marquee-picture) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The project's name shows on the picture only here, on hover or focus */
+  .marquee-name {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(22, 22, 22, 0.88);
+    color: #f5f4f0;
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 180ms ease, transform 220ms var(--ease-out);
+  }
+
+  .marquee-item:focus-visible .marquee-name {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .marquee-item:hover .marquee-name {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .marquee-item:focus-visible {
+    outline-offset: 3px;
+    border-radius: var(--radius-media);
+  }
+
+  .marquee-item:active {
+    opacity: 1;
+  }
+
+  /* Reduced motion: the row stands still and scrolls by hand instead */
+  @media (prefers-reduced-motion: reduce) {
+    .project-marquee {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .project-marquee::before,
+    .project-marquee::after {
+      display: none;
+    }
+
+    .marquee-track {
+      animation: none;
+      padding-inline: var(--page-gutter);
+    }
+
+    .marquee-set[aria-hidden='true'] {
+      display: none;
+    }
+
+    .marquee-name {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .project-marquee {
+      --h: 220px;
+    }
+
+    .marquee-item {
+      width: calc(var(--w) * 220 / 270);
+    }
+
+    .project-marquee::before,
+    .project-marquee::after {
+      width: 64px;
+    }
+  }
+
+  /* ---- Swipe row (phones) ---------------------------------------------------- */
+
+  .project-swipe {
+    display: none;
+    position: relative;
+  }
+
+  .swipe-track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--page-gutter);
+    padding-inline: var(--page-gutter);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .swipe-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .swipe-track > li {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  /* While you swipe, the row fades on the side it can still go */
+  .project-swipe::before,
+  .project-swipe::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    width: 32px;
+    height: 186px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .project-swipe::before {
+    left: 0;
+    background: linear-gradient(to right, var(--color-bg), transparent);
+  }
+
+  .project-swipe::after {
+    right: 0;
+    background: linear-gradient(to left, var(--color-bg), transparent);
+  }
+
+  .project-swipe[data-from-start]::before,
+  .project-swipe[data-from-end]::after {
+    opacity: 1;
+  }
+
+  .swipe-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 280px;
+    text-decoration: none;
+  }
+
+  .swipe-media {
+    position: relative;
+    display: block;
+    height: 186px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--color-surface);
+    transition: transform 150ms var(--ease-out);
+  }
+
+  .swipe-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid var(--color-line);
+    pointer-events: none;
+  }
+
+  .swipe-media :global(.swipe-picture) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .swipe-name {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+
+  .swipe-card:active {
+    opacity: 1;
+  }
+
+  .swipe-card:active .swipe-media {
+    transform: scale(0.98);
+  }
+
+  .swipe-card:focus-visible {
+    border-radius: 24px;
+  }
+
+  @media (max-width: 600px) {
+    .project-marquee {
+      display: none;
+    }
+
+    .project-swipe {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import { onPage } from '../../utils/page-lifecycle';
+
+  // Fade the swipe row on whichever side still has cards
+  onPage(() => {
+    const rows = document.querySelectorAll<HTMLElement>('[data-swipe-row]');
+    const cleanups: Array<() => void> = [];
+    rows.forEach((row) => {
+      const track = row.querySelector<HTMLElement>('.swipe-track');
+      if (!track) return;
+      const update = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        row.toggleAttribute('data-from-start', track.scrollLeft > 4);
+        row.toggleAttribute('data-from-end', track.scrollLeft < max - 4);
+      };
+      update();
+      track.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { passive: true });
+      cleanups.push(() => {
+        track.removeEventListener('scroll', update);
+        window.removeEventListener('resize', update);
+      });
+    });
+    return () => cleanups.forEach((fn) => fn());
+  });
+</script>

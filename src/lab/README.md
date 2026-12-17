@@ -52,8 +52,8 @@ preview server running). If a Lab card shows a doubled border, check the clip
 before the CSS: sample the poster's outer pixels with `sharp(...).raw()`. A
 light ring there means the frame was baked into the media.
 
-- `npm run lab:record -- sliding-tabs "Albums@0.4,Places@1.2,Photos@2.0,People@2.8,Albums@3.6,Places@4.4,Photos@5.2" --duration 6.6`
-- `npm run lab:record -- expanding-search "type:berry@0.5,key:ArrowDown@2.0,key:ArrowDown@2.4,key:ArrowDown@2.8,key:ArrowDown@3.1,key:ArrowUp@3.7,key:ArrowUp@4.1,key:Enter@4.6" --duration 5.4 --timers`
+- `npm run lab:record -- sliding-tabs "Albums@0.4,Places@1.2,Photos@2.0,People@2.8,Albums@3.6,Places@4.4,Photos@5.2" --duration 6.6 --width 480 --dpr 4`
+- `npm run lab:record -- expanding-search "type:berry@0.5,key:ArrowDown@2.0,key:ArrowDown@2.4,key:ArrowDown@2.8,key:ArrowDown@3.1,key:ArrowUp@3.7,key:ArrowUp@4.1,key:Enter@4.6" --duration 5.4 --timers --width 480 --dpr 4`
 
 ## Writing a description
 

@@ -1,78 +1,112 @@
 /* ==========================================================================
-   CSS Custom Properties (Design Tokens)
+   Design tokens: the "Calm" design (design.pen, pages "Calm pages", "Calm
+   mobile", "Light pages"). Dark is the default theme and the no-JS fallback;
+   the theme script in BaseLayout sets data-theme="light" on <html>.
    ========================================================================== */
 
 :root {
-  /* Dark is the default theme (also the no-JS fallback). The theme init script
-     in BaseLayout sets data-theme="light" on <html> to switch palettes. */
   color-scheme: dark;
 
-  /* Colors */
-  --color-bg: #0b0b0b;
-  --color-text-primary: #e8e6e6;
-  --color-text-secondary: #aaa1a1;
-  --color-text-inverted: #ffffff;
-  --color-divider: #4a3e3e;
-  --color-button-bg: #e8e6e6;
-  --color-button-text: #0b0b0b;
-  --color-button-text-muted: #494949;
-  --color-keystroke-bg: #c0b3b3;
-  --color-border: #aaa1a1;
-  --color-overlay: rgba(0, 0, 0, 0.88);
-  --color-overlay-light: rgba(0, 0, 0, 0.55);
-  --color-surface-hover: rgba(255, 255, 255, 0.05);
-  --color-surface-active: rgba(255, 255, 255, 0.1);
+  /* Palette (design.pen variables, theme "calm") */
+  --color-bg: #161616;
+  --color-surface: #1f1f1f;
+  --color-surface-raised: #2a2a2a;
+  --color-surface-raised-hover: #383838;
+  --color-surface-raised-pressed: #242424;
+  --color-text: #f5f4f0;
+  --color-text-muted: #a3a3a3;
+  --color-text-body: #d6d5d1;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.14);
+  --color-nav-active: rgba(255, 255, 255, 0.07);
+  --color-key: rgba(255, 255, 255, 0.1);
+  --color-accent: #86e57f;
+  --color-accent-hover: #a3ee9d;
+  --color-accent-pressed: #6fcb68;
+  --color-on-accent: #0b1f0a;
+  --color-accent-line: #86e57f;
+  --color-accent-text: #86e57f;
+  --color-scrim: rgba(0, 0, 0, 0.6);
+
+  /* Legacy names, kept so every component reads the same palette */
+  --color-text-primary: var(--color-text);
+  --color-text-secondary: var(--color-text-muted);
+  --color-text-inverted: var(--color-text);
+  --color-divider: var(--color-line);
+  --color-border: var(--color-line-strong);
+  --color-button-bg: var(--color-surface-raised);
+  --color-button-text: var(--color-text);
+  --color-button-text-muted: var(--color-text-muted);
+  --color-keystroke-bg: var(--color-key);
+  --color-overlay: rgba(22, 22, 22, 0.94);
+  --color-overlay-light: rgba(22, 22, 22, 0.6);
+  --color-surface-hover: rgba(255, 255, 255, 0.04);
+  --color-surface-active: rgba(255, 255, 255, 0.08);
   --color-highlight-end: rgba(255, 255, 255, 0.85);
   --color-highlight-glow: rgba(255, 255, 255, 0.15);
 
-  /* Code surface — intentionally constant across themes so the github-dark
-     Shiki syntax colors stay legible. Code blocks read as dark in both modes. */
-  --color-code-bg: #131313;
-  --color-code-bg-translucent: rgba(19, 19, 19, 0.9);
-  --color-code-header: #0f0f0f;
-  --color-code-border: #4a3e3e;
-  --color-code-chrome-text: #aaa1a1;
-  --color-code-chrome-text-strong: #e8e6e6;
+  /* Code surface: dark in both themes so the github-dark Shiki colours stay
+     legible. */
+  --color-code-bg: #111111;
+  --color-code-bg-translucent: rgba(17, 17, 17, 0.9);
+  --color-code-header: #111111;
+  --color-code-border: rgba(255, 255, 255, 0.08);
+  --color-code-chrome-text: #a3a3a3;
+  --color-code-chrome-text-strong: #f5f4f0;
 
-  /* Typography - Font Families */
-  --font-sans: 'Rethink Sans', system-ui, sans-serif;
-  --font-serif: 'Spectral', Georgia, serif;
+  /* Typography: Allo for headings and the logo, Inter for everything else */
+  --font-display: 'Allo', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-serif: var(--font-display);
 
-  /* Typography - Font Sizes (Fluid between 600px and 960px viewports) */
-  --text-hero: clamp(28px, calc(28px + 8 * ((100vw - 600px) / 360)), 36px);
-  --text-section: clamp(20px, calc(20px + 4 * ((100vw - 600px) / 360)), 24px);
-  --text-nav: 16px;
-  --text-subheading: clamp(18px, calc(18px + 2 * ((100vw - 600px) / 360)), 20px);
-  --text-body: clamp(16px, calc(16px + 2 * ((100vw - 600px) / 360)), 18px);
-  --text-small: clamp(14px, calc(14px + 2 * ((100vw - 600px) / 360)), 16px);
-  --text-code: 14px;
-  --text-keystroke: 9px;
+  /* Allo sizes, measured against the design's Allo pictures. The hero scales
+     with its own column (see .hero-title); the rest step down on phones. */
+  --text-display-title: 50px;
+  --text-display-section: 27px;
+  --text-display-small: 21px;
+  --text-display-quote: 28px;
+  --tracking-display: 0;
 
-  /* Typography - Letter Spacing (Fluid between 600px and 960px viewports) */
-  --tracking-hero: clamp(-1.8px, calc(-1.4px + -0.4 * ((100vw - 600px) / 360)), -1.4px);
-  --tracking-section: clamp(-1.2px, calc(-1px + -0.2 * ((100vw - 600px) / 360)), -1px);
-  --tracking-nav: -0.48px;
-  --tracking-body: clamp(-0.72px, calc(-0.64px + -0.08 * ((100vw - 600px) / 360)), -0.64px);
-  --tracking-body-tight: clamp(-0.9px, calc(-0.8px + -0.1 * ((100vw - 600px) / 360)), -0.8px);
-  --tracking-small: clamp(-0.8px, calc(-0.7px + -0.1 * ((100vw - 600px) / 360)), -0.7px);
-  --tracking-mono: -0.6px;
-  --tracking-keystroke: -0.27px;
+  /* Inter sizes */
+  --text-lead: 20px;
+  --text-intro: 18px;
+  --text-body: 18px;
+  --text-ui: 15px;
+  --text-small: 15px;
+  --text-caption: 15px;
+  --text-code: 15px;
+  --text-nav: 15px;
+  --text-section: var(--text-display-section);
+  --text-subheading: var(--text-display-small);
+  --text-hero: var(--text-display-title);
+  --text-keystroke: 12px;
 
-  /* Typography - Line Heights */
-  --leading-normal: normal;
-  --leading-body: 1.65;
+  --tracking-hero: var(--tracking-display);
+  --tracking-section: var(--tracking-display);
+  --tracking-nav: 0;
+  --tracking-body: 0;
+  --tracking-body-tight: 0;
+  --tracking-small: 0;
+  --tracking-mono: 0;
+  --tracking-keystroke: 0;
 
-  /* Layout - Widths */
-  --layout-width: 920px;
-  --content-width: 750px;
-  --prose-width: 624px;
+  --leading-normal: 1.5;
+  --leading-body: 1.5;
+  --leading-prose: 1.7;
+  --leading-intro: 1.6;
 
-  /* Layout - Header */
-  --header-height: 52px;
+  /* Layout */
+  --layout-width: 880px;
+  --content-width: 880px;
+  --prose-width: 640px;
+  --page-gutter: 40px;
+  --nav-gutter: 48px;
+  --header-height: 104px;
+  --header-height-scrolled: 72px;
 
-  /* Spacing - Gaps */
-  --gap-section: 56px;
+  /* Spacing */
+  --gap-section: 80px;
   --gap-lg: 32px;
   --gap-md: 24px;
   --gap-sm: 20px;
@@ -81,86 +115,80 @@
   --gap-3xs: 6px;
   --gap-4xs: 4px;
 
-  /* Spacing - Top Padding */
-  --spacing-top-desktop: 80px;
-  --spacing-top-tablet: 58px;
-  --spacing-top-phone: 32px;
-
-  /* Spacing - Bottom Padding */
-  --spacing-bottom-desktop: 180px;
-  --spacing-bottom-tablet: 100px;
-  --spacing-bottom-phone: 64px;
-
-  /* Spacing - Horizontal Padding */
+  --spacing-top-desktop: 72px;
+  --spacing-top-tablet: 56px;
+  --spacing-top-phone: 36px;
+  --spacing-bottom-desktop: 120px;
+  --spacing-bottom-tablet: 96px;
+  --spacing-bottom-phone: 72px;
   --spacing-horizontal-desktop: 0px;
-  --spacing-horizontal-tablet: 20px;
+  --spacing-horizontal-tablet: 32px;
   --spacing-horizontal-phone: 20px;
-  --page-gutter: 0px;
 
-  /* Border Radius */
-  --radius-sm: 2px;
-  --radius-md: 8px;
-  --radius-keystroke: 1px;
+  /* Radii */
+  --radius-pill: 999px;
+  --radius-card: 28px;
+  --radius-media: 20px;
+  --radius-row: 16px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-keystroke: 8px;
 
-  /* Motion — strong custom curves for entrances/movement. Plain `ease` stays
-     the right choice for simple hover color changes. */
+  /* Motion: strong curves for movement; plain `ease` for colour changes */
   --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* ==========================================================================
-   Light Theme
-   A coherent warm-neutral light palette that mirrors the dark theme's tones.
-   Only color tokens are overridden — typography, spacing and layout are shared.
-   ========================================================================== */
-
+/* Light theme ("calm-light"): only colours change. */
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --color-bg: #f6f4f3;
-  --color-text-primary: #1a1615;
-  --color-text-secondary: #655b58;
-  /* "Inverted" here means high-contrast text over the current overlay scrim.
-     In light mode the scrim is light, so this reads dark. */
-  --color-text-inverted: #1a1615;
-  --color-divider: #ded6d3;
-  --color-button-bg: #1a1615;
-  --color-button-text: #f6f4f3;
-  --color-button-text-muted: #9a908c;
-  --color-keystroke-bg: #4d4643;
-  --color-border: #c9c1be;
-  --color-overlay: rgba(246, 244, 243, 0.94);
-  --color-overlay-light: rgba(246, 244, 243, 0.6);
-  --color-surface-hover: rgba(0, 0, 0, 0.04);
-  --color-surface-active: rgba(0, 0, 0, 0.07);
-  --color-highlight-end: rgba(26, 22, 21, 0.5);
+  --color-bg: #f7f3eb;
+  --color-surface: #efeae0;
+  --color-surface-raised: #e5dfd2;
+  --color-surface-raised-hover: #dad3c4;
+  --color-surface-raised-pressed: #cfc7b6;
+  --color-text: #1c1b18;
+  --color-text-muted: #625e56;
+  --color-text-body: #33312c;
+  --color-line: rgba(28, 27, 24, 0.12);
+  --color-line-strong: rgba(28, 27, 24, 0.18);
+  --color-nav-active: rgba(28, 27, 24, 0.07);
+  --color-key: rgba(28, 27, 24, 0.1);
+  --color-accent: #86e57f;
+  --color-accent-hover: #76db6e;
+  --color-accent-pressed: #62c45a;
+  --color-on-accent: #0b1f0a;
+  --color-accent-line: #23802d;
+  --color-accent-text: #1d6e27;
+  --color-scrim: rgba(28, 27, 24, 0.35);
+
+  --color-overlay: rgba(247, 243, 235, 0.96);
+  --color-overlay-light: rgba(247, 243, 235, 0.6);
+  --color-surface-hover: rgba(28, 27, 24, 0.04);
+  --color-surface-active: rgba(28, 27, 24, 0.07);
+  --color-highlight-end: rgba(28, 27, 24, 0.5);
   --color-highlight-glow: rgba(0, 0, 0, 0.06);
 }
 
+/* Allo 1.2.5 (SIL OFL 1.1, public/fonts/allo-OFL.txt), cut by
+   scripts/subset-allo.py: weight 500, roundness 40, optical size 14-32. */
 @font-face {
-  font-family: 'Rethink Sans';
+  font-family: 'Allo';
   font-style: normal;
-  font-weight: 400 600;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/rethink-sans-400-600-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url('/fonts/allo-500-rond40-latin.woff2') format('woff2');
 }
 
+/* Inter 4 variable, Latin subset (@fontsource-variable/inter 5.3.2,
+   SIL OFL 1.1, public/fonts/inter-OFL.txt). */
 @font-face {
-  font-family: 'Spectral';
+  font-family: 'Inter';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/spectral-400-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Spectral';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/spectral-500-latin.woff2') format('woff2');
+  src: url('/fonts/inter-latin-wght.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -174,7 +202,7 @@
 }
 
 /* ==========================================================================
-   Base Reset and Global Styles
+   Base reset and global styles
    ========================================================================== */
 
 *,
@@ -189,14 +217,14 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Prevent layout shift when scrollbar appears/disappears */
   scrollbar-gutter: stable;
   background-color: var(--color-bg);
+  /* Anchor jumps land clear of the sticky nav */
+  scroll-padding-top: calc(var(--header-height-scrolled) + 16px);
 }
 
-/* Smooth in-page jumps (heading rail, TOC card, heading anchors). The
-   `is-navigating` class is toggled by BaseLayout around Astro router
-   navigations so history back/forward scroll restoration stays instant. */
+/* Smooth in-page jumps. BaseLayout toggles `is-navigating` around router
+   navigations so back/forward scroll restoration stays instant. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -211,22 +239,19 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-body);
   font-weight: 400;
-  letter-spacing: var(--tracking-body);
   line-height: var(--leading-body);
-  color: var(--color-text-primary);
+  color: var(--color-text);
   background-color: var(--color-bg);
   min-height: 100vh;
+  font-feature-settings: 'cv11', 'ss03';
 }
 
-/* Pretty wrapping is for reading text only. It is inherited, so it lives on
-   the paragraphs and prose list items themselves, not on body, where it would
-   also reach navigation, buttons, the table of contents and code blocks. */
+/* Pretty wrapping is for reading text only. */
 main p,
 .prose-content li:not(.toc-row) {
   text-wrap: pretty;
 }
 
-/* A code block nested in a list item would otherwise inherit `pretty`. */
 .prose-content pre {
   text-wrap: wrap;
 }
@@ -236,8 +261,41 @@ main p,
    ========================================================================== */
 
 h1, h2, h3, h4, h5, h6 {
-  font-weight: 400;
+  font-weight: 500;
   text-wrap: balance;
+}
+
+/* Allo voice: headings, the logo and the mobile menu */
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-title);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.15;
+  color: var(--color-text);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-section);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.25;
+  color: var(--color-text);
+}
+
+.page-intro {
+  font-size: var(--text-intro);
+  line-height: var(--leading-intro);
+  color: var(--color-text-muted);
+  max-width: 640px;
 }
 
 /* ==========================================================================
@@ -246,7 +304,7 @@ h1, h2, h3, h4, h5, h6 {
 
 a,
 button,
-[role="button"] {
+[role='button'] {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -254,41 +312,251 @@ button,
 a {
   color: inherit;
   text-decoration-line: underline;
-  text-decoration-color: var(--color-text-secondary);
-  text-underline-offset: 2px;
-  transition: color 100ms, text-decoration-color 100ms, opacity 100ms;
+  text-decoration-color: var(--color-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 120ms ease, text-decoration-color 120ms ease, opacity 120ms ease;
 }
 
+/* Link in running text: the underline turns green, the text keeps its colour
+   so reading isn't disturbed (design: "Link in an article"). */
 a:hover,
 a:focus-visible {
-  text-decoration-color: var(--color-text-primary);
+  text-decoration-color: var(--color-accent-line);
 }
 
-/* Touch devices have no hover and we disable the native tap highlight above,
-   so a tapped link otherwise gives no acknowledgment while the router fetches
-   the next page. Dip opacity on press to restore that feedback. Opacity (not
-   scale) is used for inline text: scaling a run of text slides its ends and
-   shifts baselines; a dip matches the iOS convention and survives reduced
-   motion. Boundaried elements (cards) override this with scale below. */
 @media (hover: none) {
   a:active {
     opacity: 0.6;
   }
 }
 
-a:focus-visible {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 2px;
-  border-radius: 2px;
+/* ==========================================================================
+   Focus: a ring in the text colour with a small gap (design: "Keyboard focus")
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
 }
 
-button:focus-visible {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 2px;
+a:focus-visible {
+  border-radius: 4px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* ==========================================================================
-   Images
+   Buttons (design: "Main button", "Standard button")
+   .button           grey pill (surface-raised)
+   .button--primary  green pill
+   .button--large    the 52px hero/home size
+   ========================================================================== */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.button:hover,
+.button:focus-visible {
+  background-color: var(--color-surface-raised-hover);
+  text-decoration: none;
+}
+
+.button:active {
+  background-color: var(--color-surface-raised-pressed);
+  transform: scale(0.96);
+  opacity: 1;
+}
+
+.button--primary {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button--primary:hover,
+.button--primary:focus-visible {
+  background-color: var(--color-accent-hover);
+}
+
+.button--primary:active {
+  background-color: var(--color-accent-pressed);
+}
+
+.button--large {
+  height: 52px;
+  padding: 0 24px;
+  gap: 12px;
+  font-size: 17px;
+}
+
+.button--large svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 600px) {
+  .button--large {
+    height: 48px;
+    padding: 0 20px;
+    gap: 8px;
+    font-size: 16px;
+  }
+}
+
+/* Arrow that leads somewhere nudges in its direction on hover */
+.button .icon-arrow-right,
+.text-link .icon-arrow-right {
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .button:hover .icon-arrow-right,
+  .text-link:hover .icon-arrow-right {
+    transform: translateX(2px);
+  }
+
+  .button:hover .icon-arrow-up-right,
+  .text-link:hover .icon-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+}
+
+.button:focus-visible .icon-arrow-right,
+.text-link:focus-visible .icon-arrow-right {
+  transform: translateX(2px);
+}
+
+.button .icon-arrow-up-right,
+.text-link .icon-arrow-up-right {
+  transition: transform 200ms var(--ease-out);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Text link with an arrow ("View all", "Open the lab"): muted, turns white */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.text-link svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.text-link:hover,
+.text-link:focus-visible {
+  color: var(--color-text);
+}
+
+.text-link:focus-visible {
+  border-radius: var(--radius-pill);
+  outline-offset: 5px;
+}
+
+@media (max-width: 600px) {
+  .text-link {
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .text-link svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Back link ("← Projects"): muted, turns white, arrow moves 3px left */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.back-link svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 200ms var(--ease-out);
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+  color: var(--color-text);
+}
+
+.back-link:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.back-link:focus-visible svg {
+  transform: translateX(-3px);
+}
+
+@media (hover: hover) {
+  .back-link:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button svg,
+  .text-link svg,
+  .back-link svg {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Images and lists
    ========================================================================== */
 
 img {
@@ -297,17 +565,13 @@ img {
   display: block;
 }
 
-/* ==========================================================================
-   Lists
-   ========================================================================== */
-
 ul,
 ol {
   list-style: none;
 }
 
 /* ==========================================================================
-   Layout Utilities
+   Layout
    ========================================================================== */
 
 .site-wrapper {
@@ -326,32 +590,36 @@ ol {
   width: 100%;
 }
 
+/* The 880px content column, centred, with the page gutter on small screens */
 .layout {
   width: 100%;
-  max-width: var(--layout-width);
+  max-width: calc(var(--layout-width) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
 
 .prose {
   width: 100%;
   max-width: var(--prose-width);
+  margin-inline: auto;
+}
+
+/* A section heading with an optional link on the right */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 /* ==========================================================================
-   Card frame (projects grid, Lab previews, Lab demo stage)
+   Card frame: media cards clip their picture and draw the hairline on an
+   ::after overlay above it, never on the clipping box itself (on WebKit at
+   high DPR a border on the clip thinned at the corners).
    ========================================================================== */
 
-/* A card clips its media (overflow: hidden + radius) but does NOT draw its own
-   border: the hairline lives on an `::after` overlay painted ABOVE the media.
-   When border and clip sat on the same element, WebKit on 3× phones floored the
-   0.5px border to one device pixel and then blended the media's anti-aliased
-   clip edge over that stroke — the corner arcs all but vanished while the
-   straight edges stayed, and a card whose height landed off the device grid
-   (aspect-ratio boxes) showed the clip edge as a second, offset line. The
-   overlay keeps the stroke on top of whatever it frames, and it can never be
-   thinned by the clip. Hosts set their own hover colour via `::after`. */
 .card-frame {
   position: relative;
   overflow: hidden;
@@ -361,7 +629,7 @@ ol {
   content: '';
   position: absolute;
   inset: 0;
-  border: 0.5px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: inherit;
   pointer-events: none;
   transition: border-color 150ms ease;
@@ -374,158 +642,66 @@ ol {
 }
 
 /* ==========================================================================
-   Table of Contents Card
-   ========================================================================== */
-
-.toc-card {
-  padding: var(--gap-4xs) 0;
-  border: 0.5px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.toc-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--gap-2xs) var(--gap-xs);
-  border-bottom: 0.5px solid var(--color-divider);
-}
-
-.toc-label {
-  font-family: var(--font-mono);
-  font-size: var(--text-code);
-  letter-spacing: var(--tracking-small);
-  color: var(--color-text-secondary);
-}
-
-.toc-count {
-  font-family: var(--font-mono);
-  font-size: var(--text-code);
-  letter-spacing: var(--tracking-small);
-  color: var(--color-text-secondary);
-}
-
-.toc-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.toc-row {
-  border-bottom: 0.5px solid var(--color-divider);
-}
-
-.toc-row:last-child {
-  border-bottom: none;
-}
-
-.toc-link {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-md);
-  padding: var(--gap-2xs) var(--gap-xs);
-  text-decoration: none;
-  color: inherit;
-}
-
-.toc-link:hover .toc-text,
-.toc-link:focus-visible .toc-text {
-  color: var(--color-text-primary);
-  text-decoration: underline;
-}
-
-.toc-link:focus-visible {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: -2px;
-  border-radius: var(--radius-sm);
-}
-
-.toc-number {
-  font-family: var(--font-mono);
-  font-size: var(--text-code);
-  letter-spacing: var(--tracking-small);
-  color: var(--color-text-secondary);
-  flex-shrink: 0;
-}
-
-.toc-text {
-  font-family: var(--font-sans);
-  font-size: var(--text-code);
-  letter-spacing: var(--tracking-small);
-  color: var(--color-text-primary);
-}
-
-/* Reset prose-content inherited styles inside TOC */
-.prose-content .toc-card ol {
-  list-style: none;
-  padding-left: 0;
-}
-
-.prose-content .toc-card li {
-  margin-bottom: 0;
-}
-
-.prose-content .toc-card a {
-  text-decoration: none;
-}
-
-.prose-content .toc-card {
-  margin-top: 2em;
-}
-
-/* The left-edge heading rail supplements the inline table-of-contents card
-   rather than replacing it: the card stays in the article flow near the top,
-   and the rail (see HeadingRail.astro) is always available on wide,
-   hover-capable screens. So the inline `[toc]` card is always shown. */
-
-/* ==========================================================================
-   Prose Styles (Article Content)
+   Article (design.pen, "Post: all elements"). Text sits in the 640px column;
+   pictures, video and code reach out to the 880px content width.
    ========================================================================== */
 
 .prose-content {
+  --prose-gap: 20px;
+  --block-gap: 28px;
   font-size: var(--text-body);
-  letter-spacing: var(--tracking-body);
-  line-height: var(--leading-body);
-  color: var(--color-text-primary);
+  line-height: var(--leading-prose);
+  color: var(--color-text-body);
 }
 
 .prose-content > * + * {
-  margin-top: 1em;
+  margin-top: var(--prose-gap);
+}
+
+.prose-content :is(h2, h3, h4) {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
 }
 
 .prose-content h2 {
-  font-family: var(--font-serif);
-  font-size: var(--text-section);
-  letter-spacing: var(--tracking-section);
-  margin-top: 2em;
-  scroll-margin-top: calc(var(--header-height) + 1rem);
+  font-size: var(--text-display-section);
+  line-height: 1.3;
+  margin-top: 68px;
 }
 
 .prose-content h3 {
-  font-family: var(--font-serif);
-  font-size: var(--text-subheading);
-  font-weight: 500;
-  letter-spacing: var(--tracking-body);
-  margin-top: 1.5em;
-  scroll-margin-top: calc(var(--header-height) + 1rem);
+  font-size: var(--text-display-small);
+  line-height: 1.4;
+  margin-top: 40px;
 }
 
-/* Keep every deep-linkable heading clear of the sticky header on jump */
-.prose-content :is(h1, h4, h5, h6) {
-  scroll-margin-top: calc(var(--header-height) + 1rem);
+.prose-content h4 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin-top: 32px;
 }
 
-/* Heading anchor links — reveal a link icon on hover / keyboard focus */
+.prose-content :is(h2, h3, h4) + * {
+  margin-top: 16px;
+}
+
+.prose-content > :first-child {
+  margin-top: 0;
+}
+
+/* Heading anchors: a link icon on hover or keyboard focus */
 .prose-content :is(h1, h2, h3, h4, h5, h6) .heading-anchor {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-left: 0.3em;
   vertical-align: middle;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
   text-decoration: none;
   opacity: 0;
-  transition: opacity 150ms var(--ease-out), color 100ms;
+  transition: opacity 150ms var(--ease-out), color 120ms ease;
 }
 
 .prose-content :is(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
@@ -536,22 +712,15 @@ ol {
 
 .prose-content .heading-anchor:hover,
 .prose-content .heading-anchor:focus-visible {
-  color: var(--color-text-primary);
-}
-
-.prose-content .heading-anchor:focus-visible {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  color: var(--color-text);
 }
 
 .heading-anchor-icon {
-  width: 0.72em;
-  height: 0.72em;
+  width: 0.6em;
+  height: 0.6em;
   display: block;
 }
 
-/* Touch devices have no hover — keep anchors discoverable */
 @media (hover: none) {
   .prose-content :is(h1, h2, h3, h4, h5, h6) .heading-anchor {
     opacity: 1;
@@ -564,25 +733,78 @@ ol {
   }
 }
 
-.prose-content p {
-  margin-bottom: 0;
+.prose-content strong {
+  font-weight: 600;
+  color: var(--color-text);
 }
 
+.prose-content em {
+  font-style: italic;
+}
+
+.prose-content del {
+  color: var(--color-text-muted);
+  text-decoration-thickness: 1.5px;
+}
+
+/* Links: white text with a grey underline that turns green */
 .prose-content a {
-  color: var(--color-text-primary);
-  text-decoration-line: underline;
+  color: var(--color-text);
+  text-decoration-color: color-mix(in srgb, var(--color-text) 30%, transparent);
 }
 
-:is(.prose-content a[href^="http"], .contact-external-link) {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+.prose-content a:hover,
+.prose-content a:focus-visible {
+  text-decoration-color: var(--color-accent-line);
 }
 
-/* rehype-external-link-punctuation wraps a link and the punctuation right after
-   it so they cannot split across lines. The anchor is atomic (inline-flex), so
-   `nowrap` here only removes the break opportunity between it and the
-   punctuation; the anchor resets to normal so its own text wraps as before. */
+/* A link to another site gets a small arrow after its last word. It is drawn
+   as the link's background: an inline box's background runs as one strip
+   across all its lines (box-decoration-break: slice), so `right` is the end
+   of the last line, and the end padding only exists there. The link stays
+   inline, so it wraps like the text around it, and no box sits between its
+   last word and the punctuation after it (rehype-external-link-punctuation),
+   which therefore can't wrap away. */
+:root {
+  --external-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E");
+  --external-arrow-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f4f0' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='light'] {
+  --external-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23625e56' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E");
+  --external-arrow-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1b18' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.77 17.23L16.95 7.05M9.1 6.98C12.21 6.41 16.24 5.78 17.23 6.77C18.22 7.76 17.59 11.79 17.02 14.9'/%3E%3C/svg%3E");
+}
+
+:is(.prose-content a[href^='http'], .contact-external-link) {
+  padding-right: 1.05em;
+  background: var(--external-arrow) right 0.05em center / 0.9em 0.9em no-repeat;
+  transition: color 120ms ease, text-decoration-color 120ms ease, background-position 150ms var(--ease-out);
+}
+
+:is(.prose-content a[href^='http'], .contact-external-link):hover,
+:is(.prose-content a[href^='http'], .contact-external-link):focus-visible {
+  background-image: var(--external-arrow-hover);
+}
+
+/* The arrow nudges up and to the right; hover only where it can't stick */
+:is(.prose-content a[href^='http'], .contact-external-link):focus-visible {
+  background-position: right 0 center;
+  background-position-y: calc(50% - 1px);
+}
+
+@media (hover: hover) {
+  :is(.prose-content a[href^='http'], .contact-external-link):hover {
+    background-position: right 0 center;
+    background-position-y: calc(50% - 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.prose-content a[href^='http'], .contact-external-link) {
+    transition: none;
+  }
+}
+
 .external-link-group {
   white-space: nowrap;
 }
@@ -591,139 +813,340 @@ ol {
   white-space: normal;
 }
 
-:is(.prose-content a[href^="http"], .contact-external-link)::after {
+/* Inline code: its own soft background */
+.prose-content :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  padding: 1px 7px;
+  border-radius: 7px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Lists: a 28px column for the dot or number, 10px between items */
+.prose-content ul,
+.prose-content ol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 28px;
+}
+
+.prose-content ul {
+  list-style: none;
+}
+
+.prose-content ul > li {
+  position: relative;
+}
+
+.prose-content ul > li::before {
   content: '';
-  display: inline-block;
-  width: 0.75em;
-  height: 0.9em;
-  background-color: var(--color-text-secondary);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 18' fill='none'%3E%3Cpath d='M3 14.6667L11.6666 6M11.6666 6V14.32M11.6666 6H3.34667' stroke='%23000' stroke-width='1.33333' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: contain;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 18' fill='none'%3E%3Cpath d='M3 14.6667L11.6666 6M11.6666 6V14.32M11.6666 6H3.34667' stroke='%23000' stroke-width='1.33333' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  mask-repeat: no-repeat;
-  mask-size: contain;
+  position: absolute;
+  left: -28px;
+  top: calc(0.85em - 3px);
+  width: 6px;
+  height: 6px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.prose-content ol {
+  list-style: decimal;
+}
+
+.prose-content ol > li::marker {
+  color: var(--color-text-muted);
+}
+
+.prose-content li > :is(ul, ol) {
+  margin-top: 10px;
+}
+
+/* Checklists (GFM task lists): a green box when done, an outline when not */
+.prose-content ul:has(> .task-list-item) {
+  padding-left: 0;
+}
+
+.prose-content .task-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.prose-content .task-list-item::before {
+  display: none;
+}
+
+.prose-content .task-list-item input[type='checkbox'] {
+  appearance: none;
   flex-shrink: 0;
-  transition: transform 150ms var(--ease-out), background-color 100ms;
+  width: 22px;
+  height: 22px;
+  margin-top: calc(0.85em - 11px);
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--color-text) 35%, transparent);
 }
 
-:is(.prose-content a[href^="http"], .contact-external-link):hover::after,
-:is(.prose-content a[href^="http"], .contact-external-link):focus-visible::after {
-  background-color: var(--color-text-primary);
+.prose-content .task-list-item input[type='checkbox']:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1f0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.75 12.9C6.6 14 8 15.6 9.2 17.5C11.6 12.9 14.8 9.3 19.25 6.5'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
 
-/* Keyboard focus nudges the arrow; :hover is gated so a touch tap's sticky
-   hover doesn't shift it. Colour feedback (above) stays on both. */
-:is(.prose-content a[href^="http"], .contact-external-link):focus-visible::after {
-  transform: translate(1px, -1px);
+/* Quotes: a green line beside slightly bigger text */
+.prose-content blockquote {
+  position: relative;
+  padding: 2px 0 2px 28px;
+  font-size: var(--text-lead);
+  line-height: 1.6;
+  color: var(--color-text);
 }
 
-@media (hover: hover) {
-  :is(.prose-content a[href^="http"], .contact-external-link):hover::after {
-    transform: translate(1px, -1px);
-  }
+.prose-content blockquote::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--color-accent-line);
 }
 
-.prose-content code {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  background: var(--color-surface-active);
-  padding: 0.15em 0.35em;
-  border-radius: var(--radius-sm);
+.prose-content blockquote > * + * {
+  margin-top: 10px;
 }
 
-.prose-content pre {
-  font-family: var(--font-mono);
+.prose-content blockquote :is(footer, cite) {
+  display: block;
   font-size: var(--text-small);
-  background: var(--color-surface-hover);
-  padding: 1rem;
-  border-radius: var(--radius-md);
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-  margin: 1.5em 0;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--color-text-muted);
 }
 
-.prose-content pre code {
-  background: none;
-  padding: 0;
+.prose-content blockquote :is(footer, cite)::before {
+  content: '— ';
 }
 
-/* ==========================================================================
-   Code Block Wrapper (wraps <pre> elements from rehypeCodeBlocks plugin)
-   ========================================================================== */
+/* Pull quote: a sentence repeated in Allo. aria-hidden in the markup. */
+.prose-content .pull-quote {
+  margin-block: 44px;
+  font-family: var(--font-display);
+  font-size: var(--text-display-quote);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.36;
+  color: var(--color-text);
+  text-wrap: balance;
+}
 
+.prose-content hr {
+  border: none;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-text) 15%, transparent);
+  margin-block: 40px;
+}
+
+/* Tables: a firmer line under the header, soft lines between rows */
+.prose-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-content th {
+  padding: 12px 16px 12px 0;
+  text-align: left;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+.prose-content td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.prose-content :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.prose-content :is(th, td)[align='right'] {
+  text-align: right;
+}
+
+.prose-content :is(th, td)[align='center'] {
+  text-align: center;
+}
+
+/* Footnotes: a green number, the notes under a line at the end */
+.prose-content sup a[data-footnote-ref] {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  text-decoration: none;
+  padding-inline: 1px;
+}
+
+.prose-content .footnotes {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-line);
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.prose-content .footnotes ol {
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.prose-content .footnotes a {
+  color: inherit;
+}
+
+/* ---- Wide blocks: pictures, video, code -------------------------------- */
+
+.prose-content .prose-figure,
+.prose-content > :is(img, video),
+.prose-content > p > :is(img, video):only-child,
 .code-block-wrapper {
   position: relative;
   left: 50%;
   transform: translateX(-50%);
   width: calc(100vw - 2 * var(--page-gutter));
   max-width: var(--content-width);
-  margin: 1.5em 0;
-  border-radius: var(--radius-md);
-  /* overflow:hidden clips the pre background to our border-radius */
-  overflow: hidden;
-  border: 1px solid var(--color-code-border);
 }
 
-/* Reset pre margin/radius/background when inside wrapper */
+.prose-content .prose-figure,
+.prose-content > :is(img, video),
+.prose-content > p:has(> :is(img, video):only-child),
+.prose-content .code-block-wrapper {
+  margin-block: calc(var(--block-gap) + 8px);
+}
+
+.prose-content img,
+.prose-content video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.prose-content .prose-figure figcaption {
+  max-width: var(--prose-width);
+  margin: 14px auto 0;
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.prose-content .prose-figure figcaption a {
+  color: inherit;
+}
+
+/* Code block: a soft card; the Copy button shows on hover (always on touch) */
+.code-block-wrapper {
+  border-radius: 24px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
 .prose-content .code-block-wrapper pre {
   margin: 0;
-  border-radius: 0;
-  /* Override Shiki's inline background-color */
-  background: var(--color-code-bg) !important;
+  padding: 20px 24px;
+  background: transparent !important;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: 26px;
+  color: var(--shiki-foreground);
+  overflow-x: auto;
+  /* Prompts and commands wrap rather than scroll sideways */
+  white-space: pre-wrap;
+  word-break: break-word;
+  tab-size: 2;
+}
+
+.prose-content .code-block-wrapper pre code {
+  font-family: inherit;
+  font-size: inherit;
+  background: none;
+  padding: 0;
 }
 
 .code-block-filename {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 12px 128px 12px 24px;
+  border-bottom: 1px solid var(--color-line);
   font-family: var(--font-mono);
-  font-size: var(--text-code);
-  letter-spacing: var(--tracking-small);
-  color: var(--color-code-chrome-text);
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--color-code-border);
-  background: var(--color-code-header);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
 }
 
 .code-block-body {
   position: relative;
 }
 
-/* When filename exists, position copy button in the filename bar */
+/* With a file name, the button sits in the file name bar */
 .code-block-filename ~ .code-block-body {
   position: static;
 }
 
 .code-copy-btn {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 4px 8px;
-  background: var(--color-code-bg-translucent);
-  border: 1px solid var(--color-code-chrome-text);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: var(--tracking-mono);
-  color: var(--color-code-chrome-text);
-  cursor: pointer;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1;
-  min-height: 24px;
-  /* Wide enough for "Copied!" so the label swap never shifts the button */
-  min-width: calc(7ch + 18px);
+  color: var(--color-text);
+  cursor: pointer;
+  /* Wide enough for "Copied!" so the swap never moves the button */
+  min-width: 84px;
   opacity: 0;
-  transition: opacity 0.15s ease, transform 150ms var(--ease-out), filter 100ms ease;
+  transition: opacity 150ms ease, background-color 150ms ease, transform 150ms var(--ease-out), filter 100ms ease;
 }
 
-.code-copy-btn:active {
-  transform: scale(0.97);
+.code-copy-btn::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.75 14.75C8.75 10.4 10.4 8.75 14.75 8.75C19.1 8.75 20.75 10.4 20.75 14.75C20.75 19.1 19.1 20.75 14.75 20.75C10.4 20.75 8.75 19.1 8.75 14.75ZM15.9 5.9C15.4 4 13.8 3.25 9.25 3.25C4.9 3.25 3.25 4.9 3.25 9.25C3.25 13.8 4 15.4 5.9 15.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.75 14.75C8.75 10.4 10.4 8.75 14.75 8.75C19.1 8.75 20.75 10.4 20.75 14.75C20.75 19.1 19.1 20.75 14.75 20.75C10.4 20.75 8.75 19.1 8.75 14.75ZM15.9 5.9C15.4 4 13.8 3.25 9.25 3.25C4.9 3.25 3.25 4.9 3.25 9.25C3.25 13.8 4 15.4 5.9 15.9'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Blur-morph between "Copy" and "Copied!" (class toggled by the copy script) */
 .code-copy-btn.label-swapping {
   filter: blur(2px);
+}
+
+.code-copy-btn.is-copied::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.75 12.9C6.6 14 8 15.6 9.2 17.5C11.6 12.9 14.8 9.3 19.25 6.5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.75 12.9C6.6 14 8 15.6 9.2 17.5C11.6 12.9 14.8 9.3 19.25 6.5'/%3E%3C/svg%3E");
 }
 
 .code-block-wrapper:hover .code-copy-btn,
@@ -733,183 +1156,176 @@ ol {
 
 .code-copy-btn:hover,
 .code-copy-btn:focus-visible {
-  color: var(--color-code-chrome-text-strong);
-  border-color: var(--color-code-chrome-text-strong);
-  outline: none;
+  background: var(--color-surface-raised-hover);
+}
+
+.code-copy-btn:active {
+  transform: scale(0.96);
+  background: var(--color-surface-raised-pressed);
 }
 
 .code-copy-btn:focus-visible {
   opacity: 1;
-  outline: 2px solid var(--color-code-chrome-text-strong);
-  outline-offset: 2px;
 }
 
-/* On small viewports the breakout is handled by the vw calc, no override needed */
-
-/* Show copy button on touch devices since there's no hover */
 @media (hover: none) {
-  .code-block-filename ~ .code-block-body .code-copy-btn {
+  .code-copy-btn {
     opacity: 1;
-    background: transparent;
-    border-color: var(--color-code-border);
-  }
-
-  /* Without filename, place button above code */
-  .code-block-body:only-child {
-    display: flex;
-    flex-direction: column-reverse;
-    background: var(--color-code-bg);
   }
 
   .code-block-body:only-child pre {
-    padding-top: 0.25rem;
-  }
-
-  .code-block-body:only-child .code-copy-btn {
-    position: static;
-    opacity: 1;
-    align-self: flex-end;
-    margin: 0.25rem 0.5rem 0;
-    background: transparent;
-    border-color: var(--color-code-border);
+    padding-top: 56px;
   }
 }
 
-.prose-content blockquote {
-  font-family: var(--font-serif);
-  font-size: clamp(18px, calc(18px + 2 * ((100vw - 600px) / 360)), 20px);
-  font-style: italic;
+/* Shiki "calm" theme: colours from the palette */
+:root {
+  --shiki-foreground: var(--color-text-body);
+  --shiki-background: transparent;
+  --shiki-token-constant: var(--color-text);
+  --shiki-token-string: var(--color-accent-text);
+  --shiki-token-string-expression: var(--color-accent-text);
+  --shiki-token-comment: var(--color-text-muted);
+  --shiki-token-keyword: var(--color-text);
+  --shiki-token-parameter: var(--color-text-body);
+  --shiki-token-function: var(--color-text);
+  --shiki-token-punctuation: var(--color-text-body);
+  --shiki-token-link: var(--color-accent-text);
+  --shiki-token-inserted: var(--color-accent-text);
+  --shiki-token-deleted: var(--color-text-muted);
+  --shiki-token-changed: var(--color-text);
+}
+
+/* ---- Table of contents card ([toc] in a post) ---------------------------- */
+
+.toc-card {
+  padding: 8px 24px;
+  border-radius: 24px;
+  background: var(--color-surface);
+}
+
+/* Spaced like the article's other cards (code, figures) */
+.prose-content .toc-card {
+  margin-block: calc(var(--block-gap) + 8px);
+}
+
+.toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: var(--text-small);
   line-height: 1.5;
-  color: var(--color-text-primary);
-  border-left: 3px solid var(--color-text-secondary);
-  padding: 0.25em 0 0.25em 1.5rem;
-  margin: 1.5em -32px;
 }
 
-.prose-content blockquote p:last-child {
-  margin-bottom: 0;
-}
-
-.prose-content blockquote footer,
-.prose-content blockquote cite {
-  display: block;
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-size: var(--text-small);
-  color: var(--color-text-secondary);
-  margin-top: 0.75em;
-}
-
-.prose-content blockquote footer::before,
-.prose-content blockquote cite::before {
-  content: '— ';
-}
-
-@media (max-width: 750px) {
-  .prose-content blockquote {
-    margin-inline: 0;
-  }
-}
-
-/* Print-style pull quote: a decorative repeat of a sentence that also lives
-   in the body text, placed well away from its source. Marked aria-hidden in
-   the markup so assistive tech reads the sentence only once. */
-.prose-content .pull-quote {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(19px, calc(19px + 3 * ((100vw - 600px) / 360)), 22px);
-  line-height: 1.45;
-  text-align: center;
-  color: var(--color-text-primary);
-  max-width: 40ch;
-  margin: 1.75em auto;
-}
-
-.prose-content .pull-quote::before,
-.prose-content .pull-quote::after {
-  content: '';
-  display: block;
-  width: 40px;
-  height: 1px;
-  background-color: var(--color-divider);
-  margin: 0 auto;
-}
-
-.prose-content .pull-quote::before {
-  margin-bottom: 1em;
-}
-
-.prose-content .pull-quote::after {
-  margin-top: 1em;
-}
-
-.prose-content ul,
-.prose-content ol {
-  padding-left: 1.5rem;
-}
-
-.prose-content ul {
-  list-style: disc;
-}
-
-.prose-content ol {
-  list-style: decimal;
-}
-
-.prose-content li {
-  margin-bottom: 0.5em;
-}
-
-.prose-content li::marker {
-  color: var(--color-text-secondary);
-}
-
-.prose-content img,
-.prose-content video {
-  display: block;
-  border-radius: var(--radius-md);
-  border: 0.5px solid var(--color-border);
-}
-
-/* Inline videos behave like images: full width of their container, with the
-   intrinsic aspect ratio (from the width/height attributes) preserved so the
-   layout doesn't shift once metadata loads. */
-.prose-content video {
-  width: 100%;
-  height: auto;
-}
-
-.prose-content img:not(.prose-figure img),
-.prose-content video:not(.prose-figure video),
-.prose-content .prose-figure {
-  margin: 1.5em 0;
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100vw - 2 * var(--page-gutter));
-  max-width: var(--content-width);
-}
-
-.prose-content .prose-figure figcaption {
-  font-family: var(--font-sans);
-  font-size: var(--text-small);
-  color: var(--color-text-secondary);
-  margin-top: var(--gap-3xs);
-  text-align: center;
-}
-
-.prose-content hr {
-  border: none;
-  border-top: 1px solid var(--color-divider);
-  margin: 2em 0;
-}
-
-.prose-content strong {
+.toc-label {
   font-weight: 600;
+  color: var(--color-text);
 }
 
-.prose-content em {
-  font-style: italic;
+.toc-count {
+  color: var(--color-text-muted);
+}
+
+.prose-content .toc-list {
+  display: block;
+  padding: 0;
+  list-style: none;
+}
+
+.prose-content .toc-row {
+  border-top: 1px solid var(--color-line);
+}
+
+.prose-content .toc-row::before {
+  display: none;
+}
+
+.prose-content .toc-link {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 11px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.toc-number {
+  width: 12px;
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-content .toc-link:hover .toc-text,
+.prose-content .toc-link:focus-visible .toc-text {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-line);
+  text-underline-offset: 4px;
+}
+
+.prose-content .toc-link:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Phone ------------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+  .prose-content {
+    --prose-gap: 16px;
+    --block-gap: 20px;
+  }
+
+  .prose-content h2 {
+    margin-top: 48px;
+  }
+
+  .prose-content h3 {
+    margin-top: 32px;
+  }
+
+  .prose-content blockquote {
+    padding-left: 20px;
+  }
+
+  .prose-content .pull-quote {
+    margin-block: 32px;
+  }
+
+  .prose-content img,
+  .prose-content video {
+    border-radius: 20px;
+  }
+
+  .code-block-wrapper {
+    border-radius: 20px;
+  }
+
+  .prose-content .code-block-wrapper pre {
+    padding: 16px 18px;
+    line-height: 22px;
+  }
+
+  .code-block-filename {
+    min-height: 52px;
+    padding-left: 18px;
+    font-size: 13px;
+  }
+
+  .toc-card {
+    padding: 6px 18px;
+    border-radius: 20px;
+  }
+
+  .prose-content .toc-link {
+    font-size: 15px;
+  }
+
+  .prose-content table {
+    font-size: 15px;
+  }
 }
 
 /* ==========================================================================
@@ -918,36 +1334,15 @@ ol {
 
 /* Tablet */
 @media (max-width: 960px) {
+  :root {
+    --page-gutter: var(--spacing-horizontal-tablet);
+    --nav-gutter: 32px;
+    --gap-section: 64px;
+  }
+
   .main {
     padding-top: var(--spacing-top-tablet);
     padding-bottom: var(--spacing-bottom-tablet);
-  }
-
-  :root {
-    --page-gutter: var(--spacing-horizontal-tablet);
-  }
-
-  .layout {
-    padding-left: var(--spacing-horizontal-tablet);
-    padding-right: var(--spacing-horizontal-tablet);
-  }
-
-  /* Fluid below 960px, so these article boxes land on fractional device pixels
-     (0.5 off-grid at 393px/DPR3) and engines honouring 0.5px borders round the
-     hairline away — same defect as the hero image in #109. Desktop keeps 0.5px. */
-  .toc-card {
-    border-width: 1px;
-  }
-
-  .toc-header,
-  .toc-row {
-    border-bottom-width: 1px;
-  }
-
-  .prose-content img,
-  .prose-content video,
-  .card-frame::after {
-    border-width: 1px;
   }
 }
 
@@ -955,17 +1350,27 @@ ol {
 @media (max-width: 600px) {
   :root {
     --page-gutter: var(--spacing-horizontal-phone);
-    --leading-body: 1.5;
+    --nav-gutter: 20px;
+    --header-height: 76px;
+    --header-height-scrolled: 60px;
+    --gap-section: 56px;
+    --text-display-title: 35px;
+    --text-display-section: 21px;
+    --text-display-small: 20px;
+    --text-display-quote: 22px;
+    --text-lead: 17px;
+    --text-intro: 16px;
+    --text-body: 16px;
+    --text-caption: 14px;
+    --text-code: 13px;
+    --leading-prose: 1.5;
+    --leading-intro: 1.5;
+    --radius-card: 24px;
   }
 
   .main {
     padding-top: var(--spacing-top-phone);
     padding-bottom: var(--spacing-bottom-phone);
-  }
-
-  .layout {
-    padding-left: var(--spacing-horizontal-phone);
-    padding-right: var(--spacing-horizontal-phone);
   }
 }
 
@@ -985,14 +1390,6 @@ ol {
   border: 0;
 }
 
-.page-title {
-  font-family: var(--font-serif);
-  font-size: var(--text-hero);
-  font-weight: 400;
-  letter-spacing: var(--tracking-hero);
-  color: var(--color-text-primary);
-  line-height: var(--leading-normal);
-}
 
 /* ==========================================================================
    Focus Styles (Accessibility)
@@ -1032,9 +1429,3 @@ button:focus-visible,
   overflow: hidden;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .contact-external-link::after {
-    transition: none;
-    transform: none !important;
-  }
-}

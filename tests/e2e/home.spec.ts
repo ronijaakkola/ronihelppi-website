@@ -18,23 +18,79 @@ test.describe('Home Page', () => {
   test('should display projects section', async ({ page }) => {
     await page.goto('/');
 
-    // Check for projects heading
-    const projectsHeading = page.locator('h2', { hasText: /projects/i });
+    // A showcase of all projects, whatever their date
+    const projectsHeading = page.locator('h2', { hasText: 'Selected work' });
     await expect(projectsHeading).toBeVisible();
   });
 
-  test('should display project items with dates and no descriptions', async ({ page }) => {
+  test('selected work shows a picture for every project and no descriptions', async ({ page }) => {
     await page.goto('/');
 
-    // Projects section should contain items with dates (same layout as writing)
-    const projectsSection = page.locator('section', { has: page.locator('h2', { hasText: /projects/i }) });
-    const projectDates = projectsSection.locator('time');
-    const dateCount = await projectDates.count();
-    expect(dateCount).toBeGreaterThan(0);
+    const projectsSection = page.locator('section', { has: page.locator('h2', { hasText: 'Selected work' }) });
+    const hrefs = await projectsSection
+      .locator('.marquee-set:not([aria-hidden]) a')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    for (const slug of ['vuoro', 'resokill', 'clear-skies']) {
+      expect(hrefs).toContain(`/projects/${slug}`);
+    }
 
-    // Project items should not have descriptions
-    const projectDescriptions = projectsSection.locator('.post-description');
-    await expect(projectDescriptions).toHaveCount(0);
+    // Pictures only: no description text in the row
+    await expect(projectsSection.locator('.post-description')).toHaveCount(0);
+  });
+
+  // The project of each card in a row, read from its link
+  const rowProjects = (page: import('@playwright/test').Page, list: string) =>
+    page.locator(list).first().locator('li > a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+
+  // The order a visitor sees is the order of the pictures. Comparing projects
+  // alone is not enough: each project has several pictures, so two different
+  // orders can share one sequence of projects.
+  const rowPictures = (page: import('@playwright/test').Page, list: string) =>
+    page.locator(list).first().locator('li > a img').evaluateAll((images) => images.map((img) => img.getAttribute('src')));
+
+  // Every card's next two cards come from other projects, also across the loop
+  const expectSpreadOut = (row: (string | null)[]) => {
+    row.forEach((href, i) => {
+      expect(row[(i + 1) % row.length], `card ${i + 1}`).not.toBe(href);
+      expect(row[(i + 2) % row.length], `card ${i + 2}`).not.toBe(href);
+    });
+  };
+
+  test('the selected work row comes in a new order on every visit, keeping projects apart', async ({ page }) => {
+    const orders: string[] = [];
+    for (const pick of [0.01, 0.99]) {
+      await page.addInitScript((value) => {
+        Math.random = () => value;
+      }, pick);
+      await page.goto('/');
+
+      const row = await rowProjects(page, '.marquee-set');
+      expectSpreadOut(row);
+      // The second copy, which carries the loop, is in the same order
+      expect(await rowProjects(page, '.marquee-set[aria-hidden]')).toEqual(row);
+      orders.push((await rowPictures(page, '.marquee-set')).join());
+      orders.push((await rowPictures(page, '.swipe-track')).join());
+    }
+    expect(orders[0], 'moving row').not.toBe(orders[2]);
+    expect(orders[1], 'swipe row').not.toBe(orders[3]);
+  });
+
+  test('the selected work row is in a fitting order after navigating back home', async ({ page }) => {
+    await page.goto('/about');
+    await page.locator('header a[href="/"]').first().click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.locator('html:not(.is-navigating)').waitFor();
+
+    await expect(page.locator('.project-marquee')).toHaveAttribute('data-arranged', '');
+    expectSpreadOut(await rowProjects(page, '.marquee-set'));
+  });
+
+  test('pointing at the moving project row stops it', async ({ page }) => {
+    await page.goto('/');
+    const track = page.locator('.marquee-track');
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    await page.locator('.project-marquee').hover({ force: true });
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
   });
 
   test('should have links to post pages', async ({ page }) => {
@@ -71,9 +127,9 @@ test.describe('Home Page', () => {
   test('should navigate to project page when clicking project link', async ({ page }) => {
     await page.goto('/');
 
-    // Click the first project link
-    const firstProjectLink = page.locator('a[href^="/projects/"]').first();
-    await firstProjectLink.click();
+    // The row moves; pointing at it stops it, so the picture can be clicked
+    await page.locator('.project-marquee').hover({ force: true });
+    await page.locator('.marquee-set:not([aria-hidden]) a[href^="/projects/"]').first().click();
 
     // Should navigate to project page
     await expect(page).toHaveURL(/\/projects\//);
@@ -110,47 +166,19 @@ test.describe('Home Page', () => {
     await expect(favicon.first()).toBeAttached();
   });
 
-  test('should show breadcrumb when navigating to section page', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+  test('marks the current section in the nav and the logo only on home', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('.logo')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('nav[aria-label="Main"] a[aria-current="page"]')).toHaveCount(0);
 
-    // No breadcrumb on home
-    const breadcrumb = page.locator('#breadcrumb');
-    await expect(breadcrumb).toBeEmpty();
-
-    // Navigate to posts section
-    const firstPostLink = page.locator('a[href^="/writing/"]').first();
-    await firstPostLink.click();
-
-    // Wait for navigation and animation
+    await page.locator('a[href^="/writing/"]').first().click();
     await page.waitForURL(/\/writing\//);
 
-    // Breadcrumb should show "Posts" (allow time for scramble animation)
-    await expect(breadcrumb).toHaveText('Writing', { timeout: 2000 });
+    await expect(page.locator('nav[aria-label="Main"] a[href="/writing"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.logo')).not.toHaveAttribute('aria-current', 'page');
 
-    // Separator should be visible
-    const separator = page.locator('#breadcrumb-separator');
-    await expect(separator).toHaveText('/');
-  });
-
-  test('should hide breadcrumb when navigating back to home', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    // Start on home and navigate to a post first
-    await page.goto('/');
-
-    // Navigate to a post
-    const firstPostLink = page.locator('a[href^="/writing/"]').first();
-    await firstPostLink.click();
-    await page.waitForURL(/\/writing\//);
-
-    const breadcrumb = page.locator('#breadcrumb');
-    await expect(breadcrumb).toHaveText('Writing', { timeout: 2000 });
-
-    // Navigate home via logo
     await page.locator('.logo').click();
     await page.waitForURL('/');
-
-    // Breadcrumb should be empty (allow time for animation)
-    await expect(breadcrumb).toBeEmpty({ timeout: 2000 });
+    await expect(page.locator('nav[aria-label="Main"] a[aria-current="page"]')).toHaveCount(0);
   });
 });

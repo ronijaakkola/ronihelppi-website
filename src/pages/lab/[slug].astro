@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Divider from '../../components/Divider.astro';
+import Icon from '../../components/Icon.astro';
 import LabStage from '../../lab/LabStage';
 import { labEntries, labNeighbours, labPreviewPaths, labSourceUrl, formatLabDate, type LabEntry } from '../../lab';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
@@ -53,45 +53,46 @@ const schemas = [
   publishedTime={meta.date.toISOString()}
   schemas={schemas}
 >
-  <main id="main-content" class="main">
+  <main id="main-content" class="main lab-main">
     <article class="layout">
-      <div class="prose">
-        <header class="lab-header">
-          <div class="lab-heading">
-            <h1 class="lab-title">{meta.title}</h1>
-            <span class="lab-separator" aria-hidden="true">/</span>
-            <time class="lab-date" datetime={meta.date.toISOString().split('T')[0]}>{formatLabDate(meta.date)}</time>
-          </div>
-          <a href={labSourceUrl(slug)} class="meta-link" target="_blank" rel="noopener noreferrer">
-            Source
-            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="M2.5 9.5L9.5 2.5M9.5 2.5V8.5M9.5 2.5H3.5" stroke="currentColor" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="visually-hidden"> (opens in new tab)</span>
-          </a>
-        </header>
+      <a href="/lab" class="back-link">
+        <Icon name="arrow-left" />
+        Lab
+      </a>
+      <header class="lab-header">
+        <h1 class="page-title lab-title">{meta.title}</h1>
+        <a href={labSourceUrl(slug)} class="button meta-link" target="_blank" rel="noopener noreferrer">
+          Source
+          <Icon name="arrow-up-right" />
+          <span class="visually-hidden"> (opens in new tab)</span>
+        </a>
+      </header>
 
-        {meta.requiresPointer && (
-          <p class="lab-note">Requires a pointer device</p>
-        )}
+      {/* The stage is a client-only island, so without this shell the page would
+          ship a zero-height hole where the demo goes: the view transition would land
+          on a page with no stage, the box would pop in on hydration and then the poster
+          would snap to the demo. The shell reserves the exact box up front, with the
+          poster in it. The poster comes after the stage so it paints over the demo
+          until the stage marks the shell `data-ready="true"`. */}
+      <div class="lab-shell card-frame" style={`aspect-ratio: ${meta.aspectRatio}`} data-lab-shell>
+        <LabStage client:only="react" slug={slug} />
+        <img class="lab-shell-poster" src={preview.poster} alt="" />
+      </div>
 
-        {/* The stage is a client-only island, so without this shell the page would
-            ship a zero-height hole where the demo goes: the view transition would land
-            on a page with no stage, the box would pop in on hydration and then the poster
-            would snap to the demo. The shell reserves the exact box up front, with the
-            poster in it, and shares a transition name with the preview on the list page
-            so the router morphs one into the other. The poster comes after the stage so
-            it paints over the demo until the stage marks the shell `data-ready="true"`. */}
-        <div class="lab-shell card-frame" style={`aspect-ratio: ${meta.aspectRatio}`} transition:name={`lab-${slug}`} data-lab-shell>
-          <LabStage client:only="react" slug={slug} />
-          <img class="lab-shell-poster" src={preview.poster} alt="" />
-        </div>
+      {meta.requiresPointer && (
+        <p class="lab-note">Requires a pointer device</p>
+      )}
 
-        {(meta.description || meta.post || Writeup) && (
-          <div class="lab-body">
-            {meta.description && <p class="lab-description">{meta.description}</p>}
+      <div class="lab-summary">
+        {meta.description && <p class="lab-description">{meta.description}</p>}
+        <time class="lab-date" datetime={meta.date.toISOString().split('T')[0]}>{formatLabDate(meta.date)}</time>
+        {(meta.post || Writeup) && (
+          <div class="prose lab-body">
             {meta.post && (
-              <a href={`/writing/${meta.post}`} class="meta-link">Read the post</a>
+              <a href={`/writing/${meta.post}`} class="button meta-link read-post">
+                Read the post
+                <Icon name="arrow-right" />
+              </a>
             )}
             {Writeup && (
               <div class="lab-writeup prose-content">
@@ -100,87 +101,74 @@ const schemas = [
             )}
           </div>
         )}
-
-        {(older || newer) && (
-          <>
-            <Divider class="lab-divider" />
-            <nav class="lab-nav" aria-label="Neighbouring demos">
-              {older ? (
-                <a href={`/lab/${older.slug}`} class="lab-nav-link lab-nav-prev" rel="prev">
-                  <span class="lab-nav-label">Previous</span>
-                  <span class="lab-nav-title">{older.meta.title}</span>
-                </a>
-              ) : <span />}
-              {newer && (
-                <a href={`/lab/${newer.slug}`} class="lab-nav-link lab-nav-next" rel="next">
-                  <span class="lab-nav-label">Next</span>
-                  <span class="lab-nav-title">{newer.meta.title}</span>
-                </a>
-              )}
-            </nav>
-          </>
-        )}
       </div>
+
+      {(older || newer) && (
+        <nav class="lab-nav" aria-label="Neighbouring demos">
+          {older ? (
+            <a href={`/lab/${older.slug}`} class="lab-nav-link lab-nav-prev" rel="prev">
+              <Icon name="arrow-left" size={18} class="lab-nav-arrow" />
+              <span class="lab-nav-text">
+                <span class="lab-nav-label">Previous</span>
+                <span class="lab-nav-title">{older.meta.title}</span>
+              </span>
+            </a>
+          ) : <span />}
+          {newer && (
+            <a href={`/lab/${newer.slug}`} class="lab-nav-link lab-nav-next" rel="next">
+              <span class="lab-nav-text">
+                <span class="lab-nav-label">Next</span>
+                <span class="lab-nav-title">{newer.meta.title}</span>
+              </span>
+              <Icon name="arrow-right" size={18} class="lab-nav-arrow" />
+            </a>
+          )}
+        </nav>
+      )}
     </article>
   </main>
 </BaseLayout>
 
 <style>
-  .prose {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-md);
+  .lab-main {
+    padding-top: 40px;
+  }
+
+  .layout > * + * {
+    margin-top: 32px;
   }
 
   .lab-header {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--gap-sm);
+    gap: 16px;
+    margin-top: 20px !important;
   }
 
-  .lab-heading {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--gap-4xs) var(--gap-3xs);
-  }
-
-  /* Deliberately quiet: the demo is the headline, not the title. */
   .lab-title {
-    font-family: var(--font-sans);
-    font-size: var(--text-small);
-    font-weight: 400;
-    letter-spacing: var(--tracking-body-tight);
-    color: var(--color-text-secondary);
+    min-width: 0;
   }
 
-  .lab-separator,
-  .lab-date {
-    font-family: var(--font-sans);
-    font-size: var(--text-small);
-    letter-spacing: var(--tracking-body-tight);
-    color: var(--color-text-secondary);
-  }
-
-  /* Clipping and the hairline come from `.card-frame` (global.css): the border
-     is drawn on `::after`, above the stage, never on this clipping box. */
+  /* The demos are dark-only, so the stage stays the dark surface in both
+     themes. Clipping and the hairline come from .card-frame. */
   .lab-shell {
     width: 100%;
-    border-radius: var(--radius-md);
-    background: #111;
+    border-radius: var(--radius-card);
+    background: #1f1f1f;
   }
 
-  /* Capture mode (stage-contract.mjs): the recorder screenshots the stage's box,
-     and the Lab list draws its own frame around the clip, so drop ours. */
+  /* Capture mode (stage-contract.mjs): the recorder screenshots the stage's
+     box and the Lab list draws its own frame around the clip, so drop ours. */
   .lab-shell[data-lab-capture] {
     border-radius: 0;
   }
+
   .lab-shell[data-lab-capture]::after {
     display: none;
   }
 
-  /* Covers the stage until the demo has mounted, then dissolves into it. */
+  /* Covers the stage until the demo has mounted, then dissolves into it */
   .lab-shell-poster {
     position: absolute;
     inset: 0;
@@ -203,119 +191,209 @@ const schemas = [
     }
   }
 
-  .lab-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-sm);
+  /* Text on the left, the date on the right of its first line: the one-line
+     description, or the write-up when a demo has no description */
+  .lab-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 32px 24px;
   }
 
-  /* Post-style prose from description.md; `.prose-content` (global.css) does the rest. */
-  .lab-writeup {
-    font-family: var(--font-sans);
-    margin-top: var(--gap-xs);
+  .lab-summary > * {
+    grid-column: 1;
   }
-  .lab-writeup > :first-child {
-    margin-top: 0;
+
+  .lab-summary > .lab-date {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .lab-description {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-primary);
+    max-width: 640px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-text);
   }
 
-  /* Only shown where there is no fine pointer; the demo still mounts. */
+  .lab-date {
+    font-size: 16px;
+    color: var(--color-text-muted);
+  }
+
+  .lab-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    margin-inline: 0;
+  }
+
+  .lab-writeup {
+    width: 100%;
+  }
+
+  /* Only shown where there is no fine pointer; the demo still mounts */
   .lab-note {
     display: none;
-    margin-top: calc(-1 * var(--gap-2xs));
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    letter-spacing: var(--tracking-small);
-    color: var(--color-text-secondary);
+    margin-top: 12px !important;
+    font-size: 14px;
+    color: var(--color-text-muted);
   }
+
   @media (pointer: coarse) {
     .lab-note {
       display: block;
     }
   }
 
-  .meta-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 4px 10px;
-    min-height: 26px;
-    border: 1px solid var(--color-text-secondary);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    letter-spacing: -0.65px;
-    line-height: 1;
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    transition: border-color 100ms ease, color 100ms ease, transform 150ms var(--ease-out);
-    width: fit-content;
-  }
-  .meta-link:active {
-    transform: scale(0.97);
-    opacity: 1;
-  }
-  .meta-link:hover,
-  .meta-link:focus-visible {
-    color: var(--color-text-primary);
-    border-color: var(--color-text-primary);
-    text-decoration: none;
-  }
-  .meta-link:focus-visible {
-    outline: 2px solid var(--color-text-primary);
-    outline-offset: 2px;
-  }
-  .meta-link svg {
-    flex-shrink: 0;
-  }
-
-  :global(.lab-divider) {
-    margin-block: var(--gap-sm);
-  }
-
+  /* Link card (design: "Link card"): lighter when pointed at, the arrow
+     turns white and leads the way */
   .lab-nav {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--gap-md);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 48px !important;
   }
 
   .lab-nav-link {
     display: flex;
-    flex-direction: column;
-    gap: var(--gap-4xs);
+    align-items: center;
+    gap: 12px;
+    min-height: 84px;
+    padding: 12px 24px 12px 20px;
+    border-radius: 24px;
+    background: var(--color-surface-raised);
     text-decoration: none;
-    width: fit-content;
+    transition: background-color 150ms ease, transform 150ms var(--ease-out);
   }
+
   .lab-nav-next {
+    grid-column: 2;
+    justify-content: flex-end;
+    padding: 12px 20px 12px 24px;
     text-align: right;
-    margin-left: auto;
+  }
+
+  .lab-nav-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
   }
 
   .lab-nav-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    letter-spacing: var(--tracking-small);
-    color: var(--color-text-secondary);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
   }
 
   .lab-nav-title {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body-tight);
-    color: var(--color-text-primary);
-    text-decoration: underline;
-    text-decoration-color: var(--color-text-secondary);
-    text-underline-offset: 2px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--color-text);
   }
-  .lab-nav-link:hover .lab-nav-title,
-  .lab-nav-link:focus-visible .lab-nav-title {
-    text-decoration-color: var(--color-text-primary);
+
+  .lab-nav-link :global(.lab-nav-arrow) {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    transition: color 150ms ease, transform 200ms var(--ease-out);
+  }
+
+  .lab-nav-link:hover,
+  .lab-nav-link:focus-visible {
+    background: var(--color-surface-raised-hover);
+  }
+
+  .lab-nav-link:hover :global(.lab-nav-arrow),
+  .lab-nav-link:focus-visible :global(.lab-nav-arrow) {
+    color: var(--color-text);
+  }
+
+  .lab-nav-prev:focus-visible :global(.lab-nav-arrow) {
+    transform: translateX(-3px);
+  }
+
+  .lab-nav-next:focus-visible :global(.lab-nav-arrow) {
+    transform: translateX(3px);
+  }
+
+  @media (hover: hover) {
+    .lab-nav-prev:hover :global(.lab-nav-arrow) {
+      transform: translateX(-3px);
+    }
+
+    .lab-nav-next:hover :global(.lab-nav-arrow) {
+      transform: translateX(3px);
+    }
+  }
+
+  .lab-nav-link:active {
+    background: var(--color-surface-raised-pressed);
+    transform: scale(0.98);
+    opacity: 1;
+  }
+
+  .lab-nav-link:focus-visible {
+    border-radius: 24px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab-nav-link,
+    .lab-nav-link :global(.lab-nav-arrow) {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .lab-main {
+      padding-top: 24px;
+    }
+
+    .layout > * + * {
+      margin-top: 24px;
+    }
+
+    .lab-header {
+      margin-top: 12px !important;
+    }
+
+    .lab-shell {
+      border-radius: 24px;
+    }
+
+    .lab-description {
+      font-size: 16px;
+    }
+
+    .lab-date {
+      font-size: 14px;
+    }
+
+    /* One column: the description, the date, then the write-up */
+    .lab-summary {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+    }
+
+    .lab-summary > .lab-date {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .lab-summary > .lab-body {
+      margin-top: 16px;
+    }
+
+    .lab-nav {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 32px !important;
+    }
+
+    .lab-nav-next {
+      grid-column: 1;
+    }
   }
 </style>

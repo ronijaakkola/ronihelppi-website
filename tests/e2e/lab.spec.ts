@@ -66,6 +66,37 @@ test.describe('Lab', () => {
     expect(await linked('next')).toEqual([]);
   });
 
+  // Each demo page sets its date the same way, whether it opens with a one-line
+  // description (expanding search) or goes straight into its write-up (sliding tabs)
+  for (const slug of ['expanding-search', 'sliding-tabs']) {
+    test(`${slug}: the date sits on the right of the first line of text`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`/lab/${slug}`);
+      const date = await page.locator('article time').boundingBox();
+      const shell = await page.locator(STAGE).boundingBox();
+      const firstLine = await page.locator('.lab-summary :is(.lab-description, .lab-writeup p)').first().evaluate((el) => {
+        const range = document.createRange();
+        range.setStart(el.firstChild!, 0);
+        range.setEnd(el.firstChild!, 1);
+        const r = range.getClientRects()[0];
+        return { top: r.top + scrollY, bottom: r.bottom + scrollY, right: el.getBoundingClientRect().right };
+      });
+
+      expect(Math.abs(date!.x + date!.width - (shell!.x + shell!.width)), 'right edge').toBeLessThan(1);
+      const middle = date!.y + date!.height / 2;
+      expect(middle, 'on the first line').toBeGreaterThan(firstLine.top);
+      expect(middle, 'on the first line').toBeLessThan(firstLine.bottom);
+    });
+  }
+
+  test('on phones the date sits above the write-up', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/lab/sliding-tabs');
+    const date = await page.locator('article time').boundingBox();
+    const writeup = await page.locator('.lab-writeup').boundingBox();
+    expect(date!.y + date!.height).toBeLessThanOrEqual(writeup!.y);
+  });
+
   test('demo page renders the markdown write-up as prose', async ({ page }) => {
     await page.goto('/lab/sliding-tabs');
     const writeup = page.locator('.lab-writeup.prose-content');
@@ -106,9 +137,6 @@ test.describe('Lab preview to demo handoff', () => {
       const href = (await card.getAttribute('href'))!;
       const slug = href.split('/').pop()!;
 
-      // The preview and the demo stage share a view-transition name so the router morphs one into the other.
-      await expect(card.locator('.lab-preview')).toHaveCSS('view-transition-name', `lab-${slug}`);
-
       // Before any JavaScript runs, the demo page already reserves the stage box with the poster in it.
       const html = await (await page.request.get(href)).text();
       expect(html).toMatch(/<div[^>]*style="aspect-ratio: [^"]+"[^>]*data-lab-shell/);
@@ -117,7 +145,6 @@ test.describe('Lab preview to demo handoff', () => {
       await card.click();
       await expect(page).toHaveURL(new RegExp(`${href}/?$`));
       const shell = page.locator(SHELL);
-      await expect(shell).toHaveCSS('view-transition-name', `lab-${slug}`);
 
       // The preview video is gone and the demo has taken over. There is one poster, the server-rendered
       // one, and it fades out only once the stage reports the demo has mounted.

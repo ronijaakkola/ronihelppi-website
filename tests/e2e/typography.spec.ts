@@ -9,9 +9,10 @@ const PAGES = [
 ];
 
 test.describe('External link punctuation', () => {
-  // A prose external link is an atomic inline box, so the punctuation that
-  // follows it (outside the anchor, to keep the hit area) is a separate text
-  // run the browser may break away from the link. Sweeping the paragraph width
+  // The punctuation that follows a prose external link sits outside the
+  // anchor (to keep the hit area), so it is a separate text run the browser
+  // may break away from the link. The link is inline and may itself wrap, so
+  // the check compares against the link's last line box. Sweeping the paragraph width
   // one pixel at a time visits every possible break position, so any width at
   // which the punctuation starts a line is caught without depending on a
   // particular viewport.
@@ -41,9 +42,10 @@ test.describe('External link punctuation', () => {
           const original = block.style.width;
           for (let width = 200; width <= 750; width++) {
             block.style.width = `${width}px`;
-            const a = anchor.getBoundingClientRect();
+            const lines = anchor.getClientRects();
+            const a = lines[lines.length - 1];
             const p = range.getBoundingClientRect();
-            // Same line: punctuation sits right after the anchor, not below it.
+            // Same line: punctuation sits right after the link's last line, not below it.
             const sameLine = p.left >= a.right - 1 && p.top < a.top + lineHeight / 2;
             if (!sameLine) {
               splits.push(`"${anchor.textContent?.trim()}" + "${punct.data[0]}" at ${width}px`);

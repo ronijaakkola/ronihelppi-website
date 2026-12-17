@@ -1,6 +1,8 @@
 .root {
   position: absolute;
   inset: 0;
+  /* The tabs size themselves to the stage, not the viewport */
+  container-type: inline-size;
   display: grid;
   place-items: center;
 }

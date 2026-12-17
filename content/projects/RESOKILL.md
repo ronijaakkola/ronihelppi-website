@@ -1,13 +1,17 @@
 ---
 date: 2025-12-01
 order: 3
-span: 2
 description: "A retro rhythm shooter inspired by the PS1 era, created in one month for GitHub's Game Off 2025 Jam."
 subtitle: "Jam game"
 tags:
   - "#games"
 coverImage: ../images/resokill-cover.png
 coverImageAlt: "Screenshot of RESOKILL showing the player's sound blaster gun facing oncoming enemies in a low-poly PS1-style environment."
+showcase:
+  - src: ../images/resokill-cover.png
+    alt: "Screenshot of RESOKILL showing the player's sound blaster gun facing oncoming enemies in a low-poly PS1-style environment."
+  - src: ../images/resokill-gameplay-2.png
+    alt: "Using combo points allows the player to unleash a devastating sound blast."
 meta:
   - label: "Team"
     value: "Me, Developer, Sound designer"

@@ -15,21 +15,19 @@ const links = [
 >
   <main id="main-content" class="main main-centered" data-page-type="404">
     <div class="layout">
-      <div class="prose">
-        <div class="content">
-          <h1 class="page-title">Sorry, that page was not found.</h1>
-          <div class="description">
-            <p>
-              Maybe the link was incorrect. Or, maybe I accidentally removed this page. Were you looking for one of these pages?
-            </p>
-            <ul class="links">
-              {links.map((link) => (
-                <li class="link-item">
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <div class="content">
+        <h1 class="page-title">Sorry, that page<br /> was not found.</h1>
+        <div class="description">
+          <p>
+            Maybe the link was incorrect. Or, maybe I accidentally removed this page. Were you looking for one of these pages?
+          </p>
+          <ul class="links">
+            {links.map((link, i) => (
+              <li class="link-item">
+                <a href={link.href} class:list={['button', { 'button--primary': i === 0 }]}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
@@ -39,70 +37,39 @@ const links = [
 <style>
   .main-centered {
     justify-content: center;
-    min-height: calc(100vh - var(--header-height));
+    min-height: calc(100vh - var(--header-height) - 120px);
     padding-top: 0;
-    padding-bottom: var(--spacing-bottom-desktop);
-  }
-
-  @media (max-width: 960px) {
-    .main-centered {
-      padding-bottom: var(--spacing-bottom-tablet);
-    }
-  }
-
-  @media (max-width: 600px) {
-    .main-centered {
-      padding-bottom: var(--spacing-bottom-phone);
-    }
   }
 
   .content {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-md);
+    gap: 32px;
+    max-width: 560px;
   }
 
   .description {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-xs);
+    gap: 32px;
   }
 
   .description p {
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-primary);
+    font-size: var(--text-intro);
+    line-height: var(--leading-intro);
+    color: var(--color-text-muted);
   }
 
   .links {
     display: flex;
-    flex-direction: column;
-    gap: var(--gap-4xs);
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
-  .link-item {
-    display: flex;
-    align-items: center;
-    gap: var(--gap-4xs);
-  }
-
-  .link-item::before {
-    content: '';
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M11.5202 10.1465C11.7155 10.3418 11.7155 10.6584 11.5202 10.8537L9.18687 13.187C9.04387 13.33 8.8288 13.3727 8.642 13.2953C8.45513 13.2179 8.33333 13.0357 8.33333 12.8334V8.16675C8.33333 7.96455 8.45513 7.78222 8.642 7.70482C8.8288 7.62742 9.04387 7.67022 9.18687 7.81322L11.5202 10.1465Z' fill='%23AAA1A1'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M9.66667 10.5001C9.66667 10.7762 9.4428 11.0001 9.16667 11.0001H7.16667C5.41777 11.0001 4 9.58235 4 7.83342V3.16675C4 2.89061 4.22386 2.66675 4.5 2.66675C4.77614 2.66675 5 2.89061 5 3.16675V7.83342C5 9.03002 5.97005 10.0001 7.16667 10.0001H9.16667C9.4428 10.0001 9.66667 10.2239 9.66667 10.5001Z' fill='%23AAA1A1'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-size: contain;
-    flex-shrink: 0;
-  }
-
-  .link-item a {
-    font-family: var(--font-sans);
-    font-size: var(--text-small);
-    letter-spacing: var(--tracking-small);
-    color: var(--color-text-primary);
-    text-decoration-line: underline;
+  @media (max-width: 600px) {
+    .content,
+    .description {
+      gap: 24px;
+    }
   }
 </style>

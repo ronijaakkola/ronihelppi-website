@@ -1,88 +1,113 @@
 ---
+import Icon from './Icon.astro';
 import KeyboardShortcut from './KeyboardShortcut.astro';
+
+const navItems = [
+  { href: '/about', label: 'About' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/writing', label: 'Writing' },
+  { href: '/lab', label: 'Lab' },
+];
+
+const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact', label: 'Contact' }];
 ---
 
 <header class="header">
-  <div class="nav">
-    <nav class="logo-breadcrumb" aria-label="Breadcrumb">
+  <!-- The bar is fixed and compact; .header keeps the page's top spacing in
+       the flow. -->
+  <div class="nav-bar">
+    <div class="nav">
       <a href="/" class="logo" aria-label="Roni Helppi, home">Roni Helppi</a>
-      <span class="breadcrumb-separator" id="breadcrumb-separator" aria-hidden="true"></span>
-      <a href="/" class="breadcrumb" id="breadcrumb"></a>
-    </nav>
 
-    <nav class="nav-links" aria-label="Main">
-      <a href="/about" class="nav-link">About</a>
-      <a href="/projects" class="nav-link">Projects</a>
-      <a href="/writing" class="nav-link">Writing</a>
-      <a href="/lab" class="nav-link">Lab</a>
-    </nav>
+      <nav class="nav-links" aria-label="Main">
+        {navItems.map(({ href, label }) => (
+          <a href={href} class="nav-link">{label}</a>
+        ))}
+      </nav>
 
-    <div class="header-actions">
-      <button
-        type="button"
-        class="theme-toggle"
-        id="theme-toggle"
-        aria-label="Switch to light theme"
-      >
-        <svg class="theme-icon theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.6" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <svg class="theme-icon theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.6" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M3 11.5066C3 16.7497 7.25034 21 12.4934 21C16.2209 21 19.4466 18.8518 21 15.7259C12.4934 15.7259 8.27411 11.5066 8.27411 3C5.14821 4.55344 3 7.77915 3 11.5066Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="theme-toggle icon-button"
+          id="theme-toggle"
+          aria-label="Switch to light theme"
+        >
+          <Icon name="sun" size={20} class="theme-icon theme-icon-sun" />
+          <Icon name="moon" size={20} class="theme-icon theme-icon-moon" />
+        </button>
 
-      <a href="/contact" class="contact-button">
-        <span>Contact</span>
-        <KeyboardShortcut key="C" label="Press C to go to contact page" />
-      </a>
+        <a href="/contact" class="contact-button" data-contact-trigger>
+          <span>Contact</span>
+          <KeyboardShortcut key="C" label="Press C to open contact details" />
+        </a>
 
-      <button class="menu-button" id="menu-button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-        <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M13 5H21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8 12H21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M3 19H21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <svg class="close-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M6.75827 17.2426L12.0009 12M12.0009 12L17.2435 6.75736M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
+        <button
+          type="button"
+          class="menu-button icon-button"
+          id="menu-button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <Icon name="menu" size={20} class="menu-icon" />
+          <Icon name="close" size={20} class="close-icon" />
+        </button>
+      </div>
     </div>
   </div>
 </header>
 
-<!-- Mobile Menu Overlay -->
+<!-- Top and bottom screen edges: content dims and softly blurs as it reaches
+     the nav, and fades out at the bottom of the screen until the page ends
+     (design.pen, "Calm scrolling"). -->
+<div class="edge edge-top" aria-hidden="true"></div>
+<div class="edge edge-bottom" aria-hidden="true"></div>
+
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
   <nav class="mobile-menu-nav" aria-label="Mobile navigation">
-    <a href="/" class="mobile-menu-link" style="--i: 0">Home</a>
-    <a href="/about" class="mobile-menu-link" style="--i: 1">About</a>
-    <a href="/projects" class="mobile-menu-link" style="--i: 2">Projects</a>
-    <a href="/writing" class="mobile-menu-link" style="--i: 3">Writing</a>
-    <a href="/lab" class="mobile-menu-link" style="--i: 4">Lab</a>
-    <a href="/contact" class="mobile-menu-link" style="--i: 5">Contact</a>
+    {menuItems.map(({ href, label }, i) => (
+      <a
+        href={href}
+        class="mobile-menu-link"
+        style={`--i: ${i}`}
+        data-contact-trigger={href === '/contact' ? '' : undefined}
+      >{label}</a>
+    ))}
   </nav>
   <div class="mobile-menu-footer">
-    <a href="/rss.xml" class="mobile-menu-rss">RSS</a>
+    <a href="/rss.xml" class="button mobile-menu-rss">
+      Follow via RSS
+      <Icon name="rss" />
+    </a>
   </div>
 </div>
 
 <style>
+  /* ---- Bar ------------------------------------------------------------ */
+
   .header {
+    height: var(--header-height);
+    flex-shrink: 0;
+  }
+
+  .nav-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-height-scrolled);
+    padding-inline: var(--nav-gutter);
     display: flex;
     align-items: center;
-    justify-content: center;
-    height: var(--header-height);
-    width: 100%;
-    padding: 0 var(--spacing-horizontal-tablet);
     view-transition-name: header;
+    transition: transform 250ms var(--ease-out);
+  }
+
+  /* Out of the way while reading: the bar and its dimmed edge slide up off
+     the screen (the script sets data-nav-hidden). Never while the menu is
+     open or closing. */
+  :global(html[data-nav-hidden]) .header:not(.menu-open, .menu-closing) .nav-bar,
+  :global(html[data-nav-hidden]) .header:not(.menu-open, .menu-closing) ~ .edge-top {
+    transform: translateY(-100%);
   }
 
   ::view-transition-old(header),
@@ -94,14 +119,15 @@ import KeyboardShortcut from './KeyboardShortcut.astro';
     mix-blend-mode: normal !important;
   }
 
-  /* During a theme toggle (html.theme-transition) drop the named snapshots for
-     the header and breadcrumb so the whole viewport is captured as a
-     single `root` snapshot and the circular reveal wipes across it uniformly.
-     Page navigation never sets this class, so the header's static snapshot and
-     the breadcrumb fade-out below stay exactly as before. */
-  :global(html.theme-transition) .header,
-  :global(html.theme-transition) .breadcrumb-separator,
-  :global(html.theme-transition) .breadcrumb {
+  /* The bar is see-through, so the old page's snapshot would show under the
+     live one while it changes height. The live bar alone is the header. */
+  ::view-transition-old(header) {
+    opacity: 0 !important;
+  }
+
+  /* A theme toggle captures the whole viewport as one snapshot, so the reveal
+     wipes across the bar too. */
+  :global(html.theme-transition) .nav-bar {
     view-transition-name: none;
   }
 
@@ -110,179 +136,118 @@ import KeyboardShortcut from './KeyboardShortcut.astro';
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     width: 100%;
-    max-width: calc(var(--layout-width) + var(--gap-section));
-    min-height: 1px;
   }
+
+  /* ---- Logo ----------------------------------------------------------- */
 
   .logo {
-    font-family: var(--font-sans);
-    font-size: var(--text-nav);
-    font-weight: 400;
-    letter-spacing: var(--tracking-nav);
-    color: var(--color-text-primary);
-    text-decoration: none;
-    flex-shrink: 0;
-  }
-
-  .logo:hover {
-    text-decoration: none;
-  }
-
-  .logo-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 5px;
     justify-self: start;
-    white-space: nowrap;
-  }
-
-  .breadcrumb-separator {
-    font-family: var(--font-sans);
-    font-size: var(--text-nav);
-    font-weight: 400;
-    letter-spacing: var(--tracking-nav);
-    color: var(--color-text-secondary);
-    opacity: 0;
-    transition: opacity 0.2s var(--ease-out);
-    view-transition-name: breadcrumb-separator;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .breadcrumb-separator {
-      transition: none;
-    }
-
-    .theme-icon {
-      transition: none;
-    }
-
-    ::view-transition-old(breadcrumb-text),
-    ::view-transition-old(breadcrumb-separator),
-    ::view-transition-new(breadcrumb-text),
-    ::view-transition-new(breadcrumb-separator) {
-      animation: none;
-    }
-
-    .mobile-menu-link {
-      transition: none;
-      opacity: 1;
-      transform: none;
-    }
-
-    .mobile-menu.open .mobile-menu-link {
-      transition-delay: 0ms;
-    }
-  }
-
-  .breadcrumb-separator.visible {
-    opacity: 1;
-  }
-
-  .breadcrumb-separator:empty {
-    display: none;
-  }
-
-  .breadcrumb {
-    font-family: var(--font-sans);
-    font-size: var(--text-nav);
-    font-weight: 400;
-    letter-spacing: var(--tracking-nav);
-    color: var(--color-text-secondary);
+    font-family: var(--font-display);
+    font-size: var(--text-display-small);
+    font-weight: 500;
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
     text-decoration: none;
-    view-transition-name: breadcrumb-text;
+    white-space: nowrap;
+    padding-block: 8px;
+    /* Away from home the logo steps back; it is the way home, not a title */
+    color: var(--color-text-muted);
+    transition: color 150ms ease;
   }
 
-  /* View transition animations for breadcrumb fade-out */
-  ::view-transition-old(breadcrumb-text),
-  ::view-transition-old(breadcrumb-separator) {
-    animation: fade-out 0.2s var(--ease-out) forwards;
+  .logo[aria-current='page'],
+  .logo:hover,
+  .logo:focus-visible {
+    color: var(--color-text);
   }
 
-  ::view-transition-new(breadcrumb-text),
-  ::view-transition-new(breadcrumb-separator) {
-    animation: none;
+  .logo:focus-visible {
+    border-radius: var(--radius-sm);
   }
 
-  @keyframes fade-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
-  }
-
-  .breadcrumb:hover,
-  .breadcrumb:focus-visible {
-    color: var(--color-text-primary);
-    text-decoration-line: underline;
-  }
-
-  .breadcrumb:empty {
-    display: none;
-  }
+  /* ---- Nav pills ------------------------------------------------------ */
 
   .nav-links {
     display: flex;
-    gap: var(--gap-lg);
     align-items: center;
+    gap: 4px;
+    padding: 6px;
   }
 
   .nav-link {
-    font-family: var(--font-sans);
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: var(--radius-pill);
     font-size: var(--text-nav);
-    font-weight: 400;
-    letter-spacing: var(--tracking-nav);
-    color: var(--color-text-secondary);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-text-muted);
     text-decoration: none;
+    transition: color 150ms ease, background-color 150ms ease;
   }
 
   .nav-link:hover,
   .nav-link:focus-visible {
-    color: var(--color-text-primary);
-    text-decoration-line: underline;
+    color: var(--color-text);
   }
 
-  .nav-link[aria-current="page"] {
-    color: var(--color-text-primary);
+  .nav-link:active {
+    color: var(--color-text);
+    background-color: var(--color-surface-raised);
+    opacity: 1;
   }
+
+  .nav-link[aria-current='page'] {
+    color: var(--color-text);
+    background-color: var(--color-nav-active);
+  }
+
+  .nav-link:focus-visible {
+    border-radius: var(--radius-pill);
+    outline-offset: 3px;
+  }
+
+  /* ---- Actions -------------------------------------------------------- */
 
   .header-actions {
     display: flex;
     align-items: center;
-    gap: var(--gap-xs);
-    grid-column: 3;
+    gap: 10px;
     justify-self: end;
   }
 
-  /* Theme toggle (shared by desktop header and mobile menu) */
-  .theme-toggle {
+  .icon-button {
     display: inline-grid;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
+    place-items: center;
+    width: 48px;
+    height: 48px;
     padding: 0;
-    background: none;
     border: none;
-    border-radius: var(--radius-sm);
-    color: var(--color-text-secondary);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text);
     cursor: pointer;
-    transition: color 150ms, background-color 150ms, transform 150ms var(--ease-out);
+    transition: background-color 150ms ease, transform 150ms var(--ease-out);
   }
 
-  .theme-toggle:hover,
-  .theme-toggle:focus-visible {
-    color: var(--color-text-primary);
-    background-color: var(--color-surface-hover);
+  .icon-button :global(svg) {
+    width: 20px;
+    height: 20px;
   }
 
-  .theme-toggle:active {
+  .icon-button:hover,
+  .icon-button:focus-visible {
+    background-color: var(--color-surface-raised);
+  }
+
+  .icon-button:active {
+    background-color: var(--color-surface-raised-pressed);
     transform: scale(0.95);
   }
 
-  .theme-toggle:focus-visible {
-    outline: 2px solid var(--color-text-primary);
-    outline-offset: 2px;
-  }
-
-  .theme-icon {
+  .theme-toggle :global(.theme-icon) {
     grid-area: 1 / 1;
     transition:
       opacity 180ms var(--ease-out),
@@ -290,361 +255,442 @@ import KeyboardShortcut from './KeyboardShortcut.astro';
       transform 180ms var(--ease-out);
   }
 
-  /* Show the icon for the theme the toggle switches TO. Dark shows the sun
-     (switch to light); light shows the moon (switch to dark). */
-  .theme-icon-moon {
+  /* Show the icon for the theme the toggle switches TO */
+  .theme-toggle :global(.theme-icon-moon),
+  :global(:root[data-theme='light']) .theme-toggle :global(.theme-icon-sun) {
     opacity: 0;
     filter: blur(1.5px);
     transform: scale(0.96);
   }
 
-  .theme-icon-sun {
+  :global(:root[data-theme='light']) .theme-toggle :global(.theme-icon-moon) {
     opacity: 1;
     filter: none;
-    transform: scale(1);
-  }
-
-  :global(:root[data-theme='light']) .theme-icon-sun {
-    opacity: 0;
-    filter: blur(1.5px);
-    transform: scale(0.96);
-  }
-
-  :global(:root[data-theme='light']) .theme-icon-moon {
-    opacity: 1;
-    filter: none;
-    transform: scale(1);
+    transform: none;
   }
 
   .contact-button {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: var(--gap-3xs);
-    padding: 4px 8px;
-    min-height: 24px;
-    background-color: var(--color-button-bg);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: var(--tracking-mono);
-    color: var(--color-button-text);
+    gap: 10px;
+    height: 48px;
+    padding: 0 14px 0 20px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    font-size: var(--text-nav);
+    font-weight: 600;
+    line-height: 1;
     text-decoration: none;
-  }
-
-  .contact-button {
-    transition: filter 150ms, transform 150ms var(--ease-out);
+    white-space: nowrap;
+    transition: background-color 150ms ease, transform 150ms var(--ease-out);
   }
 
   .contact-button:hover,
-  .contact-button:focus-visible {
-    text-decoration: none;
-    filter: brightness(0.85);
+  .contact-button:focus-visible,
+  .contact-button[aria-expanded='true'] {
+    background-color: var(--color-surface-raised-hover);
   }
 
-  /* opacity:1 suppresses the global touch link dip — this filled button uses
-     scale as its sole press feedback. */
   .contact-button:active {
-    transform: scale(0.97);
+    background-color: var(--color-surface-raised-pressed);
+    transform: scale(0.96);
     opacity: 1;
+  }
+
+  .contact-button:focus-visible {
+    border-radius: var(--radius-pill);
   }
 
   .menu-button {
     display: none;
-    background: none;
-    border: none;
-    padding: 8px;
-    margin: -8px;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    color: var(--color-text-primary);
-    transition: transform 150ms var(--ease-out);
+    background-color: var(--color-surface-raised);
   }
 
-  .menu-button:active {
-    transform: scale(0.95);
+  .menu-button:hover,
+  .menu-button:focus-visible {
+    background-color: var(--color-surface-raised-hover);
   }
 
-  .menu-button .close-icon {
+  .menu-button :global(.close-icon),
+  .header.menu-open .menu-button :global(.menu-icon) {
     display: none;
   }
 
-  .header.menu-open .menu-button .menu-icon {
-    display: none;
-  }
-
-  .header.menu-open .menu-button .close-icon {
+  .header.menu-open .menu-button :global(.close-icon) {
     display: block;
   }
 
-  /* Keep the header stacked above the mobile menu while it's open AND while it
-     fades out (.menu-closing). Removing the elevation instantly on close would
-     let the dismissing (still-blurred) overlay pass over the top-bar items for
-     a frame, flashing them. */
-  .header.menu-open,
-  .header.menu-closing {
-    position: relative;
-    z-index: 101;
-    background-color: transparent;
+  /* ---- Screen edges ---------------------------------------------------- */
+
+  .edge {
+    position: fixed;
+    inset-inline: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 250ms ease,
+      transform 250ms var(--ease-out);
   }
 
-  /* Mobile Menu Overlay */
+  /* Blur on ::before (masked to the very edge), dim on ::after */
+  .edge::before,
+  .edge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* A band exactly the bar's height with a sharp bottom edge: 92% of the page
+     colour over a blur */
+  .edge-top {
+    top: 0;
+    z-index: 40;
+    height: var(--header-height-scrolled);
+  }
+
+  .edge-top::before {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .edge-top::after {
+    background-color: color-mix(in srgb, var(--color-bg) 92%, transparent);
+  }
+
+  .edge-bottom {
+    bottom: 0;
+    z-index: 40;
+    height: 48px;
+  }
+
+  .edge-bottom::before {
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    mask-image: linear-gradient(to top, #000 0, transparent 40%);
+  }
+
+  .edge-bottom::after {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-bg) 85%, transparent) 0%,
+      color-mix(in srgb, var(--color-bg) 72%, transparent) 20%,
+      color-mix(in srgb, var(--color-bg) 42%, transparent) 50%,
+      color-mix(in srgb, var(--color-bg) 12%, transparent) 80%,
+      transparent 100%
+    );
+  }
+
+  :global(html[data-scrolled]) .edge-top,
+  :global(html[data-scrollable]:not([data-at-end])) .edge-bottom {
+    opacity: 1;
+  }
+
+  /* ---- Mobile menu ------------------------------------------------------ */
+
   .mobile-menu {
     display: none;
     flex-direction: column;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--color-overlay);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-    padding: calc(var(--header-height) + 72px) var(--spacing-horizontal-phone) calc(24px + env(safe-area-inset-bottom, 0px));
-    z-index: 100;
+    inset: 0;
+    z-index: 45;
+    background: var(--color-bg);
+    padding:
+      calc(var(--header-height) + 36px)
+      var(--nav-gutter)
+      calc(40px + env(safe-area-inset-bottom, 0px));
     opacity: 0;
     visibility: hidden;
-    /* Transitions resolve from the destination state: this rule times the
-       CLOSE (dismissal snaps faster than entrance). */
+    overscroll-behavior: contain;
+    /* Closing (destination state) is quicker than opening */
     transition: opacity 0.2s var(--ease-out), visibility 0.2s var(--ease-out);
   }
 
   .mobile-menu.open {
-    display: block;
     opacity: 1;
     visibility: visible;
-    overscroll-behavior: contain;
-    /* ...and this rule times the OPEN. */
     transition: opacity 0.3s var(--ease-out), visibility 0.3s var(--ease-out);
   }
 
   .mobile-menu-nav {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-xs);
+    align-items: flex-start;
+    gap: 14px;
+    flex: 1;
   }
 
   .mobile-menu-link {
-    font-family: var(--font-sans);
-    font-size: 32px;
-    font-weight: 400;
-    letter-spacing: -1.6px;
-    color: var(--color-text-secondary);
-    text-decoration: none;
     width: fit-content;
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.3;
+    color: color-mix(in srgb, var(--color-text) 50%, transparent);
+    text-decoration: none;
     opacity: 0;
     transform: translateY(-8px);
-    /* Destination state when closing — links exit faster than they enter */
-    transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out), color 0.2s ease;
+    transition:
+      opacity 0.15s var(--ease-out),
+      transform 0.15s var(--ease-out),
+      color 0.2s ease;
   }
 
   .mobile-menu-link:hover,
-  .mobile-menu-link:focus-visible {
-    text-decoration: underline;
-    color: var(--color-text-primary);
+  .mobile-menu-link:focus-visible,
+  .mobile-menu-link[aria-current='page'] {
+    color: var(--color-text);
   }
 
-  .mobile-menu-link[aria-current="page"] {
-    color: var(--color-text-primary);
+  .mobile-menu-link:focus-visible {
+    border-radius: var(--radius-sm);
   }
 
   .mobile-menu.open .mobile-menu-link {
     opacity: 1;
-    transform: translateY(0);
-    transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out), color 0.2s ease;
-    /* Each link carries its position (--i), so links added later join the cascade. */
+    transform: none;
+    transition:
+      opacity 0.25s var(--ease-out),
+      transform 0.25s var(--ease-out),
+      color 0.2s ease;
+    /* Each link carries its position (--i), so links added later join in */
     transition-delay: calc(var(--i) * 35ms);
   }
 
-  /* Reset delays when closing */
   .mobile-menu:not(.open) .mobile-menu-link {
     transition-delay: 0ms;
   }
 
-  /* Mobile menu footer with theme toggle and RSS link */
   .mobile-menu-footer {
-    position: absolute;
-    bottom: 24px;
-    left: var(--spacing-horizontal-phone);
-    right: var(--spacing-horizontal-phone);
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
   }
 
   .mobile-menu-rss {
-    font-family: var(--font-sans);
-    font-size: 24px;
-    font-weight: 400;
-    letter-spacing: -1.2px;
-    color: var(--color-text-secondary);
-    text-decoration: underline;
-    text-align: right;
+    height: 44px;
   }
 
-  .mobile-menu-rss:hover,
-  .mobile-menu-rss:focus-visible {
-    color: var(--color-text-primary);
+  /* While the menu is open the bar sits above it, at full height */
+  .header.menu-open .nav-bar,
+  .header.menu-closing .nav-bar {
+    z-index: 60;
   }
 
-  /* Phone */
-  @media (max-width: 600px) {
-    .header {
-      padding: 0 var(--spacing-horizontal-phone);
+  @media (prefers-reduced-motion: reduce) {
+    .nav-bar,
+    .edge,
+    .theme-toggle :global(.theme-icon) {
+      transition: none;
     }
 
-    .nav-links {
-      display: none;
+    .mobile-menu-link,
+    .mobile-menu.open .mobile-menu-link {
+      transition: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---- Below 840px: logo, theme and menu button -------------------------- */
+
+  @media (max-width: 840px) {
+    .nav {
+      grid-template-columns: 1fr auto;
     }
 
-    /* Keep the actions row for the theme toggle, but drop the contact button —
-       Contact lives in the mobile menu instead. */
+    .nav-links,
     .contact-button {
       display: none;
     }
 
-    /* Match the theme toggle's tap target to the menu button on touch. Touch
-       has no hover state, so show it at full contrast (like the menu button)
-       rather than the muted secondary colour used on tablet/desktop. */
-    .header-actions .theme-toggle {
-      width: 40px;
-      height: 40px;
-      color: var(--color-text-primary);
+    .header-actions {
+      gap: 8px;
+    }
+
+    .icon-button {
+      width: 44px;
+      height: 44px;
     }
 
     .menu-button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-grid;
     }
 
     .mobile-menu {
       display: flex;
     }
   }
+
+  @media (max-width: 600px) {
+    .edge-top::before {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .edge-bottom {
+      height: 40px;
+    }
+
+    .edge-bottom::before {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+  }
 </style>
 
 <script>
   import { onPage } from '../utils/page-lifecycle';
+  import { initialNavScroll, nextNavScroll } from '../utils/nav-visibility';
 
-  // Update active navigation state based on current URL
+  // ---- Current section: the nav pill, the menu link and the logo on home --
+
+  function sectionOf(path: string): string {
+    if (path === '/') return '/';
+    const first = path.split('/').filter(Boolean)[0];
+    return first ? `/${first}` : '/';
+  }
+
   function updateActiveNavLinks() {
-    const pathname = window.location.pathname;
-
-    // Get all nav links (desktop and mobile)
-    const desktopLinks = document.querySelectorAll('.nav-link');
-    const mobileLinks = document.querySelectorAll('.mobile-menu-link');
-
-    // Clear all aria-current attributes first
-    desktopLinks.forEach(link => link.removeAttribute('aria-current'));
-    mobileLinks.forEach(link => link.removeAttribute('aria-current'));
-
-    // Determine the active section based on pathname
-    const getActiveSection = (path: string): string => {
-      if (path === '/') return '/';
-      const segments = path.split('/').filter(Boolean);
-      if (segments.length > 0) {
-        return `/${segments[0]}`;
-      }
-      return '/';
-    };
-
-    const activeSection = getActiveSection(pathname);
-
-    // Set aria-current for matching links
-    const setAriaCurrentForLinks = (links: NodeListOf<Element>) => {
-      links.forEach(link => {
+    const section = sectionOf(window.location.pathname);
+    document
+      .querySelectorAll<HTMLAnchorElement>('.nav-link, .mobile-menu-link, .logo')
+      .forEach((link) => {
         const href = link.getAttribute('href');
-        if (!href) return;
-
-        // Exact match for home
-        if (href === '/' && activeSection === '/') {
+        if (href && href === section && !link.hasAttribute('data-contact-trigger')) {
           link.setAttribute('aria-current', 'page');
-        }
-        // Section match for other pages
-        else if (href !== '/' && activeSection === href) {
-          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
         }
       });
-    };
-
-    setAriaCurrentForLinks(desktopLinks);
-    setAriaCurrentForLinks(mobileLinks);
   }
 
   onPage(updateActiveNavLinks);
 
-  // Mobile menu toggle functionality
-  function initMobileMenu() {
-    const menuButton = document.getElementById('menu-button');
-    const mobileMenu = document.getElementById('mobile-menu');
+  // ---- Scroll state: shrink the bar, show the edges ----------------------
+
+  const SCROLL_KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
+
+  function initScrollState() {
+    const root = document.documentElement;
     const header = document.querySelector('.header');
-    const menuLinks = mobileMenu?.querySelectorAll('.mobile-menu-link');
+    const controller = new AbortController();
+    const { signal } = controller;
+    let frame = 0;
 
-    if (!menuButton || !mobileMenu || !header) return;
+    // The bar slides away while the reader scrolls down and returns on a small
+    // scroll up (src/utils/nav-visibility.ts). An in-page jump (heading rail,
+    // Contents card, heading anchors) is not the reader scrolling, so the bar
+    // keeps its state until they next scroll themselves.
+    let nav = initialNavScroll(window.scrollY);
+    let jumping = false;
 
-    // The menu's own elements are replaced on every navigation; only the
-    // document/window listeners below outlive the page and need removing.
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      root.toggleAttribute('data-scrolled', y > 8);
+      root.toggleAttribute('data-scrollable', max > 8);
+      root.toggleAttribute('data-at-end', y >= max - 8);
+
+      const topZone = parseFloat(getComputedStyle(root).getPropertyValue('--header-height')) || 0;
+      nav = jumping
+        ? { ...initialNavScroll(y), hidden: nav.hidden && y > topZone }
+        : nextNavScroll(nav, y, topZone);
+      root.toggleAttribute('data-nav-hidden', nav.hidden);
+    };
+
+    const show = () => {
+      nav = { ...nav, hidden: false };
+      root.removeAttribute('data-nav-hidden');
+    };
+
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) jumping = true;
+    }, { signal });
+    const readerScrolls = () => { jumping = false; };
+    window.addEventListener('wheel', readerScrolls, { passive: true, signal });
+    window.addEventListener('touchmove', readerScrolls, { passive: true, signal });
+    window.addEventListener('keydown', (event) => {
+      if (SCROLL_KEYS.has(event.key)) readerScrolls();
+    }, { signal });
+
+    // Tabbing into the hidden bar brings it back (a click's focus doesn't)
+    header?.addEventListener('focusin', (event) => {
+      if (event.target instanceof Element && event.target.matches(':focus-visible')) show();
+    }, { signal });
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    // Content that loads late (images, demos) changes the page height
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      controller.abort();
+      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }
+
+  onPage(initScrollState);
+
+  // ---- Mobile menu -------------------------------------------------------
+
+  function initMobileMenu() {
+    const btn = document.getElementById('menu-button');
+    const menu = document.getElementById('mobile-menu');
+    const header = document.querySelector('.header');
+    if (!btn || !menu || !header) return;
+
     const controller = new AbortController();
     const { signal } = controller;
 
-    // Store references to avoid TypeScript null warnings in nested functions
-    const menu = mobileMenu;
-    const btn = menuButton;
-    const hdr = header;
-
     function openMenu() {
-      // Cancel any in-flight close so a rapid re-open doesn't strand the class.
-      hdr.classList.remove('menu-closing');
-      menu.classList.add('open');
-      menu.setAttribute('aria-hidden', 'false');
-      hdr.classList.add('menu-open');
-      btn.setAttribute('aria-expanded', 'true');
-      btn.setAttribute('aria-label', 'Close menu');
+      header!.classList.remove('menu-closing');
+      menu!.classList.add('open');
+      menu!.setAttribute('aria-hidden', 'false');
+      header!.classList.add('menu-open');
+      btn!.setAttribute('aria-expanded', 'true');
+      btn!.setAttribute('aria-label', 'Close menu');
       document.body.classList.add('scroll-lock');
-      // Trap focus: make main content inert so focus stays in menu
-      const mainContent = document.querySelector('main');
-      if (mainContent) mainContent.setAttribute('inert', '');
+      document.querySelector('main')?.setAttribute('inert', '');
+      document.querySelector('.site-footer')?.setAttribute('inert', '');
     }
 
     function closeMenu() {
-      menu.classList.remove('open');
-      menu.setAttribute('aria-hidden', 'true');
-      // Swap the icon back to the hamburger immediately, but hold the header's
-      // z-index elevation until the overlay finishes fading (menu-closing), so
-      // the top-bar items aren't covered by the dismissing overlay mid-fade.
-      hdr.classList.remove('menu-open');
-      hdr.classList.add('menu-closing');
-      menu.addEventListener('transitionend', function onFadeEnd(e) {
+      menu!.classList.remove('open');
+      menu!.setAttribute('aria-hidden', 'true');
+      // Keep the bar above the menu until the menu has faded out
+      header!.classList.remove('menu-open');
+      header!.classList.add('menu-closing');
+      menu!.addEventListener('transitionend', function onFadeEnd(e) {
         if (e.target !== menu || e.propertyName !== 'opacity') return;
-        hdr.classList.remove('menu-closing');
-        menu.removeEventListener('transitionend', onFadeEnd);
+        header!.classList.remove('menu-closing');
+        menu!.removeEventListener('transitionend', onFadeEnd);
       });
-      btn.setAttribute('aria-expanded', 'false');
-      btn.setAttribute('aria-label', 'Open menu');
+      btn!.setAttribute('aria-expanded', 'false');
+      btn!.setAttribute('aria-label', 'Open menu');
       document.body.classList.remove('scroll-lock');
-      // Release focus trap
-      const mainContent = document.querySelector('main');
-      if (mainContent) mainContent.removeAttribute('inert');
+      document.querySelector('main')?.removeAttribute('inert');
+      document.querySelector('.site-footer')?.removeAttribute('inert');
     }
 
-    function toggleMenu() {
-      const isOpen = menu.classList.contains('open');
-      if (isOpen) {
-        closeMenu();
-      } else {
-        openMenu();
-      }
-    }
+    btn.addEventListener('click', () => {
+      if (menu.classList.contains('open')) closeMenu();
+      else openMenu();
+    });
 
-    // Toggle on button click
-    btn.addEventListener('click', toggleMenu);
-
-    // Close on link click
-    menuLinks?.forEach(link => {
+    menu.querySelectorAll('.mobile-menu-link, .mobile-menu-rss').forEach((link) => {
       link.addEventListener('click', closeMenu);
     });
 
-    // Close on Escape key (signal removes it when the page is torn down)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && menu.classList.contains('open')) {
         closeMenu();
@@ -652,11 +698,8 @@ import KeyboardShortcut from './KeyboardShortcut.astro';
       }
     }, { signal });
 
-    // Close menu on resize to desktop (signal removes it when the page is torn down)
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 600 && menu.classList.contains('open')) {
-        closeMenu();
-      }
+      if (window.innerWidth > 840 && menu.classList.contains('open')) closeMenu();
     }, { signal });
 
     return () => controller.abort();
@@ -664,11 +707,10 @@ import KeyboardShortcut from './KeyboardShortcut.astro';
 
   onPage(initMobileMenu);
 
-  // Theme toggle: the palette itself is applied by the inline script in
-  // BaseLayout (which owns localStorage + View Transition reapplication).
-  // Here we only wire the controls and keep their labels in sync. This script
-  // runs once per session, so the delegated listeners below are bound once and
-  // the per-page label sync goes through onPage.
+  // ---- Theme toggle --------------------------------------------------------
+  // The palette is applied by the inline script in BaseLayout; here we wire the
+  // control (delegated, so it survives page swaps) and keep its label in sync.
+
   interface ThemeWindow extends Window {
     __getTheme?: () => 'light' | 'dark';
     __setTheme?: (theme: 'light' | 'dark') => void;
@@ -676,32 +718,23 @@ import KeyboardShortcut from './KeyboardShortcut.astro';
 
   function initThemeToggle() {
     const w = window as ThemeWindow;
-
     const getTheme = (): 'light' | 'dark' => w.__getTheme?.() ?? 'dark';
     const labelFor = (theme: 'light' | 'dark') =>
       theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
-
     const sync = (theme: 'light' | 'dark') => {
       document
         .querySelectorAll<HTMLButtonElement>('.theme-toggle')
         .forEach((btn) => btn.setAttribute('aria-label', labelFor(theme)));
     };
 
-    // Event delegation on document survives the Header being swapped on every
-    // navigation, so the control keeps working without rebinding.
     document.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement | null;
-      const toggle = target?.closest('.theme-toggle') as HTMLElement | null;
+      const toggle = (e.target as HTMLElement | null)?.closest('.theme-toggle');
       if (!toggle) return;
 
-      // Stamp the click point on <html> so the circular-reveal view-transition
-      // CSS (in BaseLayout) can grow the wipe from the button. Everything is
-      // expressed as PERCENTAGES of the viewport, never px: on 2x displays
-      // Chromium applies px clip-path lengths to the root snapshot in device
-      // pixels, so a px circle covered only half the screen and the transition
-      // ended with a hard cut. Percentages resolve against the snapshot box in
-      // whichever pixel space it uses. circle() percentages are relative to
-      // hypot(w, h) / sqrt(2), so the radius is scaled to that reference.
+      // Stamp the click point for the circular reveal (BaseLayout). Percentages
+      // of the viewport, never px: on 2x displays Chromium applies px clip-path
+      // lengths to the root snapshot in device pixels. circle() percentages are
+      // relative to hypot(w, h) / sqrt(2).
       const rect = toggle.getBoundingClientRect();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -717,8 +750,6 @@ import KeyboardShortcut from './KeyboardShortcut.astro';
       w.__setTheme?.(getTheme() === 'light' ? 'dark' : 'light');
     });
 
-    // Re-sync labels: on explicit toggle + after each View Transition swap
-    // (inline script fires 'themechange'), and on every page as a backstop.
     window.addEventListener('themechange', (e) => {
       sync((e as CustomEvent<{ theme: 'light' | 'dark' }>).detail.theme);
     });
@@ -726,141 +757,4 @@ import KeyboardShortcut from './KeyboardShortcut.astro';
   }
 
   initThemeToggle();
-
-  document.addEventListener('keydown', async (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-    const activeElement = document.activeElement as HTMLElement | null;
-    if (activeElement?.tagName === 'INPUT') return;
-    if (activeElement?.tagName === 'TEXTAREA') return;
-    if (activeElement?.isContentEditable) return;
-
-    // Don't trigger when focus is on interactive elements (WCAG 2.1.4)
-    if (activeElement?.tagName === 'BUTTON') return;
-    if (activeElement?.tagName === 'A') return;
-    if (activeElement?.tagName === 'SELECT') return;
-
-    // Don't trigger keyboard shortcuts when menu is open
-    const mobileMenu = document.getElementById('mobile-menu');
-    if (mobileMenu?.classList.contains('open')) return;
-
-    if (e.key === 'c' || e.key === 'C') {
-      // Keyboard-initiated navigation should feel instant: suppress the page
-      // dissolve for this navigation only (CSS hook lives in BaseLayout).
-      const root = document.documentElement;
-      root.classList.add('vt-instant');
-      document.addEventListener(
-        'astro:page-load',
-        () => root.classList.remove('vt-instant'),
-        { once: true }
-      );
-      const { navigate } = await import('astro:transitions/client');
-      navigate('/contact');
-    }
-  });
-
-  const { TextScramble } = await import('../utils/text-scramble');
-
-  let textScramble: InstanceType<typeof TextScramble> | null = null;
-  let currentBreadcrumbText = '';
-
-  function prefersReducedMotion(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
-  function clearBreadcrumb(separator: HTMLElement, breadcrumb: HTMLAnchorElement) {
-    separator.textContent = '';
-    separator.classList.remove('visible');
-    breadcrumb.textContent = '';
-    breadcrumb.removeAttribute('href');
-    currentBreadcrumbText = '';
-  }
-
-  function updateBreadcrumb() {
-    const separator = document.getElementById('breadcrumb-separator');
-    const breadcrumb = document.getElementById('breadcrumb') as HTMLAnchorElement | null;
-    if (!separator || !breadcrumb) return;
-
-    const pathname = window.location.pathname;
-
-    // No breadcrumb on 404 pages
-    const is404Page = document.querySelector('[data-page-type="404"]') !== null;
-    if (is404Page) {
-      clearBreadcrumb(separator, breadcrumb);
-      return;
-    }
-
-    // No breadcrumb on home page - view transitions handle the fade-out
-    if (pathname === '/') {
-      if (currentBreadcrumbText !== '') {
-        clearBreadcrumb(separator, breadcrumb);
-      }
-      return;
-    }
-
-    // Get the first segment of the path
-    const segments = pathname.split('/').filter(Boolean);
-    if (segments.length === 0) {
-      clearBreadcrumb(separator, breadcrumb);
-      return;
-    }
-
-    // Only show breadcrumb for known sections
-    const knownSections = ['about', 'writing', 'projects', 'lab'];
-    const section = segments[0];
-
-    if (!knownSections.includes(section)) {
-      // Unknown section (like 404 pages) - hide breadcrumb
-      clearBreadcrumb(separator, breadcrumb);
-      return;
-    }
-
-    // Capitalize first letter of the section
-    const sectionName = section.charAt(0).toUpperCase() + section.slice(1);
-
-    // Check if DOM was cleared by view transitions
-    const domWasCleared = !breadcrumb.textContent;
-
-    // Only animate if section is actually changing
-    if (sectionName !== currentBreadcrumbText) {
-      separator.textContent = '/';
-      breadcrumb.href = `/${section}`;
-
-      if (prefersReducedMotion()) {
-        separator.classList.add('visible');
-        breadcrumb.textContent = sectionName;
-      } else {
-        // Cancel any in-flight scramble before starting a new one. Otherwise
-        // two rAF loops write to the same element and race — switching sections
-        // within the ~0.9s effect would garble the breadcrumb or resolve it to
-        // the stale label, depending on which loop finished last.
-        textScramble?.cancel();
-        // Always create fresh scramble instance to avoid stale state.
-        // Spreads tuned so the effect resolves in ~0.9s — long enough to read
-        // as a deliberate signature moment, short enough not to linger far past
-        // the 250ms page dissolve. Values are rAF frames (~16.7ms each);
-        // max resolve ≈ startSpread + minDuration + durationSpread.
-        textScramble = new TextScramble(breadcrumb, {
-          startSpread: 18,
-          minDuration: 18,
-          durationSpread: 18,
-        });
-        // Force browser to render opacity:0 before transitioning
-        void separator.offsetWidth;
-        requestAnimationFrame(() => {
-          separator.classList.add('visible');
-        });
-        textScramble.setText(sectionName);
-      }
-      currentBreadcrumbText = sectionName;
-    } else if (domWasCleared) {
-      // Restore without animation if view transitions cleared the DOM
-      separator.textContent = '/';
-      separator.classList.add('visible');
-      breadcrumb.href = `/${section}`;
-      breadcrumb.textContent = sectionName;
-    }
-  }
-
-  onPage(updateBreadcrumb);
 </script>

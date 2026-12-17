@@ -1,0 +1,188 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { HTMLAttributes } from 'astro/types';
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { getTitleFromEntry } from '../utils/title';
+
+interface Props extends HTMLAttributes<'a'> {
+  project: CollectionEntry<'projects'>;
+  /** The picture's `sizes` attribute */
+  sizes: string;
+  /** Width / height of the picture, as a CSS ratio */
+  aspect?: string;
+  eager?: boolean;
+  /** The page's main picture: fetched first */
+  priority?: boolean;
+}
+
+const { project, sizes, aspect = '282 / 240', eager = false, priority = false, class: className, ...rest } = Astro.props;
+const title = getTitleFromEntry(project);
+const year = project.data.date.getFullYear();
+// The card shows the project's first showcase picture, else its cover
+const showcase = project.data.showcase?.[0];
+const picture = showcase?.src ?? project.data.coverImage;
+const position = showcase?.position;
+---
+
+<!-- Project card (design.pen, "Desktop link states"): the picture zooms in by
+     3% inside its frame and an arrow appears after the name; pressed, the
+     whole card shrinks by 2%. Focus draws the ring around the picture. -->
+<a href={`/projects/${project.id}`} class:list={['project-card', className]} style={`--aspect: ${aspect}`} {...rest}>
+  <span class="project-card-media card-frame">
+    {picture && (
+      <Image
+        src={picture}
+        alt=""
+        class="grid-item-image project-card-image"
+        widths={[335, 440, 670, 880]}
+        sizes={sizes}
+        format="webp"
+        quality={72}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+        style={position && `object-position: ${position}`}
+      />
+    )}
+  </span>
+  <span class="project-card-caption">
+    <span class="project-card-title grid-item-title">
+      {title}
+      <Icon name="arrow-right" class="project-card-arrow" />
+    </span>
+    <span class="project-card-subtitle">{project.data.subtitle ? `${project.data.subtitle}, ` : ''}{year}</span>
+    <span class="project-card-year">{year}</span>
+  </span>
+</a>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: transform 150ms var(--ease-out);
+  }
+
+  .project-card-media {
+    display: block;
+    aspect-ratio: var(--aspect);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .project-card-media :global(.project-card-image) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms var(--ease-out);
+  }
+
+  .project-card-caption {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    padding: 0 4px;
+  }
+
+  .project-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: var(--text-display-small);
+    font-weight: 500;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  .project-card :global(.project-card-arrow) {
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 150ms ease, transform 200ms var(--ease-out);
+  }
+
+  .project-card-subtitle {
+    grid-column: 1 / -1;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  .project-card-year {
+    display: none;
+    font-size: 15px;
+    color: var(--color-text-muted);
+  }
+
+  .project-card:focus-visible :global(.project-card-image) {
+    transform: scale(1.03);
+  }
+
+  .project-card:focus-visible :global(.project-card-arrow) {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Gated so a tap doesn't leave the zoom and arrow behind */
+  @media (hover: hover) {
+    .project-card:hover :global(.project-card-image) {
+      transform: scale(1.03);
+    }
+
+    .project-card:hover :global(.project-card-arrow) {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .project-card:active {
+    transform: scale(0.98);
+    opacity: 1;
+  }
+
+  .project-card:focus-visible {
+    outline: none;
+  }
+
+  .project-card:focus-visible .project-card-media {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card,
+    .project-card-media :global(.project-card-image),
+    .project-card :global(.project-card-arrow) {
+      transition: none;
+    }
+  }
+
+  /* Phone: the year sits beside the name instead of the subtitle line */
+  @media (max-width: 600px) {
+    .project-card-media {
+      aspect-ratio: 335 / 223;
+      border-radius: 24px;
+    }
+
+    .project-card-caption {
+      padding: 0;
+    }
+
+    .project-card-title {
+      font-size: 20px;
+    }
+
+    .project-card-subtitle {
+      display: none;
+    }
+
+    .project-card-year {
+      display: block;
+    }
+  }
+</style>

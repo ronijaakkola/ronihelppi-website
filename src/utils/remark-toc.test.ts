@@ -40,7 +40,7 @@ More content.`;
     expect(html).toContain('Second Section');
   });
 
-  it('generates zero-padded numbers', async () => {
+  it('numbers the sections from 1', async () => {
     const input = `[toc]
 
 ## Section One
@@ -50,8 +50,8 @@ More content.`;
     const result = await createProcessor().process(input);
     const html = result.toString();
 
-    expect(html).toContain('01');
-    expect(html).toContain('02');
+    expect(html).toContain('<span class="toc-number" aria-hidden="true">1</span>');
+    expect(html).toContain('<span class="toc-number" aria-hidden="true">2</span>');
   });
 
   it('generates correct anchor links from heading text', async () => {

@@ -2,7 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Divider from '../../components/Divider.astro';
+import Icon from '../../components/Icon.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { sortProjects } from '../../utils/sortProjects';
 import { getTitleFromEntry } from '../../utils/title';
 
 export async function getStaticPaths() {
@@ -20,8 +23,10 @@ const { Content } = await render(item);
 const title = getTitleFromEntry(item);
 
 const description = item.data.description;
-const playLinks = item.data.links?.filter((l) => l.label === 'Play') ?? [];
-const otherLinks = item.data.links?.filter((l) => l.label !== 'Play') ?? [];
+const links = item.data.links ?? [];
+
+// The other projects, in the projects page's order
+const moreProjects = sortProjects(await getCollection('projects')).filter((p) => p.id !== item.id).slice(0, 2);
 
 const projectURL = new URL(`/projects/${item.id}/`, Astro.site).href;
 
@@ -56,12 +61,19 @@ const schemas = [
   schemas={schemas}
   mdPath={`/projects/${item.id}.md`}
 >
-  <main id="main-content" class="main">
+  <main id="main-content" class="main project-main">
     <article class="layout">
       <header class="project-header">
-        <div class="project-title-group">
+        <div class="prose project-title-group">
+          <a href="/projects" class="back-link">
+            <Icon name="arrow-left" />
+            Projects
+          </a>
           <h1 class="page-title">{title}</h1>
-          <p class="project-subtitle">{item.data.subtitle || 'Case study'}</p>
+          <p class="project-description">{description}</p>
+          <time datetime={item.data.date.toISOString()} class="visually-hidden">
+            {item.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' })}
+          </time>
         </div>
         {item.data.coverImage && (
           <div class="cover-image-container">
@@ -69,249 +81,240 @@ const schemas = [
               src={item.data.coverImage}
               alt={item.data.coverImageAlt || `Cover image for ${title}`}
               class="cover-image"
-              widths={[600, 920, 1200]}
-              sizes="(max-width: 960px) 100vw, 920px"
+              widths={[600, 880, 1200, 1760]}
+              sizes="(max-width: 960px) calc(100vw - 2 * var(--page-gutter)), 880px"
               format="webp"
-              quality={85}
-              style={`view-transition-name: project-cover-${item.id}`}
+              quality={82}
+              loading="eager"
+              fetchpriority="high"
             />
           </div>
         )}
       </header>
 
       <div class="prose">
-        <p class="project-description">{description}</p>
-
-        {item.data.meta && item.data.meta.length > 0 && (
+        {(item.data.meta?.length || links.length > 0) && (
           <div class="project-meta-card">
-            <dl class="meta-grid">
-              {item.data.meta.map((entry) => (
-                <div class="meta-row">
-                  <dt class="meta-label">{entry.label}</dt>
-                  <dd class="meta-value">
-                    {entry.list ? (
-                      <ul class="meta-list">
-                        {entry.value.split(',').map((item) => (
-                          <li class="meta-list-item">{item.trim()}</li>
-                        ))}
-                      </ul>
-                    ) : entry.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {item.data.meta && item.data.meta.length > 0 && (
+              <dl class="meta-grid">
+                {item.data.meta.map((entry) => (
+                  <div class="meta-row">
+                    <dt class="meta-label">{entry.label}</dt>
+                    <dd class="meta-value">{entry.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {links.length > 0 && (
+              <div class="meta-links">
+                {links.map((link, i) => (
+                  <a
+                    href={link.url}
+                    class:list={['button', 'meta-link', { 'button--primary meta-link-primary': i === 0 }]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {link.label === 'Play' && <Icon name="play" />}
+                    {link.label}
+                    {link.label !== 'Play' && <Icon name="arrow-up-right" />}
+                    <span class="visually-hidden"> (opens in new tab)</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         )}
-
-        {(playLinks.length > 0 || otherLinks.length > 0) && (
-          <div class="meta-links">
-            {playLinks.map((link) => (
-              <a href={link.url} class="meta-link meta-link-primary" target="_blank" rel="noopener noreferrer">
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d="M4.5 2.5L13 8L4.5 13.5V2.5Z"/>
-                </svg>
-                {link.label}
-              </a>
-            ))}
-            {otherLinks.map((link) => (
-              <a href={link.url} class="meta-link" target="_blank" rel="noopener noreferrer">
-                {link.label}
-                <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                  <path d="M2.5 9.5L9.5 2.5M9.5 2.5V8.5M9.5 2.5H3.5" stroke="currentColor" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </a>
-            ))}
-          </div>
-        )}
-
-        <time datetime={item.data.date.toISOString()} class="visually-hidden">
-          {item.data.date.toLocaleDateString()}
-        </time>
-
-        <Divider />
 
         <div class="prose-content">
           <Content />
         </div>
       </div>
     </article>
+
+    {moreProjects.length > 0 && (
+      <section class="layout more-projects" aria-labelledby="more-projects">
+        <SectionHeading title="More projects" id="more-projects" />
+        <div class="more-grid">
+          {moreProjects.map((project) => (
+            <ProjectCard
+              project={project}
+              aspect="432 / 250"
+              sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 40px), 432px"
+            />
+          ))}
+        </div>
+      </section>
+    )}
   </main>
 </BaseLayout>
 
 <style>
+  .project-main {
+    padding-top: 40px;
+  }
+
   .project-header {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-lg);
-    width: 100%;
-    max-width: var(--content-width);
+    gap: 32px;
   }
 
   .project-title-group {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-4xs);
-    text-align: center;
+    gap: 16px;
   }
 
-  .project-subtitle {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    font-weight: 400;
-    letter-spacing: var(--tracking-body-tight);
-    color: var(--color-text-secondary);
+  .project-title-group .back-link {
+    margin-bottom: -4px;
+  }
+
+  .project-description {
+    font-size: var(--text-lead);
+    line-height: 1.6;
+    color: var(--color-text-muted);
   }
 
   .cover-image-container {
     width: 100%;
-    margin-top: calc(-1 * var(--gap-xs));
+    aspect-ratio: 880 / 500;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--color-surface);
   }
 
   .cover-image {
     width: 100%;
-    height: auto;
-    border-radius: var(--radius-md);
-    border: 0.5px solid var(--color-border);
+    height: 100%;
+    object-fit: cover;
   }
 
-  .project-description {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    font-weight: 400;
-    letter-spacing: var(--tracking-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-primary);
-    margin-top: var(--gap-lg);
-  }
-
+  /* Facts: a soft card with the project's links at the bottom */
   .project-meta-card {
-    margin-top: var(--gap-md);
-    padding: var(--gap-2xs) 0;
-    border: 0.5px solid var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-  }
-
-  .meta-grid {
-    display: grid;
-    grid-template-columns: 1fr;
+    margin-top: 32px;
+    padding: 12px 28px 24px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
   }
 
   .meta-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
     align-items: baseline;
-    gap: var(--gap-md);
-    padding: var(--gap-2xs) var(--gap-xs);
-    border-bottom: 0.5px solid var(--color-divider);
-  }
-
-  .meta-row:last-child {
-    border-bottom: none;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--color-line);
   }
 
   .meta-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    letter-spacing: var(--tracking-small);
-    color: var(--color-text-secondary);
-    flex-shrink: 0;
-    min-width: 72px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
   }
 
   .meta-value {
-    font-family: var(--font-sans);
-    font-size: var(--text-code);
-    letter-spacing: var(--tracking-small);
-    color: var(--color-text-primary);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-text);
   }
 
-  .meta-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--gap-3xs);
-  }
-
-  .meta-list-item {
-    font-family: var(--font-sans);
-    font-size: var(--text-code);
-    letter-spacing: var(--tracking-small);
-    color: var(--color-text-primary);
-  }
-
-  .meta-list-item + .meta-list-item::before {
-    content: '/';
-    color: var(--color-divider);
-    margin-right: var(--gap-3xs);
+  .meta-grid:not(:has(+ .meta-links)) .meta-row:last-child {
+    border-bottom: none;
   }
 
   .meta-links {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: var(--gap-2xs);
-    margin-top: var(--gap-sm);
+    gap: 8px;
+    padding-top: 24px;
   }
 
-  .meta-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 4px 10px;
-    min-height: 26px;
-    border: 1px solid var(--color-text-secondary);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    letter-spacing: -0.65px;
-    line-height: 1;
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    /* filter is in the list so .meta-link-primary's brightness hover fades
-       like the header contact button instead of snapping */
-    transition: border-color 100ms ease, color 100ms ease, filter 150ms ease, transform 150ms var(--ease-out);
-    width: fit-content;
+  .meta-grid + .meta-links {
+    border-top: none;
   }
 
-  /* opacity:1 suppresses the global touch link dip — these buttons use scale
-     as their sole press feedback. */
-  .meta-link:active {
-    transform: scale(0.97);
-    opacity: 1;
+  .prose-content {
+    margin-top: 48px;
   }
 
-  .meta-link:hover,
-  .meta-link:focus-visible {
-    color: var(--color-text-primary);
-    border-color: var(--color-text-primary);
-    text-decoration: none;
+  .more-projects {
+    gap: 20px;
+    margin-top: 88px;
   }
 
-  .meta-link:focus-visible {
-    outline: 2px solid var(--color-text-primary);
-    outline-offset: 2px;
+  .more-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 
-  .meta-link-primary {
-    background-color: var(--color-text-primary);
-    border-color: var(--color-text-primary);
-    color: var(--color-bg);
-    padding-left: 8px;
-  }
+  @media (max-width: 600px) {
+    .project-main {
+      padding-top: 24px;
+    }
 
-  .meta-link-primary:hover,
-  .meta-link-primary:focus-visible {
-    filter: brightness(0.85);
-    color: var(--color-bg);
-    border-color: var(--color-text-primary);
-  }
+    .project-header {
+      gap: 24px;
+    }
 
-  .meta-link svg {
-    flex-shrink: 0;
-  }
+    .project-title-group {
+      gap: 12px;
+    }
 
-  .prose > :global(.divider) {
-    margin-top: var(--gap-section);
-    margin-bottom: var(--gap-section);
-  }
+    .cover-image-container {
+      aspect-ratio: 335 / 220;
+      border-radius: 24px;
+    }
 
+    .project-meta-card {
+      margin-top: 24px;
+      padding: 6px 20px 16px;
+      border-radius: 24px;
+    }
+
+    .meta-row {
+      grid-template-columns: 100px minmax(0, 1fr);
+      padding: 12px 0;
+    }
+
+    .meta-label {
+      font-size: 14px;
+    }
+
+    .meta-value {
+      font-size: 15px;
+    }
+
+    /* Full width, like the phone buttons on About and Home: the main link
+       takes a row, the rest pair up, and an odd one out takes a row too */
+    .meta-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+    }
+
+    .meta-links .button {
+      width: 100%;
+      height: 44px;
+    }
+
+    .meta-links .button:first-child,
+    .meta-links .button:nth-child(even):last-child {
+      grid-column: 1 / -1;
+    }
+
+    .prose-content {
+      margin-top: 32px;
+    }
+
+    .more-projects {
+      margin-top: 64px;
+    }
+
+    .more-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+  }
 </style>

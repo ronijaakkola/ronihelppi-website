@@ -1,0 +1,146 @@
+import { test, expect } from '@playwright/test';
+
+// The nav pill marks the section you are in; detail pages lead back with a
+// back link (they replaced the old header breadcrumb).
+const current = (page: import('@playwright/test').Page) => page.locator('nav[aria-label="Main"] a[aria-current="page"]');
+
+test('marks Writing as current when visiting /writing directly', async ({ page }) => {
+  await page.goto('/writing');
+  await expect(current(page)).toHaveCount(1);
+  await expect(current(page)).toHaveAttribute('href', '/writing');
+});
+
+test('keeps the section current on a post and leads back to the list', async ({ page }) => {
+  await page.goto('/writing/a-practical-guide-to-writing-your-own-obsidian-skills');
+  await expect(current(page)).toHaveAttribute('href', '/writing');
+
+  await page.locator('.back-link', { hasText: 'Writing' }).click();
+  await page.waitForURL('/writing');
+  await expect(current(page)).toHaveAttribute('href', '/writing');
+});
+
+test('moves the current pill when following a nav link', async ({ page }) => {
+  await page.goto('/about');
+  await expect(current(page)).toHaveAttribute('href', '/about');
+
+  await page.locator('a.nav-link', { hasText: 'Lab' }).click();
+  await page.waitForURL('/lab');
+  await expect(current(page)).toHaveCount(1);
+  await expect(current(page)).toHaveAttribute('href', '/lab');
+});
+
+test('the bar keeps one height, and the screen edges appear once the page scrolls', async ({ page }) => {
+  await page.goto('/writing/every-monday-my-agent-ships-me-a-magazine');
+  const bar = page.locator('.nav-bar');
+  // Compact at the top too, so the logo and links sit where they do while scrolling
+  await expect.poll(async () => (await bar.boundingBox())!.height).toBe(72);
+  await expect(page.locator('html')).not.toHaveAttribute('data-scrolled', '');
+  await expect(page.locator('.edge-top')).toHaveCSS('opacity', '0');
+
+  await page.mouse.wheel(0, 600);
+  await expect(page.locator('html')).toHaveAttribute('data-scrolled', '');
+  // A small scroll up brings the bar back, the same height, with the dimmed edge
+  await page.mouse.wheel(0, -40);
+  await expect.poll(async () => (await bar.boundingBox())!.y).toBe(0);
+  expect((await bar.boundingBox())!.height).toBe(72);
+  await expect(page.locator('.edge-top')).toHaveCSS('opacity', '1');
+
+  // At the end of the page the bottom fade goes away, so the footer is clear
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('html')).toHaveAttribute('data-at-end', '');
+  await expect(page.locator('.edge-bottom')).toHaveCSS('opacity', '0');
+});
+
+// ---- The bar gets out of the way while reading --------------------------------
+
+const POST = '/writing/every-monday-my-agent-ships-me-a-magazine';
+const barBottom = (page: import('@playwright/test').Page) =>
+  page.locator('.nav-bar').evaluate((el) => el.getBoundingClientRect().bottom);
+
+test('the nav slides away while scrolling down and returns on a small scroll up', async ({ page }) => {
+  await page.goto(POST);
+  const edge = page.locator('.edge-top');
+
+  await page.mouse.wheel(0, 800);
+  // Off screen, and the dimmed edge goes with it
+  await expect.poll(() => barBottom(page)).toBeLessThanOrEqual(0);
+  await expect.poll(() => edge.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(0);
+
+  await page.mouse.wheel(0, -40);
+  await expect.poll(() => page.locator('.nav-bar').evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+
+  // Scrolling on down hides it again
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => barBottom(page)).toBeLessThanOrEqual(0);
+});
+
+test('the dimmed band ends sharply at the bottom of the bar', async ({ page }) => {
+  await page.goto(POST);
+  await page.mouse.wheel(0, 800);
+  await page.mouse.wheel(0, -40);
+  await expect(page.locator('.edge-top')).toHaveCSS('opacity', '1');
+  const [bar, edge] = await Promise.all([
+    page.locator('.nav-bar').boundingBox(),
+    page.locator('.edge-top').boundingBox(),
+  ]);
+  expect(edge!.y + edge!.height).toBe(bar!.y + bar!.height);
+  // One flat colour, no fade
+  const dim = await page.locator('.edge-top').evaluate((el) => getComputedStyle(el, '::after').backgroundImage);
+  expect(dim).toBe('none');
+});
+
+test('keyboard focus in the nav brings it back', async ({ page }) => {
+  await page.goto(POST);
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => barBottom(page)).toBeLessThanOrEqual(0);
+
+  await page.locator('.logo').focus();
+  await expect.poll(() => page.locator('.nav-bar').evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+});
+
+test('a jump to a heading leaves the nav as it is until the reader scrolls', async ({ page }) => {
+  await page.goto(POST);
+  // Partway down the post with the Contents card on screen, the bar shown
+  const link = page.locator('.toc-card a').last();
+  await page.evaluate(() => {
+    const card = document.querySelector<HTMLElement>('.toc-card')!;
+    window.scrollTo({ top: window.scrollY + card.getBoundingClientRect().top - 300, behavior: 'instant' });
+  });
+  await page.mouse.wheel(0, -40);
+  await expect.poll(() => page.locator('.nav-bar').evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+
+  // Its last link jumps far down the page
+  await link.click();
+  const target = decodeURIComponent((await link.getAttribute('href'))!);
+  await expect(page.locator(target)).toBeInViewport();
+  await page.waitForTimeout(800);
+  expect(await page.locator('.nav-bar').evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+
+  // The reader's own scroll down hides it as usual
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => barBottom(page)).toBeLessThanOrEqual(0);
+});
+
+// ---- Page transitions --------------------------------------------------------
+
+test('page navigations are a plain fade: besides the page, only the header has its own transition layer', async ({ page }) => {
+  const named = () =>
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll('*'))
+        .map((el) => getComputedStyle(el).viewTransitionName)
+        .filter((name) => name && name !== 'none')
+    );
+
+  // The list pages and the pages their cards lead to (where pictures used to morph)
+  await page.goto('/projects');
+  expect(await named()).toEqual(['root', 'header']);
+  await page.locator('.project-card').first().click();
+  await expect(page).toHaveURL(/\/projects\/.+/);
+  expect(await named()).toEqual(['root', 'header']);
+
+  await page.goto('/lab');
+  expect(await named()).toEqual(['root', 'header']);
+  await page.locator('.lab-card').first().click();
+  await expect(page).toHaveURL(/\/lab\/.+/);
+  expect(await named()).toEqual(['root', 'header']);
+});

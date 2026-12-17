@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
+import { createCssVariablesTheme } from 'shiki';
 import sitemap from '@astrojs/sitemap';
 import { remarkObsidianImages } from './src/utils/remark-obsidian-images';
 import rehypeExternalLinks from 'rehype-external-links';
@@ -45,7 +46,9 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      theme: 'github-dark',
+      // Token colours come from CSS variables (src/styles/global.css), so code
+      // follows the site palette in both themes.
+      theme: createCssVariablesTheme({ name: 'calm', variablePrefix: '--shiki-', fontStyle: true }),
     },
     processor: unified({
       remarkPlugins: [remarkObsidianImages, remarkCodeTitle, remarkToc],

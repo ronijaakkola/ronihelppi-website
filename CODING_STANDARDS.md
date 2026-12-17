@@ -32,7 +32,15 @@ Mark the matched text (an underline, a weight change) and leave the rest at full
 A pull quote repeats body text, so it is raw `<aside class="pull-quote" aria-hidden="true">` HTML at a section boundary, far from its source sentence. `>` blockquotes are for quoting other sources.
 **Why:** a blockquote pull quote is read aloud twice.
 
+### Dimmed text uses a colour token, not opacity
+Text that steps back (an inactive logo, a muted label) takes `--color-text-muted` or another palette token, never `opacity`. Each token is checked for contrast in both themes; an opacity is not.
+**Why:** the logo at 60% opacity passed in dark but fell to 4.39:1 on the light background, and only axe caught it.
+
 ## CSS and layout
+
+### Button rows on phones follow the site's phone pattern
+Below 600px a row of buttons goes full width: a two-column grid where the main button takes its own row, the rest pair up, and an odd one out takes a row too (About's "How to reach me", Home's "Elsewhere", the project facts card). Don't switch a row's alignment on phones some other way.
+**Why:** the project link buttons were centred on desktop but switched to left-aligned on phones, unlike every other button row; the user spotted it (#147).
 
 ### A pattern fix covers every occurrence
 When a diff fixes a CSS pattern (clipping, borders, stagger delays), `src/` is searched for the same pattern and every copy is fixed in the same change.
@@ -58,6 +66,10 @@ Either a container or its children animate in, not both.
 `clip-path` shapes on view-transition snapshots give positions and radii in `%`.
 **Why:** a px `circle()` covered only half the screen on 2x displays, so the theme wipe stalled mid-way; it was misdiagnosed twice as easing (#116).
 
+### Anchor jumps are offset in one place
+The sticky-nav clearance is `scroll-padding-top` on `html`; elements don't add their own `scroll-margin-top` on top of it. A scroll-spy's activation line sits below where a jump lands.
+**Why:** headings carried both offsets, so a rail jump landed below the spy's line and the previous section lit up (#147).
+
 ### Visibility of primary content has a non-`:has()` path
 Content that must become visible (a demo under its poster) is revealed by a state the script sets directly, with `:has()` as an enhancement at most.
 **Why:** a `:has()`-only poster fade would leave the demo covered forever where `:has()` is unsupported (#133 review).
@@ -73,7 +85,7 @@ On an Astro component tag it compiles to a prop the component ignores. Check for
 **Why:** `<Header transition:persist />` never persisted anything, and three comments described a header that did (#132).
 
 ### `client:only` islands sit in a server-rendered shell
-The shell has the final size (`aspect-ratio`) and a static stand-in such as the poster; the island fills it with `position: absolute; inset: 0`. The stand-in hides from mount state, not a timer. A list preview that morphs into it shares its `transition:name`.
+The shell has the final size (`aspect-ratio`) and a static stand-in such as the poster; the island fills it with `position: absolute; inset: 0`. The stand-in hides from mount state, not a timer.
 **Why:** the Lab stage popped in after hydration with three separate snaps and a layout shift (#121).
 
 ### Component modules export only components
@@ -115,6 +127,10 @@ No `if (count > 1)` guards around assertions, and no assertions on authored pros
 ### Generic Lab checks wait on the stage's readiness signal
 Mount detection in shared Lab specs and `lab:record` waits on `STAGE_READY` from `src/lab/stage-contract.mjs`, never on which elements a demo renders.
 **Why:** "a `button` is visible" timed out on the input-only expanding-search demo (#125).
+
+### Random outcomes are compared by what the visitor sees
+A test that checks two random picks differ compares the rendered result (which pictures, in which order), not a stand-in such as the project links, which can coincide while the result differs.
+**Why:** the home row's "new order every visit" test compared project links and failed on about one build in six (#147).
 
 ### Short accessible names use `exact: true`
 `getByRole` with a short name inside a container that renders content text passes `exact: true`.

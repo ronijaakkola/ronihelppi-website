@@ -1,13 +1,20 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Divider from '../components/Divider.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import PostListItem from '../components/PostListItem.astro';
 import CascadeAnimation from '../components/CascadeAnimation.astro';
-import { getCollection } from 'astro:content';
+import Icon from '../components/Icon.astro';
+import ProjectRow from '../components/home/ProjectRow.astro';
+import LabMocks from '../components/home/LabMocks.astro';
 import { getTitleFromEntry } from '../utils/title';
 import { sortByDateDesc } from '../utils/sortByDate';
 import { personSchema } from '../utils/schemas';
+import { contact } from '../data/profile';
+import vuoroCover from '../content/images/vuoro-cover.jpg';
+import resokillCover from '../content/images/resokill-cover.png';
+import magazineCover from '../content/images/the-home-desk-cover.jpg';
 
 const posts = sortByDateDesc(await getCollection('posts'));
 const projects = sortByDateDesc(await getCollection('projects'));
@@ -21,6 +28,16 @@ const schemas = [
   },
   personSchema,
 ];
+
+const elsewhere = [
+  { label: 'LinkedIn', href: contact.linkedin },
+  { label: 'X', href: contact.x },
+  { label: 'GitHub', href: contact.github },
+  { label: 'RSS', href: '/rss.xml' },
+];
+
+// The pictures between the words: an app, a game and a piece of writing.
+const heroPictureWidths = [598, 299];
 ---
 
 <BaseLayout
@@ -28,249 +45,348 @@ const schemas = [
   description="Senior designer & engineer at Reaktor. I think by building and write to think — and spend my off-hours deep in AI and whatever's pulling my attention next."
   schemas={schemas}
 >
-  <main id="main-content" class="main">
-    <div class="layout">
-      <div class="prose">
-        <div class="content">
-          <!-- Hero Section -->
-          <section class="hero-section">
-            <h1 class="hero-title">
-              Speaking all sides of digital<span class="hero-period">.</span>
-            </h1>
-            <div class="bio">
-              <p class="bio-secondary">
-                <span class="bio-highlight">Senior designer & engineer</span> at <a href="https://reaktor.com" target="_blank" rel="noopener noreferrer">Reaktor<span class="visually-hidden"> (opens in new tab)</span></a>. I think by building and write to think — and spend my off-hours deep in AI and whatever's pulling my attention next.
-              </p>
-            </div>
-          </section>
+  <main id="main-content" class="main home">
+    <div class="content">
+      <section class="hero-section layout">
+        <h1 class="hero-title">
+          <span class="hero-line">Speaking <Image class="hero-picture" src={vuoroCover} alt="" widths={heroPictureWidths} sizes="(max-width: 600px) 114px, 299px" loading="eager" fetchpriority="high" /></span>
+          <span class="hero-line"><Image class="hero-picture" src={resokillCover} alt="" widths={heroPictureWidths} sizes="(max-width: 600px) 114px, 299px" loading="eager" /> all sides</span>
+          <span class="hero-line">of digital. <Image class="hero-picture" src={magazineCover} alt="" widths={heroPictureWidths} sizes="(max-width: 600px) 114px, 299px" loading="eager" /></span>
+        </h1>
 
-          <Divider class="cascade-item" />
-
-          <!-- Projects Section -->
-          <section class="section cascade-item" style="--i: 1">
-            <SectionHeading title="Recent projects" />
-            <div class="projects-list">
-              {projects.slice(0, 3).map((item) => (
-                <PostListItem
-                  title={getTitleFromEntry(item)}
-                  date={item.data.date}
-                  href={`/projects/${item.id}`}
-                  layout="row"
-                  dateFormat="short"
-                />
-              ))}
-            </div>
-            <a href="/projects" class="view-all-link">
-              <span>View all projects</span>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="arrow-icon">
-                <path d="M1.5 6H10.5M10.5 6L6.25 1.75M10.5 6L6.25 10.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+        <div class="intro-row">
+          <div class="intro">
+            <p class="greeting">
+              <Icon name="wave" size={30} class="greeting-icon" />
+              Hi, I’m Roni Helppi
+            </p>
+            <p class="bio">
+              Senior designer & engineer at Reaktor. I think by building and write to think — and spend my off-hours deep in AI and whatever’s pulling my attention next.
+            </p>
+          </div>
+          <div class="hero-actions button-row">
+            <a href="/projects" class="button button--primary button--large">
+              View all projects
+              <Icon name="arrow-right" size={20} />
             </a>
-          </section>
-
-          <!-- Writing Section -->
-          <section class="section cascade-item" style="--i: 2">
-            <SectionHeading title="Latest writing" />
-            <div class="posts-list">
-              {posts.slice(0, 3).map((post) => (
-                <PostListItem
-                  title={getTitleFromEntry(post)}
-                  date={post.data.date}
-                  href={`/writing/${post.id}`}
-                  layout="row"
-                  dateFormat="short"
-                />
-              ))}
-            </div>
-            <a href="/writing" class="view-all-link">
-              <span>View all writing</span>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="arrow-icon">
-                <path d="M1.5 6H10.5M10.5 6L6.25 1.75M10.5 6L6.25 10.25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
-          </section>
-
-          <!-- Elsewhere Section -->
-          <section class="section cascade-item" style="--i: 3">
-            <SectionHeading title="Elsewhere" />
-            <div class="elsewhere-links">
-              <p>
-                See my <a href="/contact">contact</a> info. You can also find me on{' '}
-                <a href="https://x.com/Nashtanir" target="_blank" rel="noopener noreferrer">X<span class="visually-hidden"> (opens in new tab)</span></a>,{' '}
-                <a href="https://www.linkedin.com/in/ronihelppi/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="visually-hidden"> (opens in new tab)</span></a>, or{' '}
-                <a href="https://github.com/ronijaakkola" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in new tab)</span></a>.
-              </p>
-              <p>Subscribe to my writing via <a href="/rss.xml">RSS</a>.</p>
-            </div>
-          </section>
+            <a href="/about" class="button button--large">About me</a>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section class="section cascade-item projects-section" style="--i: 1" aria-labelledby="selected-work">
+        <div class="layout">
+          <div class="section-header">
+            <SectionHeading title="Selected work" id="selected-work" />
+            <a href="/projects" class="text-link">
+              View all<span class="visually-hidden"> projects</span>
+              <Icon name="arrow-right" />
+            </a>
+          </div>
+        </div>
+        <ProjectRow projects={projects} />
+      </section>
+
+      <section class="section cascade-item layout" style="--i: 2" aria-labelledby="latest-writing">
+        <div class="section-header">
+          <SectionHeading title="Latest writing" id="latest-writing" />
+          <a href="/writing" class="text-link">
+            View all<span class="visually-hidden"> writing</span>
+            <Icon name="arrow-right" />
+          </a>
+        </div>
+        <ul class="posts-list">
+          {posts.slice(0, 3).map((post) => (
+            <li>
+              <PostListItem
+                title={getTitleFromEntry(post)}
+                date={post.data.date}
+                href={`/writing/${post.id}`}
+                description={post.data.summary ?? post.data.description}
+                dateFormat="short"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="section cascade-item layout" style="--i: 3" aria-labelledby="lab-heading">
+        <div class="section-header">
+          <SectionHeading title="Lab" id="lab-heading" />
+          <a href="/lab" class="text-link">
+            Open the lab
+            <Icon name="arrow-right" />
+          </a>
+        </div>
+        <LabMocks />
+      </section>
+
+      <section class="section cascade-item layout elsewhere" style="--i: 4" aria-labelledby="elsewhere-heading">
+        <SectionHeading title="Elsewhere" id="elsewhere-heading" />
+        <p class="elsewhere-copy">
+          I’m always up for a chat. Whether you have a project in mind, want to collaborate, or just want to say hello.
+        </p>
+        <ul class="elsewhere-links">
+          {elsewhere.map(({ label, href }) => {
+            const external = href.startsWith('http');
+            return (
+              <li>
+                <a
+                  href={href}
+                  class="button button--large"
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                >
+                  {label}
+                  <Icon name="arrow-up-right" size={20} />
+                  {external && <span class="visually-hidden"> (opens in new tab)</span>}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   </main>
   <CascadeAnimation selector=".content" />
 </BaseLayout>
 
 <style>
+  .home {
+    padding-bottom: 72px;
+  }
+
   .content {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-section);
+    width: 100%;
+    align-items: center;
   }
 
-  /* Hero Section */
+  .content > * {
+    width: 100%;
+  }
+
+  /* ---- Hero ---------------------------------------------------------------- */
+
   .hero-section {
+    gap: 40px;
+    padding-bottom: 72px;
+  }
+
+  /* The hero scales with its column: 138px Allo in the 880px desktop column,
+     the same proportion (about 52px) in a 335px phone column. */
+  .hero-title {
+    container-type: inline-size;
+    display: block;
+  }
+
+  .hero-line {
+    display: flex;
+    align-items: center;
+    gap: 0.22em;
+    width: fit-content;
+    font-family: var(--font-display);
+    font-size: 15.65cqi;
+    font-weight: 500;
+    line-height: 1.205;
+    white-space: nowrap;
+    color: var(--color-text);
+  }
+
+  .hero-title :global(.hero-picture) {
+    width: 2.17em;
+    height: 0.867em;
+    object-fit: cover;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    flex-shrink: 0;
+  }
+
+  .intro-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 48px;
+  }
+
+  .intro {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-sm);
+    gap: 10px;
+    max-width: 470px;
   }
 
-  .hero-title {
-    font-family: var(--font-serif);
-    font-size: var(--text-hero);
-    font-weight: 400;
-    letter-spacing: var(--tracking-hero);
-    color: var(--color-text-primary);
-    line-height: var(--leading-normal);
-    max-width: 259px;
+  .greeting {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-text);
   }
 
-  .hero-period {
-    color: var(--color-text-secondary);
+  .greeting :global(.greeting-icon) {
+    color: var(--color-accent-text);
+    flex-shrink: 0;
   }
 
   .bio {
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
   }
 
-  .bio-secondary {
-    color: var(--color-text-secondary);
-    max-width: 480px;
-    line-height: var(--leading-body);
+  .hero-actions {
+    flex-wrap: nowrap;
   }
 
-  .bio-secondary a {
-    color: var(--color-text-secondary);
-    text-decoration-line: underline;
-  }
+  /* ---- Sections -------------------------------------------------------------- */
 
-  .bio-secondary a:hover,
-  .bio-secondary a:focus-visible {
-    color: var(--color-text-primary);
-    text-decoration-color: var(--color-text-primary);
-  }
-
-  .bio-highlight {
-    background: linear-gradient(
-      120deg,
-      var(--color-text-primary),
-      var(--color-highlight-end)
-    );
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 12px var(--color-highlight-glow);
-  }
-
-  /* Sections */
   .section {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-md);
+    gap: 20px;
+    padding-block: 40px;
   }
 
-  .projects-list,
+  .projects-section {
+    padding-top: 24px;
+  }
+
   .posts-list {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-xs);
+    margin-top: -12px;
   }
 
-  /* View All Links */
-  .view-all-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--gap-4xs);
-    width: fit-content;
-    font-size: var(--text-small);
-    letter-spacing: var(--tracking-small);
-    color: var(--color-text-primary);
-    text-decoration: none;
+  .elsewhere {
+    padding-bottom: 0;
   }
 
-  .view-all-link span {
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-text-secondary);
-    text-underline-offset: 2px;
-    transition: text-decoration-color 100ms;
+  .elsewhere-copy {
+    max-width: 560px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
   }
 
-  .view-all-link:hover span,
-  .view-all-link:focus-visible span {
-    text-decoration-color: var(--color-text-primary);
-  }
-
-  .arrow-icon {
-    flex-shrink: 0;
-    color: var(--color-text-secondary);
-    transition: transform 200ms var(--ease-out);
-  }
-
-  .view-all-link:focus-visible .arrow-icon {
-    transform: translateX(3px);
-  }
-
-  /* Gate hover so a touch tap's sticky hover doesn't nudge the arrow. */
-  @media (hover: hover) {
-    .view-all-link:hover .arrow-icon {
-      transform: translateX(3px);
-    }
-  }
-
-  /* Elsewhere */
   .elsewhere-links {
     display: flex;
-    flex-direction: column;
-    gap: var(--gap-xs);
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body-tight);
-    color: var(--color-text-primary);
-    line-height: var(--leading-body);
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 8px;
   }
 
-  .elsewhere-links a {
-    text-decoration-line: underline;
+  .elsewhere-links .button {
+    padding-inline: 22px;
   }
 
-  /* Cascade Animation - global to work with child components.
-     Same personality as the projects grid: fade + a small 8px rise. */
+  /* ---- Entrance: sections below the hero rise in, one after another ---------- */
+
   @keyframes cascade-in {
     from {
       opacity: 0;
       transform: translateY(8px);
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
-  /* Each item carries its position (--i; the leading Divider defaults to 0). */
   .cascade-animate :global(.cascade-item) {
-    opacity: 0;
-    animation: cascade-in 0.4s var(--ease-out) forwards;
+    animation: cascade-in 0.45s var(--ease-out) both;
     animation-delay: calc(var(--i, 0) * 60ms);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .cascade-animate :global(.cascade-item) {
-      opacity: 1;
       animation: none;
     }
+  }
 
-    .arrow-icon {
-      transition: none;
+  /* ---- Tablet ---------------------------------------------------------------- */
+
+  @media (max-width: 960px) {
+    .intro-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+    }
+
+    .intro {
+      max-width: 560px;
+    }
+  }
+
+  /* ---- Phone ------------------------------------------------------------------ */
+
+  @media (max-width: 600px) {
+    .home {
+      padding-bottom: 48px;
+    }
+
+    .hero-section {
+      gap: 22px;
+      padding-bottom: 44px;
+    }
+
+    .intro-row {
+      gap: 22px;
+    }
+
+    .intro {
+      gap: 8px;
+    }
+
+    .greeting {
+      gap: 8px;
+      font-size: 18px;
+    }
+
+    .greeting :global(.greeting-icon) {
+      width: 28px;
+      height: 28px;
+    }
+
+    .bio,
+    .elsewhere-copy {
+      font-size: 16px;
+    }
+
+    .hero-actions {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section {
+      gap: 18px;
+      padding-block: 36px;
+    }
+
+    .projects-section {
+      padding-top: 36px;
+    }
+
+    .posts-list {
+      margin-top: -16px;
+    }
+
+    .elsewhere-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 10px;
+    }
+
+    .elsewhere-links .button {
+      width: 100%;
+      height: 44px;
+      padding-inline: 16px;
+      font-size: 16px;
+    }
+
+    .elsewhere-links .button :global(svg) {
+      width: 16px;
+      height: 16px;
     }
   }
 </style>
-

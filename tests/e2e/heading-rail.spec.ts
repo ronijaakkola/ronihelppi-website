@@ -8,6 +8,28 @@ async function gotoFirstPost(page: import('@playwright/test').Page) {
   await page.goto('/');
   await page.locator('a[href^="/writing/"]').first().click();
   await expect(page).toHaveURL(/\/writing\/.+/);
+  await pageScriptsReady(page);
+}
+
+/**
+ * The router updates the URL before the new page's scripts run on
+ * astro:page-load. BaseLayout drops `is-navigating` in that same dispatch, so
+ * once it is gone the rail's script has been wired up.
+ */
+async function pageScriptsReady(page: import('@playwright/test').Page) {
+  await expect(page.locator('html')).not.toHaveClass(/is-navigating/);
+}
+
+/**
+ * Scroll the first section's heading just past the activation line, where the
+ * rail fades in. Pointer tests start here: above it the rail ignores the mouse.
+ */
+async function scrollToFirstHeading(page: import('@playwright/test').Page) {
+  await page.evaluate(() => {
+    const first = document.querySelector<HTMLElement>('.prose-content h2');
+    if (first) window.scrollTo(0, window.scrollY + first.getBoundingClientRect().top - 100);
+  });
+  await expect(page.locator('[data-heading-rail]')).toHaveCSS('opacity', '1');
 }
 
 /** Navigate to the first project from the projects index. */
@@ -15,6 +37,7 @@ async function gotoFirstProject(page: import('@playwright/test').Page) {
   await page.goto('/projects');
   await page.locator('a[href^="/projects/"]').first().click();
   await expect(page).toHaveURL(/\/projects\/.+/);
+  await pageScriptsReady(page);
 }
 
 test.describe('Heading navigator rail', () => {
@@ -24,14 +47,36 @@ test.describe('Heading navigator rail', () => {
     await page.setViewportSize(WIDE);
     await gotoFirstPost(page);
 
-    // The rail is visible from the top of the article (it supplements the inline
-    // TOC rather than replacing it).
     const rail = page.locator('[data-heading-rail]');
     await expect(rail).toBeVisible();
 
     const headingCount = await page.locator('.prose-content h2').count();
     expect(headingCount).toBeGreaterThan(1);
     await expect(rail.locator('.heading-rail-link')).toHaveCount(headingCount);
+  });
+
+  test('stays out of the way until the reader reaches the first heading', async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE);
+    await gotoFirstPost(page);
+
+    // Over the title and cover picture the rail is transparent and ignores the
+    // pointer.
+    const rail = page.locator('[data-heading-rail]');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(rail).not.toHaveAttribute('data-shown');
+    await expect(rail).toHaveCSS('opacity', '0');
+    await expect(rail).toHaveCSS('pointer-events', 'none');
+
+    // Once the first heading reaches the reading line, it fades in.
+    await scrollToFirstHeading(page);
+    await expect(rail).toHaveAttribute('data-shown', '');
+    await expect(rail).toHaveCSS('pointer-events', 'auto');
+
+    // Back above the first heading, it hides again.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(rail).toHaveCSS('opacity', '0');
   });
 
   test('keeps the inline TOC card visible (supplements, not replaces)', async ({
@@ -154,6 +199,7 @@ test.describe('Heading navigator rail', () => {
   }) => {
     await page.setViewportSize(WIDE);
     await gotoFirstPost(page);
+    await scrollToFirstHeading(page);
 
     const rail = page.locator('[data-heading-rail]');
     const firstText = page.locator('.heading-rail-text').first();
@@ -176,6 +222,7 @@ test.describe('Heading navigator rail', () => {
   }) => {
     await page.setViewportSize(WIDE);
     await gotoFirstPost(page);
+    await scrollToFirstHeading(page);
 
     const firstText = page.locator('.heading-rail-text').first();
     const secondLink = page.locator('.heading-rail-link').nth(1);
@@ -201,6 +248,7 @@ test.describe('Heading navigator rail', () => {
     // the highlight through.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await gotoFirstPost(page);
+    await scrollToFirstHeading(page);
 
     const links = page.locator('.heading-rail-link');
     const count = await links.count();
@@ -259,11 +307,34 @@ test.describe('Heading navigator rail', () => {
     expect(activatedOthers).toEqual([targetId]);
   });
 
+  test('a clicked mid-article section stays current once the scroll settles', async ({
+    page,
+  }) => {
+    await page.setViewportSize(WIDE);
+    await gotoFirstPost(page);
+    await scrollToFirstHeading(page);
+
+    // Not the last link: at the bottom of the page the last one wins anyway.
+    const link = page.locator('.heading-rail-link').nth(2);
+    const targetId = await link.evaluate((l) => (l as HTMLElement).dataset.railLink ?? '');
+    await link.click();
+
+    // The jump lands the heading above the reading line, so when the scroll-spy
+    // resumes it agrees with the click instead of picking the section before.
+    await expect(page.locator(`#${targetId}`)).toBeInViewport();
+    await page.waitForTimeout(1000);
+    await expect(page.locator(`[data-rail-link="${targetId}"]`)).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+  });
+
   test('manual scrolling still updates the active heading after a click', async ({
     page,
   }) => {
     await page.setViewportSize(WIDE);
     await gotoFirstPost(page);
+    await scrollToFirstHeading(page);
 
     const links = page.locator('.heading-rail-link');
 
@@ -364,6 +435,7 @@ test.describe('Heading navigator rail', () => {
   test('jumping to a section updates the URL hash', async ({ page }) => {
     await page.setViewportSize(WIDE);
     await gotoFirstPost(page);
+    await scrollToFirstHeading(page);
 
     const secondLink = page.locator('.heading-rail-link').nth(1);
     const href = await secondLink.getAttribute('href');

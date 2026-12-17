@@ -1,0 +1,203 @@
+---
+import Icon from '../Icon.astro';
+
+// Still pictures of two Lab demos, set slightly askew on one panel (design.pen,
+// Home "Lab stage"). Decorative: the whole panel is one link to the Lab.
+const tabs = ['Photos', 'Albums', 'People', 'Places'];
+const results = [
+  ['Strawberry', '32 kcal · 100 g'],
+  ['Blueberry', '57 kcal · 100 g'],
+  ['Apple', '52 kcal · 100 g'],
+  ['Banana', '89 kcal · 100 g'],
+];
+---
+
+<a href="/lab" class="lab-stage-link">
+  <span class="visually-hidden">Open the lab: sliding tabs, expanding search and other experiments</span>
+  <span class="lab-stage" aria-hidden="true">
+    <span class="mock-tabs">
+      {tabs.map((tab, i) => <span class:list={['mock-tab', { 'is-active': i === 1 }]}>{tab}</span>)}
+    </span>
+    <span class="mock-search">
+      <span class="mock-search-field">
+        <span>berry</span>
+        <Icon name="search" size={20} />
+      </span>
+      {results.map(([name, energy], i) => (
+        <span class:list={['mock-result', { 'is-active': i === 0 }]}>
+          <span class="mock-result-name">{name}</span>
+          <span class="mock-result-energy">{energy}</span>
+        </span>
+      ))}
+    </span>
+  </span>
+</a>
+
+<style>
+  .lab-stage-link {
+    display: block;
+    border-radius: var(--radius-card);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .lab-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 24px;
+    min-height: 320px;
+    padding: 40px;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    overflow: hidden;
+    transition: background-color 200ms ease, transform 150ms var(--ease-out);
+  }
+
+  /* Lab demo card: one step lighter when pointed at, smaller when pressed */
+  .lab-stage-link:hover .lab-stage,
+  .lab-stage-link:focus-visible .lab-stage {
+    background: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-raised));
+  }
+
+  .lab-stage-link:active {
+    opacity: 1;
+  }
+
+  .lab-stage-link:active .lab-stage {
+    transform: scale(0.98);
+  }
+
+  .mock-tabs {
+    display: inline-flex;
+    padding: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+    transform: rotate(2deg);
+    flex-shrink: 0;
+  }
+
+  .mock-tab {
+    padding: 12px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+  }
+
+  .mock-tab.is-active {
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-weight: 600;
+  }
+
+  .mock-search {
+    display: flex;
+    flex-direction: column;
+    width: 320px;
+    padding: 6px 8px 10px;
+    border-radius: 28px;
+    background: var(--color-surface-raised);
+    transform: rotate(-2deg);
+    flex-shrink: 0;
+  }
+
+  .mock-search-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .mock-search-field :global(svg) {
+    color: var(--color-text-muted);
+  }
+
+  .mock-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
+
+  .mock-result.is-active {
+    background: var(--color-line);
+  }
+
+  .mock-result-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .mock-result-energy {
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  .mock-result.is-active .mock-result-energy {
+    color: var(--color-text-body);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab-stage {
+      transition: none;
+    }
+  }
+
+  /* Stacked: the tabs above the search card */
+  @media (max-width: 840px) {
+    .lab-stage {
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      min-height: 350px;
+      padding: 32px 14px;
+    }
+
+    .mock-tabs {
+      transform: rotate(-1.5deg);
+    }
+
+    .mock-search {
+      transform: rotate(1.5deg);
+      width: min(300px, 100%);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .lab-stage {
+      border-radius: var(--radius-card);
+    }
+
+    .mock-tabs {
+      padding: 5px;
+    }
+
+    .mock-tab {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .mock-search-field {
+      font-size: 16px;
+    }
+  }
+
+  /* The narrowest phones: the mocks scale down to fit the panel */
+  @media (max-width: 360px) {
+    .mock-tabs {
+      transform: rotate(-1.5deg) scale(0.88);
+    }
+
+    .mock-search {
+      transform: rotate(1.5deg) scale(0.92);
+    }
+  }
+</style>

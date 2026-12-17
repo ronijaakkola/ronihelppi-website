@@ -163,26 +163,29 @@ describe('Build Output Validation', () => {
       const projectsIndexPath = join(distPath, 'projects', 'index.html');
       const content = await readFile(projectsIndexPath, 'utf-8');
 
-      const gridImages = Array.from(content.matchAll(/<img[^>]+class="grid-item-image"[^>]*>/g)).map((match) => match[0]);
-      const cascadeItems = Array.from(content.matchAll(/<a[^>]+class="([^"]*grid-item[^"]*)"[^>]*>/g)).map((match) => match[1]);
+      const gridImages = Array.from(content.matchAll(/<img[^>]+class="grid-item-image[^"]*"[^>]*>/g)).map((match) => match[0]);
+      const cards = Array.from(content.matchAll(/<a[^>]+class="([^"]*grid-item[^"]*)"[^>]*>/g)).map((match) => match[1]);
 
+      // The first row (three cards on the desktop grid) loads eagerly, and only
+      // the first card's picture is fetched at high priority.
       expect(gridImages.length).toBeGreaterThan(1);
       expect(gridImages[0]).toContain('loading="eager"');
       expect(gridImages[0]).toContain('fetchpriority="high"');
-      expect(gridImages[0]).toContain('sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc(100vw - 40px), 605px"');
-
-      expect(gridImages[1]).toContain('loading="eager"');
-      expect(gridImages[1]).not.toContain('fetchpriority="high"');
-
-      for (const image of gridImages.slice(2)) {
+      for (const image of gridImages.slice(1, 3)) {
+        expect(image).toContain('loading="eager"');
+        expect(image).not.toContain('fetchpriority="high"');
+      }
+      for (const image of gridImages.slice(3)) {
         expect(image).toContain('loading="lazy"');
         expect(image).not.toContain('fetchpriority="high"');
       }
 
-      expect(cascadeItems[0]).not.toContain('cascade-item');
-      expect(cascadeItems[1]).not.toContain('cascade-item');
-      for (const item of cascadeItems.slice(2)) {
-        expect(item).toContain('cascade-item');
+      // The first row is on screen at once; cards below it join the cascade.
+      for (const card of cards.slice(0, 3)) {
+        expect(card).not.toContain('cascade-item');
+      }
+      for (const card of cards.slice(3)) {
+        expect(card).toContain('cascade-item');
       }
     });
 
@@ -200,65 +203,37 @@ describe('Build Output Validation', () => {
       expect(slugs).toEqual(['vuoro', 'clear-skies', 'resokill']);
     });
 
-    it('marks span-2 project cards wide via a class instead of positional nth-child CSS', async () => {
-      const projectsIndexPath = join(distPath, 'projects', 'index.html');
-      const content = await readFile(projectsIndexPath, 'utf-8');
-
-      const cards = Array.from(
-        content.matchAll(/<a\s+href="\/projects\/([^/"]+)"[^>]*class="([^"]*)"/g)
-      ).map((match) => ({ slug: match[1], classes: match[2] }));
-
-      const wide = cards.filter((c) => c.classes.includes('grid-item--wide')).map((c) => c.slug);
-      expect(wide).toEqual(['vuoro', 'resokill']);
-      expect(cards.find((c) => c.slug === 'clear-skies')!.classes).not.toContain('grid-item--wide');
-
-      // The positional span CSS must be gone — spans are driven by the class now.
-      expect(content).toContain('grid-item--wide');
-      expect(content).not.toMatch(/nth-child\(1\)[^}]*grid-column/);
-      expect(content).not.toMatch(/nth-child\(7\)[^}]*grid-column/);
-    });
-
-    it('derives project cover image size candidates from span, not card position', async () => {
+    it('sizes every project card picture for the three-column grid', async () => {
       const projectsIndexPath = join(distPath, 'projects', 'index.html');
       const content = await readFile(projectsIndexPath, 'utf-8');
 
       const images = Array.from(
-        content.matchAll(/<img[^>]+class="grid-item-image"[^>]*>/g)
+        content.matchAll(/<img[^>]+class="grid-item-image[^"]*"[^>]*>/g)
       ).map((match) => match[0]);
 
-      // DOM order: vuoro (span 2), clear-skies (span 1), resokill (span 2).
-      const wideSizes = 'sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc(100vw - 40px), 605px"';
-      // Clear Skies (span 1) is balance-promoted to full width at tablet to fill
-      // its row, so the tablet clause is calc(100vw - 40px), yet it stays narrow
-      // (289px) on the desktop grid — the span still drives the desktop candidate.
-      const tabletPromotedNarrowSizes =
-        'sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc(100vw - 40px), 289px"';
-
-      expect(images[0]).toContain(wideSizes);
-      expect(images[1]).toContain(tabletPromotedNarrowSizes);
-      // Clear Skies is full-width at tablet but must NOT gain the wide desktop candidate.
-      expect(images[1]).not.toContain('605px');
-      expect(images[2]).toContain(wideSizes);
+      // One column on phones, three columns from tablet up (282px at desktop).
+      const sizes = 'sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc((100vw - 96px) / 3), 282px"';
+      expect(images.length).toBeGreaterThan(0);
+      for (const image of images) {
+        expect(image).toContain(sizes);
+      }
     });
 
     it('home page keeps the hero out of the cascade while preserving lower sections', async () => {
       const indexPath = join(distPath, 'index.html');
       const content = await readFile(indexPath, 'utf-8');
 
-      expect(content).toMatch(/<section class="hero-section"[^>]*>/);
-      expect(content).not.toContain('hero-section cascade-item');
-      expect(content).toContain('<section class="section cascade-item"');
-      expect(content).toContain('<hr class="divider cascade-item"');
+      expect(content).toMatch(/<section class="hero-section[^"]*"[^>]*>/);
+      expect(content).not.toMatch(/class="[^"]*hero-section[^"]*cascade-item/);
+      expect(content).toContain('<section class="section cascade-item');
     });
 
     it('uses preloaded local font assets to avoid about-page layout shifts from late web font swaps', async () => {
       const aboutPath = join(distPath, 'about', 'index.html');
       const content = await readFile(aboutPath, 'utf-8');
 
-      expect(content).toContain('/fonts/rethink-sans-400-600-latin.woff2');
-      expect(content).toContain('/fonts/spectral-400-latin.woff2');
-      expect(content).toContain('/fonts/spectral-500-latin.woff2');
-      expect(content).toContain('/fonts/jetbrains-mono-400-latin.woff2');
+      expect(content).toMatch(/<link rel="preload" href="\/fonts\/inter-latin-wght\.woff2"/);
+      expect(content).toMatch(/<link rel="preload" href="\/fonts\/allo-500-rond40-latin\.woff2"/);
       expect(content).not.toContain('fonts.googleapis.com');
       expect(content).not.toContain('fonts.gstatic.com');
     });

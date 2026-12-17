@@ -1,5 +1,27 @@
 import { describe, it, expect } from 'vitest';
-import { pickActiveHeadingId, type HeadingPosition } from './heading-rail';
+import { pickActiveHeadingId, hasReachedFirstHeading, type HeadingPosition } from './heading-rail';
+
+describe('hasReachedFirstHeading', () => {
+  it('is false while the first heading is still below the offset line', () => {
+    expect(hasReachedFirstHeading([{ id: 'intro', top: 400 }, { id: 'setup', top: 900 }], 140)).toBe(false);
+  });
+
+  it('is true once the first heading reaches the offset line', () => {
+    expect(hasReachedFirstHeading([{ id: 'intro', top: 140 }, { id: 'setup', top: 600 }], 140)).toBe(true);
+  });
+
+  it('stays true after the first heading has scrolled past the top', () => {
+    expect(hasReachedFirstHeading([{ id: 'intro', top: -800 }, { id: 'setup', top: 300 }], 140)).toBe(true);
+  });
+
+  it('is true at the bottom of a page too short to scroll the first heading up', () => {
+    expect(hasReachedFirstHeading([{ id: 'intro', top: 500 }], 140, true)).toBe(true);
+  });
+
+  it('is false when there are no headings', () => {
+    expect(hasReachedFirstHeading([], 140, true)).toBe(false);
+  });
+});
 
 describe('pickActiveHeadingId', () => {
   const headings: HeadingPosition[] = [

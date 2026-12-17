@@ -71,3 +71,15 @@
 .overlay .tab {
   color: #111;
 }
+
+/* A narrow stage (a 320px phone): tighter tabs so all four fit. The pill
+   re-measures through its ResizeObserver. */
+@container (max-width: 340px) {
+  .list {
+    gap: 2px;
+  }
+
+  .tab {
+    padding: 0 8px;
+  }
+}
