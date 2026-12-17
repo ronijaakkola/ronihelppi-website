@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { contactMethods } from '../data/profile';
 
 const schemas = [
   {
@@ -19,97 +21,185 @@ const schemas = [
 >
   <main id="main-content" class="main">
     <div class="layout">
-      <div class="prose">
-        <div class="content">
-          <h1 class="page-title">Contact me<span class="visually-hidden">, Roni Helppi</span></h1>
-          <div class="contact-info">
-            <p>
-              I'm always up for a chat. Whether you have a project in mind, want to collaborate, or just want to say hello.
-            </p>
-            <p>
-              The easiest way to get a feel for my work before reaching out is to skim the <a href="/about">about page</a>, a few <a href="/projects">projects</a>, or the latest pieces in <a href="/writing">writing</a>.
-            </p>
-            <dl class="contact-methods">
-              <!-- <div class="contact-method">
-                <dt class="contact-label">Email</dt>
-                <dd><a href="mailto:hello@ronihelppi.com" class="contact-link">hello@ronihelppi.com</a></dd>
-              </div> -->
-              <div class="contact-method">
-                <dt class="contact-label">LinkedIn</dt>
-                <dd><a href="https://www.linkedin.com/in/ronihelppi/" class="contact-link contact-external-link" target="_blank" rel="noopener noreferrer">linkedin.com/in/ronihelppi<span class="visually-hidden"> (opens in new tab)</span></a></dd>
-              </div>
-              <div class="contact-method">
-                <dt class="contact-label">X</dt>
-                <dd><a href="https://x.com/Nashtanir" class="contact-link contact-external-link" target="_blank" rel="noopener noreferrer">@Nashtanir<span class="visually-hidden"> (opens in new tab)</span></a></dd>
-              </div>
-              <div class="contact-method">
-                <dt class="contact-label">GitHub</dt>
-                <dd><a href="https://github.com/ronijaakkola" class="contact-link contact-external-link" target="_blank" rel="noopener noreferrer">github.com/ronijaakkola<span class="visually-hidden"> (opens in new tab)</span></a></dd>
-              </div>
-            </dl>
-          </div>
-        </div>
+      <div class="contact-page">
+        <h1 class="page-title">Contact me<span class="visually-hidden">, Roni Helppi</span></h1>
+        <p class="contact-lead">
+          I’m always up for a chat. Whether you have a project in mind, want to collaborate, or just want to say hello.
+        </p>
+        <p class="contact-secondary">
+          The easiest way to get a feel for my work before reaching out is to skim the <a href="/about">about page</a>, a few <a href="/projects">projects</a>, or the latest pieces in <a href="/writing">writing</a>.
+        </p>
+        <!-- Contact row (design: "Desktop link states"): the post-row background
+             fades in; the arrow turns white and moves 2px up and to the right. -->
+        <ul class="contact-methods">
+          {contactMethods.map(({ label, url, href }) => (
+            <li>
+              <a href={href} class="contact-link" target="_blank" rel="noopener noreferrer">
+                <span class="contact-label">{label}</span>
+                <span class="contact-url">{url}</span>
+                <Icon name="arrow-up-right" size={18} />
+                <span class="visually-hidden"> (opens in new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </main>
 </BaseLayout>
 
 <style>
-  .content {
+  .contact-page {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-md);
+    max-width: 600px;
   }
 
-  .contact-info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-lg);
+  .page-title {
+    margin-bottom: 28px;
   }
 
-  .contact-info > p {
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body);
-    line-height: var(--leading-body);
-    color: var(--color-text-primary);
-    max-width: 468px;
+  .contact-lead {
+    font-size: var(--text-lead);
+    line-height: 1.6;
+    color: var(--color-text);
   }
 
-  .contact-info a {
-    text-decoration-line: underline;
+  .contact-secondary {
+    margin-top: 14px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .contact-secondary a {
+    color: var(--color-text);
   }
 
   .contact-methods {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-sm);
-    margin: 0;
-    padding: 0;
-  }
-
-  .contact-method {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-4xs);
-  }
-
-  .contact-method dd {
-    margin: 0;
-  }
-
-  .contact-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    letter-spacing: var(--tracking-small);
-    color: var(--color-text-secondary);
+    margin-top: 36px;
   }
 
   .contact-link {
-    width: fit-content;
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body-tight);
-    color: var(--color-text-primary);
-    text-decoration-line: underline;
+    position: relative;
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 63px;
+    font-size: 18px;
+    text-decoration: none;
+    isolation: isolate;
+  }
+
+  .contact-link::before {
+    content: '';
+    position: absolute;
+    inset: 0 -20px;
+    z-index: -1;
+    border-radius: var(--radius-row);
+    background: var(--color-surface);
+    opacity: 0;
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+
+  .contact-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--color-line);
+    transition: opacity 150ms ease;
+  }
+
+  li:last-child > .contact-link::after {
+    display: none;
+  }
+
+  .contact-label {
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .contact-url {
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .contact-link :global(.icon) {
+    color: var(--color-text-muted);
+    transition: color 150ms ease, transform 200ms var(--ease-out);
+  }
+
+  .contact-link:hover::before,
+  .contact-link:focus-visible::before {
+    opacity: 1;
+  }
+
+  .contact-link:active::before {
+    opacity: 1;
+    background: var(--color-surface-raised);
+  }
+
+  .contact-link:hover::after,
+  .contact-link:focus-visible::after,
+  li:has(+ li > .contact-link:hover) > .contact-link::after,
+  li:has(+ li > .contact-link:focus-visible) > .contact-link::after {
+    opacity: 0;
+  }
+
+  .contact-link:hover :global(.icon),
+  .contact-link:focus-visible :global(.icon) {
+    color: var(--color-text);
+    transform: translate(2px, -2px);
+  }
+
+  .contact-link:focus-visible {
+    outline: none;
+  }
+
+  .contact-link:focus-visible::before {
+    outline: 2px solid var(--color-text);
+  }
+
+  .contact-link:active {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-link :global(.icon) {
+      transition: color 150ms ease;
+    }
+
+    .contact-link:hover :global(.icon),
+    .contact-link:focus-visible :global(.icon) {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .page-title {
+      margin-bottom: 20px;
+    }
+
+    .contact-secondary {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .contact-methods {
+      margin-top: 24px;
+    }
+
+    .contact-link {
+      grid-template-columns: 84px minmax(0, 1fr) auto;
+      min-height: 56px;
+      font-size: 16px;
+    }
+
+    .contact-link::before {
+      inset: 0 -12px;
+    }
   }
 </style>

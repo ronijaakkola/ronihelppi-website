@@ -11,19 +11,19 @@ const { key, label } = Astro.props;
 {label && <span class="visually-hidden">{label}</span>}
 
 <style>
+  /* The key cap inside the Contact button (design: "Shortcut key") */
   .keystroke {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 12px;
-    height: 12px;
-    padding-top: 2px;
-    background-color: var(--color-keystroke-bg);
+    width: 24px;
+    height: 24px;
+    background-color: var(--color-key);
     border-radius: var(--radius-keystroke);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-keystroke);
-    letter-spacing: var(--tracking-keystroke);
-    color: var(--color-button-text);
-    text-align: center;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-text-muted);
   }
 </style>

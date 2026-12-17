@@ -44,6 +44,7 @@
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.4.1",
     "@vitest/ui": "^5.0.1",
+    "allo-font": "^1.2.5",
     "husky": "^9.1.7",
     "rehype-stringify": "^10.0.1",
     "remark-parse": "^11.0.0",

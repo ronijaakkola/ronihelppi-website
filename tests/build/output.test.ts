@@ -255,10 +255,8 @@ describe('Build Output Validation', () => {
       const aboutPath = join(distPath, 'about', 'index.html');
       const content = await readFile(aboutPath, 'utf-8');
 
-      expect(content).toContain('/fonts/rethink-sans-400-600-latin.woff2');
-      expect(content).toContain('/fonts/spectral-400-latin.woff2');
-      expect(content).toContain('/fonts/spectral-500-latin.woff2');
-      expect(content).toContain('/fonts/jetbrains-mono-400-latin.woff2');
+      expect(content).toMatch(/<link rel="preload" href="\/fonts\/inter-latin-wght\.woff2"/);
+      expect(content).toMatch(/<link rel="preload" href="\/fonts\/allo-500-rond40-latin\.woff2"/);
       expect(content).not.toContain('fonts.googleapis.com');
       expect(content).not.toContain('fonts.gstatic.com');
     });

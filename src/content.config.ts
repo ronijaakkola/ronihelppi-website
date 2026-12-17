@@ -8,6 +8,8 @@ const postsCollection = defineCollection({
     date: z.coerce.date(),
     dateModified: z.coerce.date().optional(),
     description: z.string().min(1),
+    /** One line under the title on the home page; the description otherwise. */
+    summary: z.string().optional(),
     heroImage: image().optional(),
     heroImageAlt: z.string().optional(),
     tags: z.array(z.string()).optional(),
@@ -26,6 +28,8 @@ const projectsCollection = defineCollection({
     coverImage: image().optional(),
     subtitle: z.string().optional(),
     coverImageAlt: z.string().optional(),
+    /** Pictures for the home page's moving project row, first one first. */
+    showcase: z.array(z.object({ src: image(), alt: z.string() })).optional(),
     meta: z.array(z.object({
       label: z.string(),
       value: z.string(),

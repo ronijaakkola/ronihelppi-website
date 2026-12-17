@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Lightbox from '../components/Lightbox.astro';
+import ContactDialog from '../components/ContactDialog.astro';
 
 interface Props {
   title: string;
@@ -61,7 +62,7 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0b0b" />
+    <meta name="theme-color" content="#161616" />
 
     <!-- Theme init: runs before first paint to avoid a flash of the wrong theme.
          Dark is the default until the user makes an explicit choice. Keeps the
@@ -73,7 +74,7 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
         window.__themeReady = true;
 
         var STORAGE_KEY = 'theme';
-        var THEME_COLORS = { dark: '#0b0b0b', light: '#f6f4f3' };
+        var THEME_COLORS = { dark: '#161616', light: '#f7f3eb' };
 
         function stored() {
           try {
@@ -225,10 +226,8 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
     <meta name="twitter:image" content={ogImage} />
 
     <!-- Local fonts -->
-    <link rel="preload" href="/fonts/rethink-sans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/spectral-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/spectral-500-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/jetbrains-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/allo-500-rond40-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <title>{title}</title>
 
@@ -248,16 +247,15 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
         <div class="footer-inner">
           <p class="footer-copyright">&copy; {new Date().getFullYear()} Roni Helppi</p>
           <nav class="footer-links" aria-label="Social links">
-            <a href="https://github.com/ronijaakkola" target="_blank" rel="noopener noreferrer">github<span class="visually-hidden"> (opens in new tab)</span></a>
-            <span class="footer-sep" aria-hidden="true">/</span>
-            <a href="https://www.linkedin.com/in/ronihelppi/" target="_blank" rel="noopener noreferrer">linkedin<span class="visually-hidden"> (opens in new tab)</span></a>
-            <span class="footer-sep" aria-hidden="true">/</span>
-            <a href="/rss.xml">rss</a>
+            <a href="https://github.com/ronijaakkola" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in new tab)</span></a>
+            <a href="https://www.linkedin.com/in/ronihelppi/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="visually-hidden"> (opens in new tab)</span></a>
+            <a href="/rss.xml">RSS</a>
           </nav>
         </div>
       </footer>
     </div>
     <Lightbox />
+    <ContactDialog />
     {import.meta.env.PROD && (
       <script is:inline data-goatcounter="https://helppi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
     )}
@@ -265,86 +263,76 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
 </html>
 
 <style is:global>
-  /* Skip to main content link - styled like contact button */
+  /* Skip link: the standard button, shown on keyboard focus */
   .skip-link {
-    position: absolute;
-    top: -100%;
-    left: 16px;
+    position: fixed;
+    top: -100px;
+    left: var(--nav-gutter);
     z-index: 100;
-    padding: 4px 8px;
-    background-color: var(--color-button-bg);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: var(--tracking-mono);
-    color: var(--color-button-text);
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-raised);
+    font-size: var(--text-ui);
+    font-weight: 600;
+    color: var(--color-text);
     text-decoration: none;
-    opacity: 0;
-    /* No transition: the skip link is keyboard-only and must appear instantly */
+    /* No transition: keyboard-only, must appear at once */
   }
 
   .skip-link:focus {
     top: 12px;
-    opacity: 1;
-    outline: 2px solid var(--color-text-primary);
-    outline-offset: 2px;
   }
 
   .site-footer {
-    display: flex;
-    justify-content: center;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: var(--tracking-mono);
-    color: var(--color-text-secondary);
+    font-size: var(--text-small);
+    color: var(--color-text-muted);
+    padding: 40px var(--nav-gutter);
   }
 
   .footer-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
-    max-width: var(--layout-width);
-    padding: var(--gap-sm) var(--spacing-horizontal-desktop);
+    gap: 16px;
   }
 
   .footer-links {
     display: flex;
     align-items: center;
-    gap: var(--gap-xs);
+    gap: 28px;
   }
 
+  /* Footer link: turns white, nothing moves */
   .footer-links a {
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    width: fit-content;
-    min-height: 44px;
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
+    width: fit-content;
+    color: var(--color-text-muted);
+    text-decoration: none;
   }
 
   .footer-links a:hover,
   .footer-links a:focus-visible {
-    color: var(--color-text-primary);
-  }
-
-  .footer-sep {
-    color: var(--color-divider);
-  }
-
-  @media (max-width: 960px) {
-    .footer-inner {
-      padding-left: var(--spacing-horizontal-tablet);
-      padding-right: var(--spacing-horizontal-tablet);
-    }
+    color: var(--color-text);
   }
 
   @media (max-width: 600px) {
+    .site-footer {
+      font-size: 13px;
+      padding: 24px var(--nav-gutter) calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
     .footer-inner {
-      flex-direction: column;
-      gap: var(--gap-2xs);
-      padding-left: var(--spacing-horizontal-phone);
-      padding-right: var(--spacing-horizontal-phone);
+      padding-top: 8px;
+      border-top: 1px solid var(--color-line);
+    }
+
+    .footer-links {
+      gap: 16px;
     }
   }
 
@@ -362,16 +350,6 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
      transition between the projects pages is unaffected. */
   html.theme-transition [style*="view-transition-name"] {
     view-transition-name: none !important;
-  }
-
-  /* Keyboard-initiated navigation (the C shortcut) skips the page transition
-     entirely — keyboard actions should feel instant. The class is stamped by
-     the shortcut handler in Header and cleared on the next page load. */
-  html.vt-instant::view-transition-group(*),
-  html.vt-instant::view-transition-image-pair(*),
-  html.vt-instant::view-transition-old(*),
-  html.vt-instant::view-transition-new(*) {
-    animation: none !important;
   }
 
   @media (prefers-reduced-motion: no-preference) {

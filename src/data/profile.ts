@@ -16,6 +16,13 @@ export const contact = {
   x: 'https://x.com/Nashtanir',
 };
 
+/** Where to reach me, in the order the contact page and dialog list them. */
+export const contactMethods = [
+  { label: 'LinkedIn', handle: 'in/ronihelppi', url: 'linkedin.com/in/ronihelppi', href: contact.linkedin },
+  { label: 'X', handle: '@Nashtanir', url: '@Nashtanir', href: contact.x },
+  { label: 'GitHub', handle: 'ronijaakkola', url: 'github.com/ronijaakkola', href: contact.github },
+];
+
 export interface ExperienceEntry {
   /** Human-readable range, e.g. "08/2022–" */
   date: string;
