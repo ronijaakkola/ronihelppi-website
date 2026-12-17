@@ -189,4 +189,15 @@ const results = [
       font-size: 16px;
     }
   }
+
+  /* The narrowest phones: the mocks scale down to fit the panel */
+  @media (max-width: 360px) {
+    .mock-tabs {
+      transform: rotate(-1.5deg) scale(0.88);
+    }
+
+    .mock-search {
+      transform: rotate(1.5deg) scale(0.92);
+    }
+  }
 </style>

@@ -28,7 +28,12 @@ const projectsCollection = defineCollection({
     subtitle: z.string().optional(),
     coverImageAlt: z.string().optional(),
     /** Pictures for the home page's moving project row, first one first. */
-    showcase: z.array(z.object({ src: image(), alt: z.string() })).optional(),
+    showcase: z.array(z.object({
+      src: image(),
+      alt: z.string(),
+      /** What to keep in view when the picture is cropped (CSS object-position) */
+      position: z.string().optional(),
+    })).optional(),
     meta: z.array(z.object({
       label: z.string(),
       value: z.string(),

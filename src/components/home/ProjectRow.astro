@@ -52,6 +52,7 @@ const cards = projects
                 widths={[width, width * 2]}
                 sizes={`(max-width: 960px) ${Math.round((width * 220) / HEIGHT)}px, ${width}px`}
                 class="marquee-picture"
+                style={picture.position ? `object-position: ${picture.position}` : undefined}
                 loading="lazy"
               />
               <span class="marquee-name">
@@ -72,7 +73,7 @@ const cards = projects
       <li>
         <a href={`/projects/${project.id}`} class="swipe-card">
           <span class="swipe-media">
-            <Image src={picture.src} alt={picture.alt} widths={[280, 560, 840]} sizes="280px" class="swipe-picture" loading="lazy" />
+            <Image src={picture.src} alt={picture.alt} widths={[280, 560, 840]} sizes="280px" class="swipe-picture" style={picture.position ? `object-position: ${picture.position}` : undefined} loading="lazy" />
           </span>
           <span class="swipe-name">{title}</span>
         </a>

@@ -22,7 +22,9 @@ const { project, sizes, aspect = '282 / 240', eager = false, priority = false, m
 const title = getTitleFromEntry(project);
 const year = project.data.date.getFullYear();
 // The card shows the project's first showcase picture, else its cover
-const picture = project.data.showcase?.[0]?.src ?? project.data.coverImage;
+const showcase = project.data.showcase?.[0];
+const picture = showcase?.src ?? project.data.coverImage;
+const position = showcase?.position;
 ---
 
 <!-- Project card (design.pen, "Desktop link states"): the picture zooms in by
@@ -41,7 +43,7 @@ const picture = project.data.showcase?.[0]?.src ?? project.data.coverImage;
         quality={72}
         loading={eager ? 'eager' : 'lazy'}
         fetchpriority={priority ? 'high' : 'auto'}
-        style={morph ? `view-transition-name: project-cover-${project.id}` : undefined}
+        style={[morph && `view-transition-name: project-cover-${project.id}`, position && `object-position: ${position}`].filter(Boolean).join('; ') || undefined}
       />
     )}
   </span>

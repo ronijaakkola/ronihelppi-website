@@ -8,8 +8,9 @@ tags:
 coverImage: ../images/clear-skies-cover.png
 coverImageAlt: "Screenshot of the Clear Skies game where the player is tasked to find constellations from the night sky."
 showcase:
-  - src: ../images/clear-skies-gameplay-1.png
-    alt: "The player is tasked to connect stars to form constellations."
+  - src: ../images/clear-skies-title.png
+    alt: "The Clear Skies title screen: a starry night sky over a dark skyline, with a Start prompt."
+    position: "50% 0%"
   - src: ../images/clear-skies-cover.png
     alt: "Screenshot of the Clear Skies game where the player is tasked to find constellations from the night sky."
 meta:

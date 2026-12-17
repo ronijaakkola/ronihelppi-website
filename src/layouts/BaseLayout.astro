@@ -294,9 +294,14 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
 
   .footer-inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 0 16px;
+  }
+
+  .footer-copyright {
+    white-space: nowrap;
   }
 
   .footer-links {

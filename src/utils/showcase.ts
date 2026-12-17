@@ -3,6 +3,8 @@ import type { ImageMetadata } from 'astro';
 export interface ShowcasePicture {
   src: ImageMetadata;
   alt: string;
+  /** CSS object-position for the crop */
+  position?: string;
 }
 
 /** The parts of a project entry the home page's picture row reads. */

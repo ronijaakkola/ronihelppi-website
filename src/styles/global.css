@@ -763,7 +763,9 @@ ol {
   text-decoration-color: var(--color-accent-line);
 }
 
-/* A link to another site gets a small arrow */
+/* A link to another site gets a small arrow. The link is one atomic box, so
+   the punctuation after it (rehype-external-link-punctuation) can't wrap away
+   from it (tests/e2e/typography.spec.ts). */
 :is(.prose-content a[href^='http'], .contact-external-link) {
   display: inline-flex;
   align-items: center;
