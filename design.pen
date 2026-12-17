@@ -57242,7 +57242,7 @@
               "id": "k1XF1",
               "name": "Site Nav",
               "width": 1312,
-              "height": 104,
+              "height": 72,
               "reusable": true,
               "padding": [
                 0,
@@ -59038,6 +59038,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -59096,7 +59103,7 @@
               "type": "rectangle",
               "id": "Gt49Q",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "layoutPosition": "absolute",
               "width": 101,
@@ -60305,6 +60312,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -60366,7 +60380,7 @@
               "type": "rectangle",
               "id": "KYogK",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -61153,6 +61167,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -61211,7 +61232,7 @@
               "type": "rectangle",
               "id": "mmLbd",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -61704,6 +61725,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -61762,7 +61790,7 @@
               "type": "rectangle",
               "id": "iwcek",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -61968,6 +61996,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -62029,7 +62064,7 @@
               "type": "rectangle",
               "id": "p00PPP",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -62490,6 +62525,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -62551,7 +62593,7 @@
               "type": "rectangle",
               "id": "D1A7k",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -63500,6 +63542,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -63561,7 +63610,7 @@
               "type": "rectangle",
               "id": "xzBoM",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -63866,6 +63915,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -63927,7 +63983,7 @@
               "type": "rectangle",
               "id": "fzadV",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -64750,6 +64806,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -64811,7 +64874,7 @@
               "type": "rectangle",
               "id": "H3Lgu4",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -65117,6 +65180,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -65178,7 +65248,7 @@
               "type": "rectangle",
               "id": "iV7CC",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -65502,6 +65572,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -65563,7 +65640,7 @@
               "type": "rectangle",
               "id": "u7bRy",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -66544,6 +66621,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -66605,7 +66689,7 @@
               "type": "rectangle",
               "id": "v5ktVW",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -71705,6 +71789,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -72998,6 +73084,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -73326,6 +73414,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -74251,6 +74341,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -74914,6 +75006,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -75304,6 +75398,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -75900,6 +75996,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -76927,6 +77025,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -77349,6 +77449,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -78207,6 +78309,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -78690,6 +78794,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -79168,6 +79274,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -92155,7 +92263,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The nav is 104 px tall and nothing sits behind it. Only the bottom edge fades.",
+              "content": "The nav is 72 px tall and nothing sits behind it. The page starts 104 px down. Only the bottom edge fades.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -93341,7 +93449,7 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": 1440,
-              "height": 104,
+              "height": 72,
               "x": 0,
               "y": 0,
               "descendants": {
@@ -93402,7 +93510,7 @@
               "type": "rectangle",
               "id": "vNTWg",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "layoutPosition": "absolute",
               "width": 101,
@@ -93429,7 +93537,7 @@
           "id": "EctZN",
           "x": 1560,
           "y": -110,
-          "name": "2 · Scrolled label",
+          "name": "2 · Scrolling down label",
           "width": 1000,
           "layout": "vertical",
           "gap": 6,
@@ -93443,7 +93551,7 @@
               "fontSize": 28,
               "fontWeight": "600",
               "lineHeight": 1.3,
-              "content": "2 · Scrolled"
+              "content": "2 · Scrolling down"
             },
             {
               "type": "text",
@@ -93455,7 +93563,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The nav stays and shrinks to 72 px. Content dims once it reaches the nav and blurs only in the last 32 px.",
+              "content": "Scrolling down, the nav and its band slide up out of view, so the page has the whole screen.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -93465,7 +93573,7 @@
           "id": "LSoxf",
           "x": 1560,
           "y": 0,
-          "name": "2 · Scrolled",
+          "name": "2 · Scrolling down",
           "theme": {
             "concept": "calm"
           },
@@ -94664,6 +94772,7 @@
               "x": 0,
               "y": 0,
               "name": "Top edge",
+              "enabled": false,
               "width": 1440,
               "height": 76,
               "fill": {
@@ -94713,6 +94822,7 @@
               "height": 72,
               "x": 0,
               "y": 0,
+              "enabled": false,
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -94773,6 +94883,7 @@
               "x": 48,
               "y": 16,
               "name": "Logo in Allo (picture)",
+              "enabled": false,
               "layoutPosition": "absolute",
               "width": 101,
               "height": 40,
@@ -94798,7 +94909,7 @@
           "id": "oKWKI",
           "x": 3120,
           "y": -110,
-          "name": "3 · Further down label",
+          "name": "3 · Scrolling up label",
           "width": 1000,
           "layout": "vertical",
           "gap": 6,
@@ -94812,7 +94923,7 @@
               "fontSize": 28,
               "fontWeight": "600",
               "lineHeight": 1.3,
-              "content": "3 · Further down"
+              "content": "3 · Scrolling up"
             },
             {
               "type": "text",
@@ -94824,7 +94935,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The same edge works over pictures. The moving row fades at both sides.",
+              "content": "A small scroll up (8 px) brings the nav back over a sharp band: 92% of the page colour over a blur, exactly the nav’s height. The moving row fades at both sides.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -94834,7 +94945,7 @@
           "id": "PCRhM",
           "x": 3120,
           "y": 0,
-          "name": "3 · Further down",
+          "name": "3 · Scrolling up",
           "theme": {
             "concept": "calm"
           },
@@ -96034,7 +96145,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 1440,
-              "height": 76,
+              "height": 72,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -96044,9 +96155,9 @@
                   "u_edge": 0,
                   "u_blur": 8,
                   "u_dim": 0.92,
-                  "u_hold": 0.55,
+                  "u_hold": 0.999,
                   "u_bg": "#161616",
-                  "u_reach": 0.42
+                  "u_reach": 0
                 }
               }
             },
@@ -96193,7 +96304,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The bottom fade goes away, so the footer is fully clear.",
+              "content": "The bottom fade goes away, so the footer is fully clear. The nav stays away until you scroll up.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -97356,6 +97467,7 @@
               "x": 0,
               "y": 0,
               "name": "Top edge",
+              "enabled": false,
               "width": 1440,
               "height": 76,
               "fill": {
@@ -97382,6 +97494,7 @@
               "height": 72,
               "x": 0,
               "y": 0,
+              "enabled": false,
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -97442,6 +97555,7 @@
               "x": 48,
               "y": 16,
               "name": "Logo in Allo (picture)",
+              "enabled": false,
               "layoutPosition": "absolute",
               "width": 101,
               "height": 40,
@@ -97493,7 +97607,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The dim starts at the nav. The blur softens only the very edge of the screen.",
+              "content": "The band ends sharply at the bottom of the nav: 92% of the page colour over an 8 px blur, with no fade below.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -98657,7 +98771,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 1440,
-              "height": 76,
+              "height": 72,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -98667,9 +98781,9 @@
                   "u_edge": 0,
                   "u_blur": 8,
                   "u_dim": 0.92,
-                  "u_hold": 0.55,
+                  "u_hold": 0.999,
                   "u_bg": "#161616",
-                  "u_reach": 0.42
+                  "u_reach": 0
                 }
               }
             },
@@ -99087,7 +99201,7 @@
               "fontSize": 16,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The nav is 76 px tall with nothing behind it.",
+              "content": "The nav is 60 px tall with nothing behind it. The page starts 76 px down.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -100347,7 +100461,7 @@
               "y": 0,
               "name": "Nav",
               "width": 375,
-              "height": 76,
+              "height": 60,
               "padding": [
                 0,
                 20
@@ -100455,7 +100569,7 @@
           "id": "NlBDy",
           "x": 475,
           "y": 1730,
-          "name": "Mobile 2 · Scrolled label",
+          "name": "Mobile 2 · Scrolling down label",
           "width": 375,
           "layout": "vertical",
           "gap": 6,
@@ -100469,7 +100583,7 @@
               "fontSize": 22,
               "fontWeight": "600",
               "lineHeight": 1.3,
-              "content": "Mobile 2 · Scrolled"
+              "content": "Mobile 2 · Scrolling down"
             },
             {
               "type": "text",
@@ -100481,7 +100595,7 @@
               "fontSize": 16,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The nav stays and shrinks to 60 px. Content dims under it.",
+              "content": "Scrolling down, the nav and its band slide away.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -100491,7 +100605,7 @@
           "id": "YesyW",
           "x": 475,
           "y": 1850,
-          "name": "Mobile 2 · Scrolled",
+          "name": "Mobile 2 · Scrolling down",
           "theme": {
             "concept": "calm"
           },
@@ -101717,6 +101831,7 @@
               "x": 0,
               "y": 0,
               "name": "Top edge",
+              "enabled": false,
               "width": 375,
               "height": 64,
               "fill": {
@@ -101763,6 +101878,7 @@
               "x": 0,
               "y": 0,
               "name": "Nav",
+              "enabled": false,
               "width": 375,
               "height": 60,
               "padding": [
@@ -101898,7 +102014,7 @@
               "fontSize": 16,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "While you swipe, the row fades on both sides.",
+              "content": "While you swipe, the row fades on both sides. Here the nav is back after a scroll up, over its sharp 60 px band.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -103170,7 +103286,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 375,
-              "height": 64,
+              "height": 60,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -103180,9 +103296,9 @@
                   "u_edge": 0,
                   "u_blur": 6,
                   "u_dim": 0.92,
-                  "u_hold": 0.75,
+                  "u_hold": 0.999,
                   "u_bg": "#161616",
-                  "u_reach": 0.4
+                  "u_reach": 0
                 }
               }
             },
@@ -103350,7 +103466,7 @@
               "fontSize": 16,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The bottom fade goes away.",
+              "content": "The bottom fade goes away. The nav stays away until you scroll up.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -104563,6 +104679,7 @@
               "x": 0,
               "y": 0,
               "name": "Top edge",
+              "enabled": false,
               "width": 375,
               "height": 64,
               "fill": {
@@ -104586,6 +104703,7 @@
               "x": 0,
               "y": 0,
               "name": "Nav",
+              "enabled": false,
               "width": 375,
               "height": 60,
               "padding": [
@@ -105551,7 +105669,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 1440,
-              "height": 76,
+              "height": 72,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -105561,9 +105679,9 @@
                   "u_edge": 0,
                   "u_blur": 8,
                   "u_dim": 0.92,
-                  "u_hold": 0.55,
+                  "u_hold": 0.999,
                   "u_bg": "#161616",
-                  "u_reach": 0.42
+                  "u_reach": 0
                 }
               }
             },
@@ -106846,7 +106964,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 1440,
-              "height": 76,
+              "height": 72,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -106856,9 +106974,9 @@
                   "u_edge": 0,
                   "u_blur": 8,
                   "u_dim": 0.92,
-                  "u_hold": 0.55,
+                  "u_hold": 0.999,
                   "u_bg": "#161616",
-                  "u_reach": 0.42
+                  "u_reach": 0
                 }
               }
             },
@@ -108773,6 +108891,13 @@
                   "ref": "k1XF1",
                   "name": "Nav",
                   "width": "fill_container",
+                  "height": 104,
+                  "padding": [
+                    0,
+                    48,
+                    32,
+                    48
+                  ],
                   "descendants": {
                     "I1hVIu": {
                       "enabled": false
@@ -108831,7 +108956,7 @@
                   "type": "rectangle",
                   "id": "FsNa8",
                   "x": 48,
-                  "y": 32,
+                  "y": 16,
                   "name": "Logo in Allo (picture)",
                   "layoutPosition": "absolute",
                   "width": 101,
@@ -111719,6 +111844,8 @@
                   "height": 76,
                   "padding": [
                     0,
+                    20,
+                    16,
                     20
                   ],
                   "justifyContent": "space_between",
@@ -113460,6 +113587,8 @@
                   "height": 76,
                   "padding": [
                     0,
+                    20,
+                    16,
                     20
                   ],
                   "justifyContent": "space_between",
@@ -115167,6 +115296,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -115225,7 +115361,7 @@
               "type": "rectangle",
               "id": "Z42Pk",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "layoutPosition": "absolute",
               "width": 101,
@@ -116439,6 +116575,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -116500,7 +116643,7 @@
               "type": "rectangle",
               "id": "XvxJr",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -117203,6 +117346,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -117261,7 +117411,7 @@
               "type": "rectangle",
               "id": "N6wspP",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -117754,6 +117904,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -117812,7 +117969,7 @@
               "type": "rectangle",
               "id": "pIYfm",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -118018,6 +118175,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -118079,7 +118243,7 @@
               "type": "rectangle",
               "id": "WOjs9",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -118540,6 +118704,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -118601,7 +118772,7 @@
               "type": "rectangle",
               "id": "udyMl",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -119550,6 +119721,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -119611,7 +119789,7 @@
               "type": "rectangle",
               "id": "gHbfz",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -119916,6 +120094,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -119977,7 +120162,7 @@
               "type": "rectangle",
               "id": "cEJKh",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -120800,6 +120985,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -120861,7 +121053,7 @@
               "type": "rectangle",
               "id": "ItAGf",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -121170,6 +121362,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -121231,7 +121430,7 @@
               "type": "rectangle",
               "id": "w72Djg",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -121558,6 +121757,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -121619,7 +121825,7 @@
               "type": "rectangle",
               "id": "Rt42u",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -122600,6 +122806,13 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": "fill_container",
+              "height": 104,
+              "padding": [
+                0,
+                48,
+                32,
+                48
+              ],
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -122661,7 +122874,7 @@
               "type": "rectangle",
               "id": "ET6uB",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "opacity": 0.6,
               "layoutPosition": "absolute",
@@ -127761,6 +127974,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -129057,6 +129272,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -129385,6 +129602,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -130226,6 +130445,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -130889,6 +131110,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -131279,6 +131502,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -131875,6 +132100,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -132902,6 +133129,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -133324,6 +133553,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -134182,6 +134413,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -134668,6 +134901,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -135149,6 +135384,8 @@
               "height": 76,
               "padding": [
                 0,
+                20,
+                16,
                 20
               ],
               "justifyContent": "space_between",
@@ -148868,7 +149105,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The nav is 104 px tall and nothing sits behind it. Only the bottom edge fades.",
+              "content": "The nav is 72 px tall and nothing sits behind it. The page starts 104 px down. Only the bottom edge fades.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -150057,7 +150294,7 @@
               "ref": "k1XF1",
               "name": "Nav",
               "width": 1440,
-              "height": 104,
+              "height": 72,
               "x": 0,
               "y": 0,
               "descendants": {
@@ -150118,7 +150355,7 @@
               "type": "rectangle",
               "id": "l3zP9N",
               "x": 48,
-              "y": 32,
+              "y": 16,
               "name": "Logo in Allo (picture)",
               "layoutPosition": "absolute",
               "width": 101,
@@ -150145,7 +150382,7 @@
           "id": "e3gsxB",
           "x": 1560,
           "y": -110,
-          "name": "2 · Scrolled label",
+          "name": "2 · Scrolling down label",
           "width": 1000,
           "layout": "vertical",
           "gap": 6,
@@ -150159,7 +150396,7 @@
               "fontSize": 28,
               "fontWeight": "600",
               "lineHeight": 1.3,
-              "content": "2 · Scrolled"
+              "content": "2 · Scrolling down"
             },
             {
               "type": "text",
@@ -150171,7 +150408,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The nav stays and shrinks to 72 px. Content dims once it reaches the nav and blurs only in the last 32 px.",
+              "content": "Scrolling down, the nav and its band slide up out of view, so the page has the whole screen.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -150181,7 +150418,7 @@
           "id": "SX5S7",
           "x": 1560,
           "y": 0,
-          "name": "2 · Scrolled",
+          "name": "2 · Scrolling down",
           "theme": {
             "concept": "calm-light"
           },
@@ -151383,6 +151620,7 @@
               "x": 0,
               "y": 0,
               "name": "Top edge",
+              "enabled": false,
               "width": 1440,
               "height": 76,
               "fill": {
@@ -151432,6 +151670,7 @@
               "height": 72,
               "x": 0,
               "y": 0,
+              "enabled": false,
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -151492,6 +151731,7 @@
               "x": 48,
               "y": 16,
               "name": "Logo in Allo (picture)",
+              "enabled": false,
               "layoutPosition": "absolute",
               "width": 101,
               "height": 40,
@@ -151517,7 +151757,7 @@
           "id": "CjpGl",
           "x": 3120,
           "y": -110,
-          "name": "3 · Further down label",
+          "name": "3 · Scrolling up label",
           "width": 1000,
           "layout": "vertical",
           "gap": 6,
@@ -151531,7 +151771,7 @@
               "fontSize": 28,
               "fontWeight": "600",
               "lineHeight": 1.3,
-              "content": "3 · Further down"
+              "content": "3 · Scrolling up"
             },
             {
               "type": "text",
@@ -151543,7 +151783,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The same edge works over pictures. The moving row fades at both sides.",
+              "content": "A small scroll up (8 px) brings the nav back over a sharp band: 92% of the page colour over a blur, exactly the nav’s height. The moving row fades at both sides.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -151553,7 +151793,7 @@
           "id": "VeKcL",
           "x": 3120,
           "y": 0,
-          "name": "3 · Further down",
+          "name": "3 · Scrolling up",
           "theme": {
             "concept": "calm-light"
           },
@@ -152756,7 +152996,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 1440,
-              "height": 76,
+              "height": 72,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -152766,9 +153006,9 @@
                   "u_edge": 0,
                   "u_blur": 8,
                   "u_dim": 0.92,
-                  "u_hold": 0.55,
+                  "u_hold": 0.999,
                   "u_bg": "#F7F3EB",
-                  "u_reach": 0.42
+                  "u_reach": 0
                 }
               }
             },
@@ -152915,7 +153155,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The bottom fade goes away, so the footer is fully clear.",
+              "content": "The bottom fade goes away, so the footer is fully clear. The nav stays away until you scroll up.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -154081,6 +154321,7 @@
               "x": 0,
               "y": 0,
               "name": "Top edge",
+              "enabled": false,
               "width": 1440,
               "height": 76,
               "fill": {
@@ -154107,6 +154348,7 @@
               "height": 72,
               "x": 0,
               "y": 0,
+              "enabled": false,
               "descendants": {
                 "I1hVIu": {
                   "enabled": false
@@ -154167,6 +154409,7 @@
               "x": 48,
               "y": 16,
               "name": "Logo in Allo (picture)",
+              "enabled": false,
               "layoutPosition": "absolute",
               "width": 101,
               "height": 40,
@@ -154218,7 +154461,7 @@
               "fontSize": 18,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The dim starts at the nav. The blur softens only the very edge of the screen.",
+              "content": "The band ends sharply at the bottom of the nav: 92% of the page colour over an 8 px blur, with no fade below.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -155385,7 +155628,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 1440,
-              "height": 76,
+              "height": 72,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -155395,9 +155638,9 @@
                   "u_edge": 0,
                   "u_blur": 8,
                   "u_dim": 0.92,
-                  "u_hold": 0.55,
+                  "u_hold": 0.999,
                   "u_bg": "#F7F3EB",
-                  "u_reach": 0.42
+                  "u_reach": 0
                 }
               }
             },
@@ -155815,7 +156058,7 @@
               "fontSize": 16,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The nav is 76 px tall with nothing behind it.",
+              "content": "The nav is 60 px tall with nothing behind it. The page starts 76 px down.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -157078,7 +157321,7 @@
               "y": 0,
               "name": "Nav",
               "width": 375,
-              "height": 76,
+              "height": 60,
               "padding": [
                 0,
                 20
@@ -157185,7 +157428,7 @@
           "id": "o9R7Z1",
           "x": 475,
           "y": 1730,
-          "name": "Mobile 2 · Scrolled label",
+          "name": "Mobile 2 · Scrolling down label",
           "width": 375,
           "layout": "vertical",
           "gap": 6,
@@ -157199,7 +157442,7 @@
               "fontSize": 22,
               "fontWeight": "600",
               "lineHeight": 1.3,
-              "content": "Mobile 2 · Scrolled"
+              "content": "Mobile 2 · Scrolling down"
             },
             {
               "type": "text",
@@ -157211,7 +157454,7 @@
               "fontSize": 16,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The nav stays and shrinks to 60 px. Content dims under it.",
+              "content": "Scrolling down, the nav and its band slide away.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -157221,7 +157464,7 @@
           "id": "XSrkr",
           "x": 475,
           "y": 1850,
-          "name": "Mobile 2 · Scrolled",
+          "name": "Mobile 2 · Scrolling down",
           "theme": {
             "concept": "calm-light"
           },
@@ -158450,6 +158693,7 @@
               "x": 0,
               "y": 0,
               "name": "Top edge",
+              "enabled": false,
               "width": 375,
               "height": 64,
               "fill": {
@@ -158496,6 +158740,7 @@
               "x": 0,
               "y": 0,
               "name": "Nav",
+              "enabled": false,
               "width": 375,
               "height": 60,
               "padding": [
@@ -158630,7 +158875,7 @@
               "fontSize": 16,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "While you swipe, the row fades on both sides.",
+              "content": "While you swipe, the row fades on both sides. Here the nav is back after a scroll up, over its sharp 60 px band.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -159905,7 +160150,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 375,
-              "height": 64,
+              "height": 60,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -159914,10 +160159,10 @@
                   "u_width": 375,
                   "u_edge": 0,
                   "u_blur": 6,
-                  "u_dim": 0.95,
-                  "u_hold": 0.85,
+                  "u_dim": 0.92,
+                  "u_hold": 0.999,
                   "u_bg": "#F7F3EB",
-                  "u_reach": 0.4
+                  "u_reach": 0
                 }
               }
             },
@@ -160084,7 +160329,7 @@
               "fontSize": 16,
               "fontWeight": "normal",
               "lineHeight": 1.5,
-              "content": "The bottom fade goes away.",
+              "content": "The bottom fade goes away. The nav stays away until you scroll up.",
               "textGrowth": "fixed-width"
             }
           ]
@@ -161300,6 +161545,7 @@
               "x": 0,
               "y": 0,
               "name": "Top edge",
+              "enabled": false,
               "width": 375,
               "height": 64,
               "fill": {
@@ -161323,6 +161569,7 @@
               "x": 0,
               "y": 0,
               "name": "Nav",
+              "enabled": false,
               "width": 375,
               "height": 60,
               "padding": [
@@ -162287,7 +162534,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 1440,
-              "height": 76,
+              "height": 72,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -162297,9 +162544,9 @@
                   "u_edge": 0,
                   "u_blur": 8,
                   "u_dim": 0.92,
-                  "u_hold": 0.55,
+                  "u_hold": 0.999,
                   "u_bg": "#F7F3EB",
-                  "u_reach": 0.42
+                  "u_reach": 0
                 }
               }
             },
@@ -163582,7 +163829,7 @@
               "y": 0,
               "name": "Top edge",
               "width": 1440,
-              "height": 76,
+              "height": 72,
               "fill": {
                 "type": "shader",
                 "enabled": true,
@@ -163592,9 +163839,9 @@
                   "u_edge": 0,
                   "u_blur": 8,
                   "u_dim": 0.92,
-                  "u_hold": 0.55,
+                  "u_hold": 0.999,
                   "u_bg": "#F7F3EB",
-                  "u_reach": 0.42
+                  "u_reach": 0
                 }
               }
             },
@@ -165509,6 +165756,13 @@
                   "ref": "k1XF1",
                   "name": "Nav",
                   "width": "fill_container",
+                  "height": 104,
+                  "padding": [
+                    0,
+                    48,
+                    32,
+                    48
+                  ],
                   "descendants": {
                     "I1hVIu": {
                       "enabled": false
@@ -165567,7 +165821,7 @@
                   "type": "rectangle",
                   "id": "O9FBd",
                   "x": 48,
-                  "y": 32,
+                  "y": 16,
                   "name": "Logo in Allo (picture)",
                   "layoutPosition": "absolute",
                   "width": 101,
@@ -168456,6 +168710,8 @@
                   "height": 76,
                   "padding": [
                     0,
+                    20,
+                    16,
                     20
                   ],
                   "justifyContent": "space_between",
@@ -170199,6 +170455,8 @@
                   "height": 76,
                   "padding": [
                     0,
+                    20,
+                    16,
                     20
                   ],
                   "justifyContent": "space_between",
