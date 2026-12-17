@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CascadeAnimation from '../../components/CascadeAnimation.astro';
-import Divider from '../../components/Divider.astro';
-import { labEntries, labPreviewPaths, formatLabDate } from '../../lab';
+import Icon from '../../components/Icon.astro';
+import { labEntries, labPreviewPaths } from '../../lab';
 
 const schemas = [
   {
@@ -27,133 +27,93 @@ const schemas = [
 >
   <main id="main-content" class="main">
     <div class="layout">
-      <div class="prose">
-        <div class="content">
-          <header class="page-header">
-            <h1 class="page-title">Lab<span class="visually-hidden"> — Interaction & Animation Prototypes</span></h1>
-            <div class="intro">
-              <p>
-                A collection of components and small prototypes. Some are just for fun, others are solutions from real projects that I have been proud of.
-              </p>
-            </div>
-          </header>
-          <Divider class="intro-divider" />
-          <section class="lab-section" aria-label="Demos">
-            <ul class="lab-list">
-              {labEntries.map((entry, index) => {
-                const preview = labPreviewPaths(entry.slug);
-                return (
-                  <li
-                    class:list={['lab-item', { 'cascade-item': index > 0 }]}
-                    style={`--cascade-delay: ${Math.max(index - 1, 0) * 60}ms`}
+      <header class="page-header">
+        <h1 class="page-title">Lab<span class="visually-hidden"> — Interaction & Animation Prototypes</span></h1>
+        <p class="page-intro">
+          A collection of components and small prototypes. Some are just for fun, others are solutions from real projects that I have been proud of.
+        </p>
+      </header>
+      <section aria-label="Demos">
+        <ul class="lab-list">
+          {labEntries.map((entry, index) => {
+            const preview = labPreviewPaths(entry.slug);
+            return (
+              <li
+                class:list={['lab-item', { 'cascade-item': index > 1 }]}
+                style={`--cascade-delay: ${Math.max(index - 2, 0) * 60}ms`}
+              >
+                <!-- Lab demo card (design: "Desktop link states"): the panel gets
+                     one step lighter and an arrow appears after the name; pressed,
+                     it shrinks by 2%. -->
+                <a href={`/lab/${entry.slug}`} class="lab-card">
+                  <div
+                    class="lab-preview card-frame"
+                    style={`aspect-ratio: ${entry.meta.aspectRatio}`}
+                    transition:name={`lab-${entry.slug}`}
                   >
-                    <a href={`/lab/${entry.slug}`} class="lab-card">
-                      <div
-                        class="lab-preview card-frame"
-                        style={`aspect-ratio: ${entry.meta.aspectRatio}`}
-                        transition:name={`lab-${entry.slug}`}
-                      >
-                        <video
-                          class="lab-video"
-                          src={preview.video}
-                          poster={preview.poster}
-                          muted
-                          loop
-                          playsinline
-                          preload={index === 0 ? 'auto' : 'metadata'}
-                          data-autoplay
-                          aria-hidden="true"
-                          tabindex="-1"
-                        ></video>
-                        <div class="lab-overlay">
-                          <span class="lab-title">{entry.meta.title}</span>
-                          <time class="lab-date" datetime={entry.meta.date.toISOString().split('T')[0]}>
-                            {formatLabDate(entry.meta.date)}
-                          </time>
-                        </div>
-                      </div>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </div>
-      </div>
+                    <video
+                      class="lab-video"
+                      src={preview.video}
+                      poster={preview.poster}
+                      muted
+                      loop
+                      playsinline
+                      preload={index === 0 ? 'auto' : 'metadata'}
+                      data-autoplay
+                      aria-hidden="true"
+                      tabindex="-1"
+                    ></video>
+                  </div>
+                  <div class="lab-caption">
+                    <span class="lab-title">
+                      {entry.meta.title}
+                      <Icon name="arrow-right" class="lab-arrow" />
+                    </span>
+                    <time class="lab-date" datetime={entry.meta.date.toISOString().split('T')[0]}>
+                      {entry.meta.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                    </time>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   </main>
   <CascadeAnimation selector=".lab-list" />
 </BaseLayout>
 
 <style>
-  .content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-md);
-  }
-
   .page-header {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-sm);
-  }
-
-  :global(.intro-divider) {
-    margin-block: var(--gap-2xs);
-  }
-
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-xs);
-    font-size: var(--text-body);
-    letter-spacing: var(--tracking-body-tight);
-    line-height: var(--leading-body);
-    color: var(--color-text-secondary);
-    max-width: 40rem;
+    gap: 24px;
+    padding-bottom: 64px;
   }
 
   .lab-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-lg);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 16px;
   }
 
   .lab-card {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: inherit;
     text-decoration: none;
-  }
-
-  /* Clipping and the hairline come from `.card-frame` (global.css): the border
-     is drawn on `::after`, above the video, never on this clipping box. */
-  .lab-preview {
-    width: 100%;
-    border-radius: var(--radius-md);
-    background: var(--color-overlay-light);
     transition: transform 150ms var(--ease-out);
   }
 
-  .lab-card:hover .lab-preview::after,
-  .lab-card:focus-visible .lab-preview::after {
-    border-color: var(--color-text-primary);
-  }
-
-  .lab-card:focus-visible {
-    outline: none;
-  }
-
-  .lab-card:focus-visible .lab-preview {
-    outline: 2px solid var(--color-text-primary);
-    outline-offset: 2px;
-  }
-
-  @media (hover: none) {
-    .lab-card:active {
-      opacity: 1;
-    }
-    .lab-card:active .lab-preview {
-      transform: scale(0.99);
-    }
+  /* The demos are dark-only, so their panel stays the dark surface in both
+     themes; the recordings were made on this colour. Clipping and the hairline
+     come from .card-frame. */
+  .lab-preview {
+    width: 100%;
+    border-radius: var(--radius-card);
+    background: #1f1f1f;
   }
 
   .lab-video {
@@ -161,66 +121,116 @@ const schemas = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: filter 200ms ease;
   }
 
-  /* Same treatment as the Work cards: mono pills pinned to the bottom edge,
-     over the preview. Always visible here, since the card has no other label. */
-  .lab-overlay {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
+  .lab-caption {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    align-items: flex-end;
-    gap: var(--gap-sm);
-    padding: 12px 16px;
-    pointer-events: none;
-  }
-
-  .lab-title,
-  .lab-date {
-    font-family: var(--font-mono);
-    color: var(--color-text-primary);
-    background: var(--color-overlay-light);
-    backdrop-filter: blur(8px);
-    padding: 4px 8px;
-    border-radius: var(--radius-sm);
-    letter-spacing: var(--tracking-mono);
+    gap: 16px;
+    padding: 0 4px;
   }
 
   .lab-title {
-    font-size: var(--text-code);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: var(--text-display-small);
+    font-weight: 500;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  .lab-card :global(.lab-arrow) {
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 150ms ease, transform 200ms var(--ease-out);
   }
 
   .lab-date {
-    font-size: 12px;
-    color: var(--color-text-secondary);
-    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 16px;
+    color: var(--color-text-muted);
   }
 
-  @keyframes cascade-in {
+  .lab-card:hover .lab-video,
+  .lab-card:focus-visible .lab-video {
+    filter: brightness(1.12);
+  }
+
+  .lab-card:hover :global(.lab-arrow),
+  .lab-card:focus-visible :global(.lab-arrow) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lab-card:active {
+    transform: scale(0.98);
+    opacity: 1;
+  }
+
+  .lab-card:focus-visible {
+    outline: none;
+  }
+
+  .lab-card:focus-visible .lab-preview {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+  }
+
+  @keyframes card-in {
     from {
       opacity: 0;
       transform: translateY(8px);
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
-  .cascade-animate .cascade-item {
-    animation: cascade-in 0.4s var(--ease-out) both;
-    animation-delay: var(--cascade-delay, 0ms);
+  :global(.cascade-animate) .lab-item.cascade-item {
+    animation: card-in 0.4s var(--ease-out) var(--cascade-delay, 0ms) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cascade-animate .cascade-item {
+    .lab-card,
+    .lab-video,
+    .lab-card :global(.lab-arrow) {
+      transition: none;
+    }
+
+    :global(.cascade-animate) .lab-item.cascade-item {
       animation: none;
     }
+  }
+
+  @media (max-width: 600px) {
+    .page-header {
+      gap: 20px;
+      padding-bottom: 32px;
+    }
+
+    .lab-list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
     .lab-preview {
-      transition: none;
+      border-radius: 24px;
+    }
+
+    .lab-caption {
+      padding: 0;
+    }
+
+    .lab-title {
+      font-size: 20px;
+    }
+
+    .lab-date {
+      font-size: 15px;
     }
   }
 </style>

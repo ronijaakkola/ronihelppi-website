@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 // Render a lab demo to a smooth, sharp clip by stepping a virtual clock.
 //
-//   npm run lab:record -- <slug> "Balances@0.6,Billing@1.5,Payments@2.4" [--dpr 2] [--fps 60] [--duration 6] [--base http://localhost:4321]
+//   npm run lab:record -- <slug> "Balances@0.6,Billing@1.5,Payments@2.4" [--dpr 2] [--fps 60] [--duration 6] [--width 1200] [--base http://localhost:4321]
+//
+// --width is the browser viewport width. The Lab cards are about 430px wide, so
+// recording at --width 480 (a ~440px stage) shows the demo at the size it has
+// on the card; pair it with --dpr 4 to keep the clip sharp.
 //
 // Each step is "<button text>@<seconds>": the first button in the stage whose
 // text matches is clicked at that time. Append "~<seconds>" to hold the press
@@ -39,13 +43,14 @@ const flag = (name, def) => {
 };
 const [slug, stepsArg] = args.filter((a, i) => !a.startsWith('--') && (i === 0 || !args[i - 1].startsWith('--')));
 if (!slug) {
-  console.error('Usage: npm run lab:record -- <slug> "<Button>@<s>,<Button>@<s>" [--dpr 2] [--fps 60] [--duration 6] [--base url]');
+  console.error('Usage: npm run lab:record -- <slug> "<Button>@<s>,<Button>@<s>" [--dpr 2] [--fps 60] [--duration 6] [--width 1200] [--base url]');
   process.exit(1);
 }
 const dpr = Number(flag('dpr', 2));
 const fps = Number(flag('fps', 60));
 const duration = Number(flag('duration', 6));
-if ([dpr, fps, duration].some((n) => !Number.isFinite(n) || n <= 0)) fail('--dpr, --fps and --duration must be positive numbers');
+const width = Number(flag('width', 1200));
+if ([dpr, fps, duration, width].some((n) => !Number.isFinite(n) || n <= 0)) fail('--dpr, --fps, --duration and --width must be positive numbers');
 const base = flag('base', 'http://localhost:4321');
 const virtualTimers = args.includes('--timers');
 const steps = (stepsArg ?? '')
@@ -65,7 +70,7 @@ const framesDir = join(tmpdir(), `lab-record-${slug}-${Date.now()}`);
 mkdirSync(framesDir, { recursive: true });
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: dpr });
+const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: dpr });
 
 // Virtual clock. Installed before any page script runs so Motion's frameloop
 // picks up the mocked requestAnimationFrame at import time.
