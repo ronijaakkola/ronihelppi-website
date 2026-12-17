@@ -56,7 +56,7 @@ npm run check
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
 │   │   ├── title.test.ts                     # Title extraction tests
-│   │   ├── showcase.test.ts                  # Home project row order: projects alternate, cover fallback
+│   │   ├── showcase.test.ts                  # Selected work row: curated pictures only, orders that keep a project's pictures apart
 │   │   └── page-lifecycle.test.ts            # onPage: once per page, teardown before next
 │   ├── data/
 │   │   └── years.test.ts                     # About page experience years from date ranges
@@ -93,7 +93,7 @@ npm run check
 - DOCTYPE and tag closure validation
 
 ### E2E Tests (76 tests)
-- **Home Page** (12 tests): Navigation, content display, the moving project row, current-section marking
+- **Home Page** (15 tests): Navigation, content display, the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info

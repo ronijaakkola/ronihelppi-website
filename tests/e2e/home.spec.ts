@@ -18,15 +18,15 @@ test.describe('Home Page', () => {
   test('should display projects section', async ({ page }) => {
     await page.goto('/');
 
-    // Check for projects heading
-    const projectsHeading = page.locator('h2', { hasText: /projects/i });
+    // A showcase of all projects, whatever their date
+    const projectsHeading = page.locator('h2', { hasText: 'Selected work' });
     await expect(projectsHeading).toBeVisible();
   });
 
-  test('recent projects show a picture for every project and no descriptions', async ({ page }) => {
+  test('selected work shows a picture for every project and no descriptions', async ({ page }) => {
     await page.goto('/');
 
-    const projectsSection = page.locator('section', { has: page.locator('h2', { hasText: /projects/i }) });
+    const projectsSection = page.locator('section', { has: page.locator('h2', { hasText: 'Selected work' }) });
     const hrefs = await projectsSection
       .locator('.marquee-set:not([aria-hidden]) a')
       .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
@@ -36,6 +36,47 @@ test.describe('Home Page', () => {
 
     // Pictures only: no description text in the row
     await expect(projectsSection.locator('.post-description')).toHaveCount(0);
+  });
+
+  // The project of each card in a row, read from its link
+  const rowProjects = (page: import('@playwright/test').Page, list: string) =>
+    page.locator(list).first().locator('li > a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+
+  // Every card's next two cards come from other projects, also across the loop
+  const expectSpreadOut = (row: (string | null)[]) => {
+    row.forEach((href, i) => {
+      expect(row[(i + 1) % row.length], `card ${i + 1}`).not.toBe(href);
+      expect(row[(i + 2) % row.length], `card ${i + 2}`).not.toBe(href);
+    });
+  };
+
+  test('the selected work row comes in a new order on every visit, keeping projects apart', async ({ page }) => {
+    const orders: string[] = [];
+    for (const pick of [0.01, 0.99]) {
+      await page.addInitScript((value) => {
+        Math.random = () => value;
+      }, pick);
+      await page.goto('/');
+
+      const row = await rowProjects(page, '.marquee-set');
+      expectSpreadOut(row);
+      // The second copy, which carries the loop, is in the same order
+      expect(await rowProjects(page, '.marquee-set[aria-hidden]')).toEqual(row);
+      orders.push(row.join());
+      orders.push((await rowProjects(page, '.swipe-track')).join());
+    }
+    expect(orders[0], 'moving row').not.toBe(orders[2]);
+    expect(orders[1], 'swipe row').not.toBe(orders[3]);
+  });
+
+  test('the selected work row is in a fitting order after navigating back home', async ({ page }) => {
+    await page.goto('/about');
+    await page.locator('header a[href="/"]').first().click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.locator('html:not(.is-navigating)').waitFor();
+
+    await expect(page.locator('.project-marquee')).toHaveAttribute('data-arranged', '');
+    expectSpreadOut(await rowProjects(page, '.marquee-set'));
   });
 
   test('pointing at the moving project row stops it', async ({ page }) => {

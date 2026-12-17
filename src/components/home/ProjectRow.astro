@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
 import { getTitleFromEntry } from '../../utils/title';
-import { showcaseRow } from '../../utils/showcase';
+import { showcaseOrders, showcaseRow } from '../../utils/showcase';
 
 interface Props {
   projects: CollectionEntry<'projects'>[];
@@ -11,40 +11,48 @@ interface Props {
 
 const { projects } = Astro.props;
 
-// Wide screens: a row of pictures that keeps moving (design.pen, "Moving
-// row"). Each project's first picture, then each project's second, so the
-// projects alternate. Phones: one card per project to swipe through.
+// Wide screens: a row of hand-picked pictures that keeps moving (design.pen,
+// "Moving row"). Phones: one card per project, its first picture, to swipe
+// through. Both come in a new order on every visit: the build prepares orders
+// that keep pictures of one project apart, and the script below picks one.
 const HEIGHT = 270;
 const GAP = 16;
 const SPEED = 32; // px per second
+const ORDERS = 24;
 
-const items = showcaseRow(projects).map(({ project, picture }) => {
+const items = showcaseRow(projects).map(({ project, picture }, i) => {
   const aspect = Math.min(picture.src.width / picture.src.height, 16 / 9);
   return {
+    i,
     project,
     picture,
     title: getTitleFromEntry(project),
     width: Math.round(HEIGHT * aspect),
   };
 });
+const itemOrders = showcaseOrders(items.map((item) => item.project.id), ORDERS);
+const rowItems = (itemOrders[0] ?? []).map((i) => items[i]);
 const trackWidth = items.reduce((sum, item) => sum + item.width + GAP, 0);
 const duration = `${Math.round(trackWidth / SPEED)}s`;
 
 const cards = projects
-  .filter((project) => project.data.showcase?.length || project.data.coverImage)
-  .map((project) => ({
+  .filter((project) => project.data.showcase?.length)
+  .map((project, i) => ({
+    i,
     project,
     title: getTitleFromEntry(project),
-    picture: project.data.showcase?.[0] ?? { src: project.data.coverImage!, alt: project.data.coverImageAlt ?? '' },
+    picture: project.data.showcase![0],
   }));
+const cardOrders = showcaseOrders(cards.map((card) => card.project.id), ORDERS);
+const rowCards = (cardOrders[0] ?? []).map((i) => cards[i]);
 ---
 
-<div class="project-marquee" style={`--duration: ${duration}`}>
+<div class="project-marquee" style={`--duration: ${duration}`} data-orders={JSON.stringify(itemOrders)}>
   <div class="marquee-track">
     {[0, 1].map((copy) => (
       <ul class="marquee-set" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1}>
-        {items.map(({ project, picture, title, width }) => (
-          <li>
+        {rowItems.map(({ i, project, picture, title, width }) => (
+          <li data-i={i}>
             <a href={`/projects/${project.id}`} class="marquee-item" style={`--w: ${width}px`}>
               <Image
                 src={picture.src}
@@ -67,10 +75,10 @@ const cards = projects
   </div>
 </div>
 
-<div class="project-swipe" data-swipe-row>
+<div class="project-swipe" data-swipe-row data-orders={JSON.stringify(cardOrders)}>
   <ul class="swipe-track">
-    {cards.map(({ project, title, picture }) => (
-      <li>
+    {rowCards.map(({ i, project, title, picture }) => (
+      <li data-i={i}>
         <a href={`/projects/${project.id}`} class="swipe-card">
           <span class="swipe-media">
             <Image src={picture.src} alt={picture.alt} widths={[280, 560, 840]} sizes="280px" class="swipe-picture" style={picture.position ? `object-position: ${picture.position}` : undefined} loading="lazy" />
@@ -81,6 +89,30 @@ const cards = projects
     ))}
   </ul>
 </div>
+
+<script is:inline>
+  // Put both rows in one of their prepared orders before they show: now on a
+  // fresh load, and on astro:after-swap when navigating here, because the
+  // router reruns this script only after the new page has faded in.
+  (() => {
+    const arrange = () => {
+      document.querySelectorAll('[data-orders]:not([data-arranged])').forEach((row) => {
+        const orders = JSON.parse(row.dataset.orders);
+        const order = orders[Math.floor(Math.random() * orders.length)] ?? [];
+        row.querySelectorAll('ul').forEach((list) => {
+          const cards = [...list.children];
+          list.append(...order.map((i) => cards.find((card) => card.dataset.i === String(i))));
+        });
+        row.setAttribute('data-arranged', '');
+      });
+    };
+    if (!window.__arrangeShowcase) {
+      window.__arrangeShowcase = true;
+      document.addEventListener('astro:after-swap', arrange);
+    }
+    arrange();
+  })();
+</script>
 
 <style>
   /* ---- Moving row (tablet and desktop) ------------------------------------ */

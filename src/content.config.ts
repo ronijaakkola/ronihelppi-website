@@ -27,7 +27,7 @@ const projectsCollection = defineCollection({
     coverImage: image().optional(),
     subtitle: z.string().optional(),
     coverImageAlt: z.string().optional(),
-    /** Pictures for the home page's moving project row, first one first. */
+    /** Hand-picked pictures for the home page's Selected work row; the first is the phone card. Without them the project stays out of the row. */
     showcase: z.array(z.object({
       src: image(),
       alt: z.string(),
