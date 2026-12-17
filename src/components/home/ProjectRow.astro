@@ -189,10 +189,16 @@ const cards = projects
     transition: opacity 180ms ease, transform 220ms var(--ease-out);
   }
 
-  .marquee-item:hover .marquee-name,
   .marquee-item:focus-visible .marquee-name {
     opacity: 1;
     transform: none;
+  }
+
+  @media (hover: hover) {
+    .marquee-item:hover .marquee-name {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .marquee-item:focus-visible {

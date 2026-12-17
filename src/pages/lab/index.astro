@@ -163,10 +163,16 @@ const schemas = [
     filter: brightness(1.12);
   }
 
-  .lab-card:hover :global(.lab-arrow),
   .lab-card:focus-visible :global(.lab-arrow) {
     opacity: 1;
     transform: none;
+  }
+
+  @media (hover: hover) {
+    .lab-card:hover :global(.lab-arrow) {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .lab-card:active {

@@ -2,20 +2,18 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Project Pages', () => {
   test('should load a project page successfully', async ({ page }) => {
-    // Navigate to home first
-    await page.goto('/');
+    await page.goto('/projects');
 
-    // Click on a project link
-    const firstProjectLink = page.locator('a[href^="/projects/"]').first();
-    await firstProjectLink.click();
+    // Click on a project card
+    await page.locator('.grid-item').first().click();
 
     // Should be on a project page
     await expect(page).toHaveURL(/\/projects\/.+/);
   });
 
   test('should display project title', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('a[href^="/projects/"]').first().click();
+    await page.goto('/projects');
+    await page.locator('.grid-item').first().click();
 
     // Should have an h1 title
     const title = page.locator('article h1');
@@ -24,8 +22,8 @@ test.describe('Project Pages', () => {
   });
 
   test('should display project date', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('a[href^="/projects/"]').first().click();
+    await page.goto('/projects');
+    await page.locator('.grid-item').first().click();
 
     // Should have a time element
     const time = page.locator('article time');
@@ -34,8 +32,8 @@ test.describe('Project Pages', () => {
   });
 
   test('should display project content', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('a[href^="/projects/"]').first().click();
+    await page.goto('/projects');
+    await page.locator('.grid-item').first().click();
 
     // Should have content in the body
     const body = page.locator('body');
@@ -45,8 +43,8 @@ test.describe('Project Pages', () => {
   });
 
   test('should have back navigation link', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('a[href^="/projects/"]').first().click();
+    await page.goto('/projects');
+    await page.locator('.grid-item').first().click();
 
     // Should have a link back to home (either header logo or explicit back link)
     const backLink = page.locator('a[href="/"]').first();
@@ -54,8 +52,8 @@ test.describe('Project Pages', () => {
   });
 
   test('should navigate back to home when clicking back link', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('a[href^="/projects/"]').first().click();
+    await page.goto('/projects');
+    await page.locator('.grid-item').first().click();
 
     // Click back link (use first match - header logo)
     const backLink = page.locator('a[href="/"]').first();
@@ -88,8 +86,8 @@ test.describe('Project Pages', () => {
   });
 
   test('should render markdown content as HTML', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('a[href^="/projects/"]').first().click();
+    await page.goto('/projects');
+    await page.locator('.grid-item').first().click();
 
     // Check for HTML elements that indicate markdown was rendered
     const paragraphs = page.locator('p');
@@ -112,8 +110,8 @@ test.describe('Project Pages', () => {
   });
 
   test('should format date correctly', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('a[href^="/projects/"]').first().click();
+    await page.goto('/projects');
+    await page.locator('.grid-item').first().click();
 
     // Check that datetime attribute is a valid ISO date
     const time = page.locator('article time');
@@ -135,8 +133,8 @@ test.describe('Project Pages', () => {
   });
 
   test('should have proper meta tags', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('a[href^="/projects/"]').first().click();
+    await page.goto('/projects');
+    await page.locator('.grid-item').first().click();
 
     // Check for basic meta tags
     await expect(page.locator('meta[charset]')).toBeAttached();
@@ -158,7 +156,7 @@ test.describe('Project Pages', () => {
   });
 });
 
-test.describe('Project card layout — ordering and span', () => {
+test.describe('Project card layout', () => {
   test('renders cards in explicit-order-first, then date-desc order', async ({ page }) => {
     await page.goto('/projects');
 
@@ -178,76 +176,44 @@ test.describe('Project card layout — ordering and span', () => {
     ]);
   });
 
-  test('desktop: a wide + narrow pair fills the first row, the next wide wraps leaving a trailing gap', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/projects');
-    // Let the cascade entrance settle so bounding boxes are final — cascade
-    // items animate translateY(8px)→0, which otherwise perturbs a card's top.
-    // 700ms matches the settling window the repo's accessibility tests use.
-    await page.waitForTimeout(700);
+  for (const { name, width } of [
+    { name: 'desktop', width: 1280 },
+    { name: 'tablet', width: 800 },
+  ]) {
+    test(`${name}: all cards share one row of three equal columns`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/projects');
+      await page.waitForTimeout(700);
 
-    const grid = page.locator('.bento-grid');
-    const gridBox = (await grid.boundingBox())!;
+      const gridBox = (await page.locator('.bento-grid').boundingBox())!;
+      const boxes = await page.locator('.bento-grid .grid-item').evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect)
+      );
 
-    // DOM order: vuoro (span 2), clear-skies (span 1), resokill (span 2).
-    const items = page.locator('.bento-grid .grid-item');
-    const vuoro = (await items.nth(0).boundingBox())!; // wide
-    const clearSkies = (await items.nth(1).boundingBox())!; // narrow
-    const resokill = (await items.nth(2).boundingBox())!; // wide
+      expect(boxes).toHaveLength(3);
+      for (const box of boxes) {
+        expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(1);
+        expect(Math.abs(box.y - boxes[0].y)).toBeLessThan(1);
+        expect(box.width / gridBox.width).toBeLessThan(0.34);
+      }
+      // The row spans the grid from edge to edge
+      expect(Math.abs(boxes[0].x - gridBox.x)).toBeLessThan(1);
+      expect(Math.abs(boxes[2].x + boxes[2].width - (gridBox.x + gridBox.width))).toBeLessThan(1);
+    });
+  }
 
-    // A wide card is roughly two thirds of the grid width; a narrow one third.
-    expect(vuoro.width / gridBox.width).toBeGreaterThan(0.6);
-    expect(resokill.width / gridBox.width).toBeGreaterThan(0.6);
-    expect(clearSkies.width / gridBox.width).toBeLessThan(0.4);
-
-    // Row 1 packs a wide + a narrow across all three columns. Vuoro starts at
-    // the grid's left edge (the grid carries a 4px internal padding, so allow
-    // for that inset) and Clear Skies follows on the same row in the trailing
-    // column, reaching the grid's right edge — the row has no empty slot.
-    expect(Math.abs(vuoro.x - gridBox.x)).toBeLessThan(6);
-    expect(Math.abs(clearSkies.y - vuoro.y)).toBeLessThan(2);
-    expect(clearSkies.x).toBeGreaterThan(vuoro.x + vuoro.width - 2);
-    expect(clearSkies.x + clearSkies.width).toBeGreaterThan(gridBox.x + gridBox.width - 6);
-
-    // The second wide card cannot fit beside the full first row, so RESOKILL
-    // wraps to row 2 at the grid's left edge. It spans two columns and does not
-    // reach the right edge, leaving its trailing slot empty — never backfilled,
-    // because the grid is not dense.
-    expect(resokill.y).toBeGreaterThan(vuoro.y + 1);
-    expect(Math.abs(resokill.x - gridBox.x)).toBeLessThan(6);
-    expect(resokill.x + resokill.width).toBeLessThan(gridBox.x + gridBox.width - 20);
-  });
-
-  test('tablet: wide cards occupy a full row across two columns', async ({ page }) => {
-    await page.setViewportSize({ width: 800, height: 1024 });
-    await page.goto('/projects');
-
-    const grid = page.locator('.bento-grid');
-    const gridBox = (await grid.boundingBox())!;
-
-    const items = page.locator('.bento-grid .grid-item');
-    const vuoro = (await items.nth(0).boundingBox())!; // wide
-
-    // Wide card fills the full two-column row width.
-    expect(vuoro.width / gridBox.width).toBeGreaterThan(0.9);
-  });
-
-  test('phone: wide cards reset to a single full-width column', async ({ page }) => {
+  test('phone: one full-width card per row', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/projects');
 
-    const grid = page.locator('.bento-grid');
-    const gridBox = (await grid.boundingBox())!;
-
+    const gridBox = (await page.locator('.bento-grid').boundingBox())!;
     const items = page.locator('.bento-grid .grid-item');
-    const vuoro = (await items.nth(0).boundingBox())!; // wide upstream
-    const clearSkies = (await items.nth(1).boundingBox())!; // narrow upstream
+    const first = (await items.nth(0).boundingBox())!;
+    const second = (await items.nth(1).boundingBox())!;
 
-    // Every card is one full-width column; wide and narrow are the same width
-    // and each stacks on its own row.
-    expect(vuoro.width / gridBox.width).toBeGreaterThan(0.9);
-    expect(Math.abs(vuoro.width - clearSkies.width)).toBeLessThan(2);
-    expect(clearSkies.y).toBeGreaterThan(vuoro.y + 1);
+    expect(first.width / gridBox.width).toBeGreaterThan(0.99);
+    expect(Math.abs(first.width - second.width)).toBeLessThan(1);
+    expect(second.y).toBeGreaterThan(first.y + first.height);
   });
 });
 
@@ -357,7 +323,8 @@ test.describe('Project card filter animation', () => {
     );
     for (const c of clean) {
       expect(c.leaving).toBe(false);
-      expect(c.position).toBe('relative');
+      // Back in the grid's flow, not pinned where it was while leaving
+      expect(c.position).toBe('static');
       expect(c.inlinePosition).toBe('');
       expect(isIdentityTransform(c.transform)).toBe(true);
     }

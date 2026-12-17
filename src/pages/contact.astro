@@ -152,7 +152,16 @@ const schemas = [
   .contact-link:hover :global(.icon),
   .contact-link:focus-visible :global(.icon) {
     color: var(--color-text);
+  }
+
+  .contact-link:focus-visible :global(.icon) {
     transform: translate(2px, -2px);
+  }
+
+  @media (hover: hover) {
+    .contact-link:hover :global(.icon) {
+      transform: translate(2px, -2px);
+    }
   }
 
   .contact-link:focus-visible {
@@ -174,7 +183,7 @@ const schemas = [
 
     .contact-link:hover :global(.icon),
     .contact-link:focus-visible :global(.icon) {
-      transform: none;
+      transform: none !important;
     }
   }
 

@@ -79,6 +79,7 @@ const schemas = [
             style={`--cascade-delay: ${Math.max(index - 2, 0) * 60}ms`}
             sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc((100vw - 96px) / 3), 282px"
             eager={index < 3}
+            priority={index === 0}
             morph
           />
         ))}

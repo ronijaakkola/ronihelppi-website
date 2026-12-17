@@ -12,11 +12,13 @@ interface Props extends HTMLAttributes<'a'> {
   /** Width / height of the picture, as a CSS ratio */
   aspect?: string;
   eager?: boolean;
+  /** The page's main picture: fetched first */
+  priority?: boolean;
   /** Shares the cover's view transition with the project page's cover */
   morph?: boolean;
 }
 
-const { project, sizes, aspect = '282 / 240', eager = false, morph = false, class: className, ...rest } = Astro.props;
+const { project, sizes, aspect = '282 / 240', eager = false, priority = false, morph = false, class: className, ...rest } = Astro.props;
 const title = getTitleFromEntry(project);
 const year = project.data.date.getFullYear();
 // The card shows the project's first showcase picture, else its cover
@@ -38,7 +40,7 @@ const picture = project.data.showcase?.[0]?.src ?? project.data.coverImage;
         format="webp"
         quality={72}
         loading={eager ? 'eager' : 'lazy'}
-        fetchpriority={eager ? 'high' : 'auto'}
+        fetchpriority={priority ? 'high' : 'auto'}
         style={morph ? `view-transition-name: project-cover-${project.id}` : undefined}
       />
     )}
@@ -117,15 +119,25 @@ const picture = project.data.showcase?.[0]?.src ?? project.data.coverImage;
     color: var(--color-text-muted);
   }
 
-  .project-card:hover :global(.project-card-image),
   .project-card:focus-visible :global(.project-card-image) {
     transform: scale(1.03);
   }
 
-  .project-card:hover :global(.project-card-arrow),
   .project-card:focus-visible :global(.project-card-arrow) {
     opacity: 1;
     transform: none;
+  }
+
+  /* Gated so a tap doesn't leave the zoom and arrow behind */
+  @media (hover: hover) {
+    .project-card:hover :global(.project-card-image) {
+      transform: scale(1.03);
+    }
+
+    .project-card:hover :global(.project-card-arrow) {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .project-card:active {

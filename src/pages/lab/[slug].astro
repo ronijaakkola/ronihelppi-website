@@ -303,14 +303,22 @@ const schemas = [
     color: var(--color-text);
   }
 
-  .lab-nav-prev:hover :global(.lab-nav-arrow),
   .lab-nav-prev:focus-visible :global(.lab-nav-arrow) {
     transform: translateX(-3px);
   }
 
-  .lab-nav-next:hover :global(.lab-nav-arrow),
   .lab-nav-next:focus-visible :global(.lab-nav-arrow) {
     transform: translateX(3px);
+  }
+
+  @media (hover: hover) {
+    .lab-nav-prev:hover :global(.lab-nav-arrow) {
+      transform: translateX(-3px);
+    }
+
+    .lab-nav-next:hover :global(.lab-nav-arrow) {
+      transform: translateX(3px);
+    }
   }
 
   .lab-nav-link:active {

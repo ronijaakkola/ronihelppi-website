@@ -88,7 +88,7 @@ test.describe('404 Page', () => {
 
     await expect(page.locator('main.main')).toBeVisible();
     await expect(page.locator('.layout')).toBeVisible();
-    await expect(page.locator('.prose')).toBeVisible();
+    await expect(page.locator('.content')).toBeVisible();
   });
 
   test('should display header navigation', async ({ page }) => {
@@ -99,14 +99,8 @@ test.describe('404 Page', () => {
     await expect(page.locator('.nav-link', { hasText: 'Writing' })).toBeVisible();
   });
 
-  test('should NOT show breadcrumb on 404 page', async ({ page }) => {
+  test('marks no section as current on the 404 page', async ({ page }) => {
     await page.goto('/some-path-that-does-not-exist');
-
-    const breadcrumb = page.locator('#breadcrumb');
-    // Breadcrumb should be empty for unknown paths
-    await expect(breadcrumb).toBeEmpty();
-
-    const separator = page.locator('#breadcrumb-separator');
-    await expect(separator).toBeEmpty();
+    await expect(page.locator('nav[aria-label="Main"] a[aria-current="page"]')).toHaveCount(0);
   });
 });

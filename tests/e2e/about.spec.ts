@@ -49,28 +49,21 @@ test.describe('About Page', () => {
     });
     await expect(section).toBeVisible();
 
-    const primaryContactText = section.locator('.contact-text').first();
-    await expect(primaryContactText).toBeVisible();
-
-    const linkedinLink = primaryContactText.locator('a', { hasText: 'LinkedIn' });
-    await expect(linkedinLink).toHaveAttribute('href', 'https://www.linkedin.com/in/ronihelppi/');
-
-    const githubLink = primaryContactText.locator('a', { hasText: 'GitHub' });
-    await expect(githubLink).toHaveAttribute('href', 'https://github.com/ronijaakkola');
-
-    const contactPageLink = section.locator('.contact-text-secondary a', { hasText: 'contact page' });
+    const contactPageLink = section.locator('.contact-text a', { hasText: 'contact page' });
     await expect(contactPageLink).toHaveAttribute('href', '/contact');
+
+    // Contact me leads to the contact page; LinkedIn and GitHub open in a new tab
+    await expect(section.locator('a.button', { hasText: 'Contact me' })).toHaveAttribute('href', '/contact');
+    const linkedinLink = section.locator('a.button', { hasText: 'LinkedIn' });
+    await expect(linkedinLink).toHaveAttribute('href', 'https://www.linkedin.com/in/ronihelppi/');
+    await expect(linkedinLink).toHaveAttribute('target', '_blank');
+    const githubLink = section.locator('a.button', { hasText: 'GitHub' });
+    await expect(githubLink).toHaveAttribute('href', 'https://github.com/ronijaakkola');
   });
 
-  test('should show breadcrumb on about page', async ({ page }) => {
+  test('marks About as the current section in the nav', async ({ page }) => {
     await page.goto('/about');
-
-    const breadcrumb = page.locator('#breadcrumb');
-    // Allow time for scramble animation
-    await expect(breadcrumb).toHaveText('About', { timeout: 2000 });
-
-    const separator = page.locator('#breadcrumb-separator');
-    await expect(separator).toHaveText('/');
+    await expect(page.locator('nav[aria-label="Main"] a[aria-current="page"]')).toHaveAttribute('href', '/about');
   });
 
   test('should navigate to about page from header link', async ({ page }) => {

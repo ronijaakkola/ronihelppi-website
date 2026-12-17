@@ -52,7 +52,8 @@ const alt =
     align-items: start;
   }
 
-  .hero > :not(.hero-photo):first-of-type {
+  /* Cancel the gap under the empty first row */
+  .hero-title {
     margin-top: -24px;
   }
 
@@ -165,6 +166,7 @@ const alt =
 
     .hero-title {
       align-self: center;
+      margin-top: 0;
     }
 
     .hero-photo {

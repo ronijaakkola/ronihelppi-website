@@ -56,7 +56,10 @@ npm run check
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
 │   │   ├── title.test.ts                     # Title extraction tests
+│   │   ├── showcase.test.ts                  # Home project row order: projects alternate, cover fallback
 │   │   └── page-lifecycle.test.ts            # onPage: once per page, teardown before next
+│   ├── data/
+│   │   └── years.test.ts                     # About page experience years from date ranges
 │   └── content/
 │       └── authoring.test.ts                 # Content authoring checks (schemas are validated by the build)
 └── tests/
@@ -66,7 +69,8 @@ npm run check
         ├── home.spec.ts                      # Home page E2E tests
         ├── about.spec.ts                     # About page E2E tests
         ├── writing.spec.ts                    # Writing pages E2E tests (incl. Copy post binds once per page)
-        ├── writing-breadcrumb.spec.ts        # Breadcrumb navigation tests
+        ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll
+        ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones
         ├── projects.spec.ts                   # Project pages E2E tests
         ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, DialKit absence, expanding search demo
         ├── 404.spec.ts                       # Error page tests
@@ -76,10 +80,10 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (175 tests)
+### Unit Tests (178 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
-- **Utility Functions** (29 tests): sortByDate, readTime, title extraction
+- **Utility Functions** (36 tests): sortByDate, readTime, title extraction, the home project row order, experience years
 - **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
 
 ### Build Validation Tests (16 tests)
@@ -89,12 +93,13 @@ npm run check
 - DOCTYPE and tag closure validation
 
 ### E2E Tests (76 tests)
-- **Home Page** (11 tests): Navigation, content display, breadcrumb behavior
+- **Home Page** (12 tests): Navigation, content display, the moving project row, current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
 - **404 Page** (9 tests): Error page display and navigation
-- **Breadcrumb** (3 tests): Navigation state across pages
+- **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll
+- **Contact dialog** (4 tests): Opening from the button, the C key and the mobile menu; closing and focus return
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
 - **Mobile/Tablet** (11 tests): Responsive layout validation at 375px and 768px viewports, card border frame (single `::after` border, integer geometry)
 
@@ -148,6 +153,8 @@ This ensures type errors and unit test failures are caught before commits.
 - **Fresh worktrees** need a real `npm ci` (Astro will not build through a symlinked `node_modules`) and `npx playwright install chromium`. Run the install again after a pull bumps Playwright.
 - **Scratch scripts** that import repo dependencies (`@playwright/test`, `sharp`, `motion`) only resolve from inside the repo. Put them in `test-results/` (gitignored; the next Playwright run clears it).
 - **Measure motion in headless Playwright.** A background Chrome tab is hidden, so transitions finish instantly there.
+- **Client-side navigation and page scripts.** After clicking a link, the router updates the URL before the new page's scripts run on `astro:page-load`. A test that exercises page scripts right after navigating waits for `html:not(.is-navigating)` first (BaseLayout drops the class in the same dispatch), as `heading-rail.spec.ts` does.
+- **The home page's project row moves.** Playwright won't click an element that never settles. Hover `.project-marquee` first (pointing at it stops the row), or start from the projects grid.
 - **Vitest 5 `--reporter=json`** writes to `.vitest/json/output.json` instead of stdout; pass `--outputFile` to choose the path.
 
 ## When Tests Fail

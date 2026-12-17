@@ -8,6 +8,16 @@ async function gotoFirstPost(page: import('@playwright/test').Page) {
   await page.goto('/');
   await page.locator('a[href^="/writing/"]').first().click();
   await expect(page).toHaveURL(/\/writing\/.+/);
+  await pageScriptsReady(page);
+}
+
+/**
+ * The router updates the URL before the new page's scripts run on
+ * astro:page-load. BaseLayout drops `is-navigating` in that same dispatch, so
+ * once it is gone the rail's script has been wired up.
+ */
+async function pageScriptsReady(page: import('@playwright/test').Page) {
+  await expect(page.locator('html')).not.toHaveClass(/is-navigating/);
 }
 
 /** Navigate to the first project from the projects index. */
@@ -15,6 +25,7 @@ async function gotoFirstProject(page: import('@playwright/test').Page) {
   await page.goto('/projects');
   await page.locator('a[href^="/projects/"]').first().click();
   await expect(page).toHaveURL(/\/projects\/.+/);
+  await pageScriptsReady(page);
 }
 
 test.describe('Heading navigator rail', () => {
