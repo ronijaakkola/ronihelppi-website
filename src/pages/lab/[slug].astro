@@ -86,23 +86,22 @@ const schemas = [
       <div class="lab-summary">
         {meta.description && <p class="lab-description">{meta.description}</p>}
         <time class="lab-date" datetime={meta.date.toISOString().split('T')[0]}>{formatLabDate(meta.date)}</time>
+        {(meta.post || Writeup) && (
+          <div class="prose lab-body">
+            {meta.post && (
+              <a href={`/writing/${meta.post}`} class="button meta-link read-post">
+                Read the post
+                <Icon name="arrow-right" />
+              </a>
+            )}
+            {Writeup && (
+              <div class="lab-writeup prose-content">
+                <Writeup />
+              </div>
+            )}
+          </div>
+        )}
       </div>
-
-      {(meta.post || Writeup) && (
-        <div class="prose lab-body">
-          {meta.post && (
-            <a href={`/writing/${meta.post}`} class="button meta-link read-post">
-              Read the post
-              <Icon name="arrow-right" />
-            </a>
-          )}
-          {Writeup && (
-            <div class="lab-writeup prose-content">
-              <Writeup />
-            </div>
-          )}
-        </div>
-      )}
 
       {(older || newer) && (
         <nav class="lab-nav" aria-label="Neighbouring demos">
@@ -192,12 +191,22 @@ const schemas = [
     }
   }
 
+  /* Text on the left, the date on the right of its first line: the one-line
+     description, or the write-up when a demo has no description */
   .lab-summary {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 24px;
-    flex-wrap: wrap;
+    gap: 32px 24px;
+  }
+
+  .lab-summary > * {
+    grid-column: 1;
+  }
+
+  .lab-summary > .lab-date {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .lab-description {
@@ -360,6 +369,21 @@ const schemas = [
 
     .lab-date {
       font-size: 14px;
+    }
+
+    /* One column: the description, the date, then the write-up */
+    .lab-summary {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+    }
+
+    .lab-summary > .lab-date {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .lab-summary > .lab-body {
+      margin-top: 16px;
     }
 
     .lab-nav {

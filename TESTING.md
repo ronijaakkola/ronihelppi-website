@@ -148,6 +148,7 @@ This ensures type errors and unit test failures are caught before commits.
 ## Local Gotchas
 
 - **Preview server.** Astro 7's `astro preview` runs as a daemon and Playwright reuses it locally, so a stale or stray daemon serves old `dist/` or leaves nothing on 4321 (it may sit on 4322). After every build, run `npx astro preview stop` before `npx playwright test`; "webServer exited early" on a first run is the daemon starting, so re-run once. If your element is in `dist/*.html` but missing in the test DOM, the server is stale.
+- **Stale styles in the dev server.** After an edit, the dev server can keep serving a component's old `<style>` module, even though the page's HTML is new. If the layout doesn't change, `curl` the `?astro&type=style` URL. If it shows the old rules, restart the dev server.
 - **Markdown plugin edits** need a clean build, because the content layer caches rendered entries: `rm -rf .astro dist node_modules/.astro && npm run build`. The plugin's unit tests turn green while the built page still lags.
 - **Reading results.** Judge a run by its exit code or by grepping `passed|failed|flaky` (for `npm run check`, `^- [0-9]+ error`: its summary spreads over several lines, so `tail` can hide the error count), and check that the count went up after adding a test. Chain a push after tests with `&&`, never `;`.
 - **Fresh worktrees** need a real `npm ci` (Astro will not build through a symlinked `node_modules`) and `npx playwright install chromium`. Run the install again after a pull bumps Playwright.
