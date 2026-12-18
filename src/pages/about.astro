@@ -59,10 +59,10 @@ const schemas = [personSchema, profilePageSchema, aboutPageSchema];
       <section class="section">
         <SectionHeading title="How to reach me" />
         <p class="contact-text">
-          I’m always up for a chat. All contact methods can be found on the <a href="/contact">contact page</a>.
+          I’m always up for a chat.
         </p>
         <div class="contact-buttons">
-          <a href="/contact" class="button button--primary contact-me">
+          <a href="/contact" class="button button--primary contact-me" data-contact-trigger>
             Contact me
             <Icon name="arrow-right" />
           </a>
@@ -135,15 +135,6 @@ const schemas = [personSchema, profilePageSchema, aboutPageSchema];
     font-size: 18px;
     line-height: 1.6;
     color: var(--color-text-muted);
-  }
-
-  .contact-text a {
-    color: inherit;
-  }
-
-  .contact-text a:hover,
-  .contact-text a:focus-visible {
-    color: var(--color-text);
   }
 
   .contact-buttons {

@@ -49,10 +49,11 @@ test.describe('About Page', () => {
     });
     await expect(section).toBeVisible();
 
-    const contactPageLink = section.locator('.contact-text a', { hasText: 'contact page' });
-    await expect(contactPageLink).toHaveAttribute('href', '/contact');
+    // Every link to the contact page opens the dialog instead
+    await expect(section.locator('a[href="/contact"]:not([data-contact-trigger])')).toHaveCount(0);
 
-    // Contact me leads to the contact page; LinkedIn and GitHub open in a new tab
+    // Contact me falls back to the contact page without JavaScript (the dialog is
+    // covered in contact-dialog.spec.ts); LinkedIn and GitHub open in a new tab
     await expect(section.locator('a.button', { hasText: 'Contact me' })).toHaveAttribute('href', '/contact');
     const linkedinLink = section.locator('a.button', { hasText: 'LinkedIn' });
     await expect(linkedinLink).toHaveAttribute('href', 'https://www.linkedin.com/in/ronihelppi/');
