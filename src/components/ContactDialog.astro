@@ -313,6 +313,7 @@ import { contactMethods } from '../data/profile';
 
 <script>
   import { onPage } from '../utils/page-lifecycle';
+  import { focusByScript } from '../utils/focus-by-script';
 
   // Session-wide wiring: the dialog and its triggers are swapped with each
   // page, so everything is delegated from document and bound once.
@@ -425,7 +426,7 @@ import { contactMethods } from '../data/profile';
     document.documentElement.classList.remove('dialog-open');
     document.querySelectorAll('[data-contact-trigger]').forEach((t) => t.setAttribute('aria-expanded', 'false'));
     // A trigger hidden since (the menu closed) can't take focus back
-    if (returnFocusTo && returnFocusTo.offsetParent !== null) returnFocusTo.focus();
+    if (returnFocusTo && returnFocusTo.offsetParent !== null) focusByScript(returnFocusTo);
     returnFocusTo = null;
   }
 

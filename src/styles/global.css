@@ -362,7 +362,9 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-a:focus-visible {
+/* Zero specificity, so a link styled as something else (.button's pill)
+   keeps its own radius when focused */
+:where(a:focus-visible) {
   border-radius: 4px;
 }
 
