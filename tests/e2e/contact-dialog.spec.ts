@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 // Contact details open over any page from the Contact button, the menu's
-// Contact link or the C key. The triggers stay real links to /contact.
+// Contact link, About's Contact me button or the C key. The triggers stay
+// real links to /contact.
 const dialog = (page: import('@playwright/test').Page) => page.locator('#contact-dialog');
 
 test.describe('Contact dialog', () => {
@@ -25,6 +26,18 @@ test.describe('Contact dialog', () => {
     await expect(dialog(page)).toBeHidden();
     await expect(button).toBeFocused();
     await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test("About's Contact me button opens the dialog and gets focus back", async ({ page }) => {
+    await page.goto('/about');
+    const button = page.locator('.contact-me');
+    await button.click();
+    await expect(dialog(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/about\/?$/);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    await expect(button).toBeFocused();
   });
 
   test('the C key opens it, but not while typing or on a focused control', async ({ page }) => {
