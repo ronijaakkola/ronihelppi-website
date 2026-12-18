@@ -45,6 +45,11 @@ only steps `requestAnimationFrame`, so CSS transitions run on the wall clock and
 finish in a couple of frames of the clip. Each demo is its own lazy chunk, so
 Motion is only downloaded by demos that import it.
 
+React and the demo load after the stage's poster (`client:after-poster`,
+`after-poster-directive.ts`), because the poster is the page's largest paint.
+Pointing at or focusing a link to a demo downloads them early (`warm-demo.ts`,
+production builds only).
+
 ## Recording commands
 
 The clips in `public/lab/` were rendered with these commands (production build,
