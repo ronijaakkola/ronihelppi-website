@@ -30,6 +30,18 @@ test.describe('Theme switching', () => {
     expect(bg).toBe('rgb(247, 243, 235)');
   });
 
+  // Safari's Adaptive Dark Mode darkens pages that declare only `light`.
+  // `light only` marks the light theme as a deliberate choice.
+  test('light theme opts out of browser auto-darkening', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+    await page.goto('/');
+    await expect(html(page)).toHaveAttribute('data-theme', 'light');
+    const scheme = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).colorScheme
+    );
+    expect(scheme).toBe('light only');
+  });
+
   test('toggle icon swaps with a subtle blur morph', async ({ page }) => {
     await page.goto('/');
 

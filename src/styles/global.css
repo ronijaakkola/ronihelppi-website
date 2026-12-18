@@ -148,7 +148,9 @@
 
 /* Light theme ("calm-light"): only colours change. */
 :root[data-theme='light'] {
-  color-scheme: light;
+  /* `only` keeps Safari's Adaptive Dark Mode from auto-darkening the light
+     theme: a bare `light` reads as a light-only site it may darken. */
+  color-scheme: light only;
 
   --color-bg: #f7f3eb;
   --color-surface: #efeae0;
