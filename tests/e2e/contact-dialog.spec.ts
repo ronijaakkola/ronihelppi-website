@@ -41,6 +41,32 @@ test.describe('Contact dialog', () => {
     await expect(page.getByRole('searchbox')).toHaveValue('c');
   });
 
+  test('the C key opens it without the entrance animation; a click keeps it', async ({ page }) => {
+    await page.goto('/');
+    // animationstart is recorded in the page: the entrance is over within 260ms,
+    // and Chrome may hold its start for a few frames after showModal().
+    await page.evaluate(() => {
+      const w = window as unknown as { __entrances: string[] };
+      w.__entrances = [];
+      document.getElementById('contact-dialog')!.addEventListener('animationstart', (e) => w.__entrances.push(e.animationName));
+    });
+    const entrances = () => page.evaluate(() => (window as unknown as { __entrances: string[] }).__entrances);
+
+    await page.locator('.contact-button').click();
+    await expect(dialog(page)).toBeVisible();
+    await expect.poll(entrances).toContain('contact-card-in');
+    await page.evaluate(() => { (window as unknown as { __entrances: string[] }).__entrances.length = 0; });
+    await page.locator('[data-contact-close]').click();
+    await expect(dialog(page)).toBeHidden();
+
+    await page.locator('body').click({ position: { x: 5, y: 300 } });
+    await page.keyboard.press('c');
+    await expect(dialog(page)).toBeVisible();
+    // Longer than the click path took to report its entrance above.
+    await page.waitForTimeout(500);
+    expect(await entrances()).toEqual([]);
+  });
+
   test('a click on the dimmed page outside the card closes it', async ({ page }) => {
     await page.goto('/');
     await page.locator('.contact-button').click();

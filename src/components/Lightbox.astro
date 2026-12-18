@@ -351,6 +351,9 @@
       nextBtn.disabled = currentIndex === images.length - 1;
 
       if (!animate || reducedMotion.matches) {
+        // Cancel a crossfade that a click started, so this swap shows at once.
+        swapToken++;
+        image.classList.remove('is-swapping');
         applyImage();
         preloadNeighbors();
         return;
@@ -442,24 +445,24 @@
       }, delay);
     }
 
-    function showPrev() {
+    function showPrev(animate = true) {
       if (currentIndex > 0) {
         currentIndex--;
-        updateDisplay(true);
+        updateDisplay(animate);
       }
     }
 
-    function showNext() {
+    function showNext(animate = true) {
       if (currentIndex < images.length - 1) {
         currentIndex++;
-        updateDisplay(true);
+        updateDisplay(animate);
       }
     }
 
     // Event listeners
     closeBtn.addEventListener('click', closeLightbox);
-    prevBtn.addEventListener('click', showPrev);
-    nextBtn.addEventListener('click', showNext);
+    prevBtn.addEventListener('click', () => showPrev());
+    nextBtn.addEventListener('click', () => showNext());
 
     // Click on image to close
     image.addEventListener('click', closeLightbox);
@@ -479,11 +482,12 @@
         e.preventDefault();
         closeLightbox();
       } else if (e.key === 'ArrowLeft') {
+        // Arrow keys swap instantly: a fade per keypress makes paging feel slow.
         e.preventDefault();
-        showPrev();
+        showPrev(false);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        showNext();
+        showNext(false);
       }
     });
 

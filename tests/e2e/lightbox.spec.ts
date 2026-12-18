@@ -218,6 +218,36 @@ test.describe('Lightbox Navigation', () => {
   });
 });
 
+test.describe('Lightbox arrow keys', () => {
+  test('swap the image without a fade', async ({ page }) => {
+    await page.goto('/projects/resokill');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('.prose-content img').first().click();
+    const image = page.locator('.lightbox-image');
+    await expect(image).toHaveCSS('opacity', '1');
+    const firstSrc = await image.getAttribute('src');
+
+    // Sample every frame: a 150ms fade is over before a locator read returns.
+    await page.evaluate(() => {
+      const img = document.querySelector('.lightbox-image')!;
+      const w = window as unknown as { __minOpacity: number };
+      w.__minOpacity = 1;
+      const start = performance.now();
+      const tick = () => {
+        w.__minOpacity = Math.min(w.__minOpacity, parseFloat(getComputedStyle(img).opacity));
+        if (performance.now() - start < 500) requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    await page.keyboard.press('ArrowRight');
+    await expect(image).not.toHaveAttribute('src', firstSrc!);
+    await page.waitForTimeout(500);
+
+    expect(await page.evaluate(() => (window as unknown as { __minOpacity: number }).__minOpacity)).toBe(1);
+  });
+});
+
 test.describe('Lightbox Mobile', () => {
   test.use({ viewport: { width: 375, height: 667 } });
 

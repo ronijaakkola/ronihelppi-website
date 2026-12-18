@@ -184,18 +184,19 @@ import { contactMethods } from '../data/profile';
     opacity: 1;
   }
 
-  /* Entrance: the card rises and settles; the sheet slides up */
+  /* Entrance: the card rises and settles; the sheet slides up. The C shortcut
+     opens it at once (data-instant): keyboard actions are not animated. */
   @media (prefers-reduced-motion: no-preference) {
-    .contact-dialog[open] .contact-dialog-panel {
+    .contact-dialog[open]:not([data-instant]) .contact-dialog-panel {
       animation: contact-card-in 260ms var(--ease-out);
     }
 
-    .contact-dialog[open]::backdrop {
+    .contact-dialog[open]:not([data-instant])::backdrop {
       animation: contact-scrim-in 200ms ease;
     }
 
     @media (max-width: 600px) {
-      .contact-dialog[open] .contact-dialog-panel {
+      .contact-dialog[open]:not([data-instant]) .contact-dialog-panel {
         animation: contact-sheet-in 320ms var(--ease-out);
       }
     }
@@ -260,11 +261,12 @@ import { contactMethods } from '../data/profile';
 
   let returnFocusTo: HTMLElement | null = null;
 
-  function open(trigger?: HTMLElement | null) {
+  function open(trigger?: HTMLElement | null, instant = false) {
     const d = dialog();
     if (!d) return false;
     if (d.open) return true;
     returnFocusTo = trigger ?? (document.activeElement as HTMLElement | null);
+    d.toggleAttribute('data-instant', instant);
     d.showModal();
     document.documentElement.classList.add('dialog-open');
     document.querySelectorAll('[data-contact-trigger]').forEach((t) => t.setAttribute('aria-expanded', 'true'));
@@ -305,7 +307,7 @@ import { contactMethods } from '../data/profile';
     if (active && (active.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(active.tagName))) return;
     if (document.getElementById('mobile-menu')?.classList.contains('open')) return;
     if (dialog()?.open) return;
-    if (open(document.querySelector<HTMLElement>('.contact-button'))) e.preventDefault();
+    if (open(document.querySelector<HTMLElement>('.contact-button'), true)) e.preventDefault();
   });
 
   onPage(() => {
