@@ -237,9 +237,14 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     height: 20px;
   }
 
-  .icon-button:hover,
   .icon-button:focus-visible {
     background-color: var(--color-surface-raised);
+  }
+
+  @media (hover: hover) {
+    .icon-button:hover {
+      background-color: var(--color-surface-raised);
+    }
   }
 
   .icon-button:active {
@@ -286,10 +291,15 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     transition: background-color 150ms ease, transform 150ms var(--ease-out);
   }
 
-  .contact-button:hover,
   .contact-button:focus-visible,
   .contact-button[aria-expanded='true'] {
     background-color: var(--color-surface-raised-hover);
+  }
+
+  @media (hover: hover) {
+    .contact-button:hover {
+      background-color: var(--color-surface-raised-hover);
+    }
   }
 
   .contact-button:active {
@@ -307,9 +317,14 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     background-color: var(--color-surface-raised);
   }
 
-  .menu-button:hover,
   .menu-button:focus-visible {
     background-color: var(--color-surface-raised-hover);
+  }
+
+  @media (hover: hover) {
+    .menu-button:hover {
+      background-color: var(--color-surface-raised-hover);
+    }
   }
 
   .menu-button :global(.close-icon),

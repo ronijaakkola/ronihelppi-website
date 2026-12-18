@@ -244,4 +244,24 @@ test.describe('Lightbox Mobile', () => {
 
     await expect(page.locator('#lightbox')).not.toHaveAttribute('open');
   });
+
+  test('close button stays on screen in a short viewport with a long caption', async ({ page }) => {
+    // A phone in landscape
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/projects/resokill');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('.prose-content img').first().click();
+    await expect(page.locator('#lightbox')).toHaveAttribute('open');
+
+    // Fixture caption: long enough to wrap to several lines
+    await page.locator('.lightbox-caption').evaluate((el) => {
+      el.textContent = 'A caption that runs long enough to wrap. '.repeat(6);
+    });
+
+    const close = await page.locator('.lightbox-close').boundingBox();
+    const image = await page.locator('.lightbox-image').boundingBox();
+    expect(close!.y).toBeGreaterThanOrEqual(0);
+    expect(close!.y + close!.height).toBeLessThanOrEqual(image!.y);
+  });
 });
