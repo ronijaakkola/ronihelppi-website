@@ -408,6 +408,16 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     opacity: 1;
   }
 
+  /* iOS 26 Safari fills the area under its floating toolbar with the colour
+     of any fixed element on the bottom edge, so this fade would turn the glass
+     bar into a solid band. Touch browsers draw their own edge, so the page
+     runs under the toolbar there instead. */
+  @media (hover: none) and (pointer: coarse) {
+    .edge-bottom {
+      display: none;
+    }
+  }
+
   /* ---- Mobile menu ------------------------------------------------------ */
 
   .mobile-menu {
