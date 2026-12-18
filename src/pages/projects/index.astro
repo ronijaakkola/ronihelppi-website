@@ -130,10 +130,16 @@ const schemas = [
     font-variant-numeric: tabular-nums;
   }
 
-  .filter-chip:hover,
   .filter-chip:focus-visible {
     color: var(--color-text);
     background: var(--color-surface-raised);
+  }
+
+  @media (hover: hover) {
+    .filter-chip:hover {
+      color: var(--color-text);
+      background: var(--color-surface-raised);
+    }
   }
 
   .filter-chip:active {
