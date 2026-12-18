@@ -89,6 +89,40 @@ test('the dimmed band ends sharply at the bottom of the bar', async ({ page }) =
   expect(dim).toBe('none');
 });
 
+// iOS Safari leaves the strip under the status bar above the viewport's top
+// edge, and the page scrolls through it. The band reaches up into it, so the
+// strip stays covered whether the bar is shown or hidden.
+test('the dimmed band covers the strip above the screen top, bar shown or hidden', async ({ page }) => {
+  await page.goto(POST);
+  const edge = page.locator('.edge-top');
+  const box = () => edge.evaluate((el) => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return { top, bottom };
+  });
+
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => barBottom(page)).toBeLessThanOrEqual(0);
+  await expect.poll(async () => (await box()).bottom).toBe(0);
+  expect((await box()).top).toBeLessThanOrEqual(-80);
+
+  await page.mouse.wheel(0, -40);
+  await expect.poll(() => page.locator('.nav-bar').evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+  await expect.poll(async () => (await box()).bottom).toBe(await barBottom(page));
+  expect((await box()).top).toBeLessThanOrEqual(-80);
+});
+
+test('the open mobile menu covers the strip above the screen top', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto(POST);
+  await page.locator('#menu-button').click();
+  const top = await page.locator('#mobile-menu').evaluate(
+    (el) => el.getBoundingClientRect().top + parseFloat(getComputedStyle(el, '::before').top),
+  );
+  expect(top).toBeLessThanOrEqual(-80);
+  expect(await page.locator('#mobile-menu').evaluate((el) => getComputedStyle(el, '::before').backgroundColor))
+    .toBe(await page.locator('#mobile-menu').evaluate((el) => getComputedStyle(el).backgroundColor));
+});
+
 test('keyboard focus in the nav brings it back', async ({ page }) => {
   await page.goto(POST);
   await page.mouse.wheel(0, 800);

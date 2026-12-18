@@ -108,6 +108,9 @@
   --nav-gutter: max(48px, var(--safe-inline));
   --header-height: 104px;
   --header-height-scrolled: 72px;
+  /* How far fixed top layers reach above the viewport, to cover the strip iOS
+     Safari leaves under the status bar */
+  --status-overhang: 100px;
 
   /* Spacing */
   --gap-section: 80px;
