@@ -84,7 +84,7 @@ Per-page client logic goes through `onPage` from `src/utils/page-lifecycle.ts`, 
 On an Astro component tag it compiles to a prop the component ignores. Check for `data-astro-transition-persist` in the built HTML.
 **Why:** `<Header transition:persist />` never persisted anything, and three comments described a header that did (#132).
 
-### `client:only` islands sit in a server-rendered shell
+### Islands that render only in the browser sit in a server-rendered shell
 The shell has the final size (`aspect-ratio`) and a static stand-in such as the poster; the island fills it with `position: absolute; inset: 0`. The stand-in hides from mount state, not a timer.
 **Why:** the Lab stage popped in after hydration with three separate snaps and a layout shift (#121).
 
