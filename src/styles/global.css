@@ -27,6 +27,7 @@
   --color-accent-line: #86e57f;
   --color-accent-text: #86e57f;
   --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-grabber: rgba(255, 255, 255, 0.25);
 
   /* Legacy names, kept so every component reads the same palette */
   --color-text-primary: var(--color-text);
@@ -162,6 +163,7 @@
   --color-accent-line: #23802d;
   --color-accent-text: #1d6e27;
   --color-scrim: rgba(28, 27, 24, 0.35);
+  --color-grabber: rgba(28, 27, 24, 0.4);
 
   --color-overlay: rgba(247, 243, 235, 0.96);
   --color-overlay-light: rgba(247, 243, 235, 0.6);

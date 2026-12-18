@@ -15,6 +15,7 @@ test.describe('Contact dialog', () => {
     await expect(dialog(page)).toBeVisible();
     await expect(page).toHaveURL(/\/about\/?$/);
     await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(dialog(page).locator('.contact-dialog-grabber')).toHaveCSS('display', 'none');
 
     for (const [label, host] of [['LinkedIn', 'linkedin.com'], ['X', 'x.com'], ['GitHub', 'github.com']]) {
       const row = dialog(page).locator('.contact-dialog-row', { hasText: label });
@@ -78,6 +79,96 @@ test.describe('Contact dialog', () => {
       await page.keyboard.press('Escape');
       await expect(dialog(page)).toBeHidden();
       await expect(page.locator('#menu-button')).toBeFocused();
+    });
+
+    const panel = (page: import('@playwright/test').Page) => page.locator('.contact-dialog-panel');
+
+    // Opens the sheet and waits for it to finish sliding in: a drag only
+    // starts on a sheet at rest
+    async function openSheet(page: import('@playwright/test').Page) {
+      await page.goto('/');
+      await page.click('#menu-button');
+      await page.locator('.mobile-menu-link', { hasText: 'Contact' }).click();
+      await expect(dialog(page)).toBeVisible();
+      await expect.poll(() => panel(page).evaluate((el) => el.getAnimations().length)).toBe(0);
+    }
+
+    test('the sheet shows a drag handle, centred at its top edge', async ({ page }) => {
+      await openSheet(page);
+      const sheet = (await panel(page).boundingBox())!;
+      const bar = (await page.locator('.contact-dialog-grabber-bar').boundingBox())!;
+      expect(bar.width).toBe(36);
+      expect(bar.height).toBe(4);
+      expect(bar.y - sheet.y).toBe(8);
+      expect(bar.x + bar.width / 2).toBe(sheet.x + sheet.width / 2);
+    });
+
+    test('dragging the handle down closes the sheet, and it opens in place again', async ({ page }) => {
+      await openSheet(page);
+      const sheet = (await panel(page).boundingBox())!;
+      await page.mouse.move(187, sheet.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(187, sheet.y + 110, { steps: 5 });
+      // The sheet follows the pointer
+      expect(Math.round((await panel(page).boundingBox())!.y - sheet.y)).toBe(100);
+      await page.mouse.move(187, sheet.y + 260, { steps: 5 });
+      await page.mouse.up();
+
+      await expect(dialog(page)).toBeHidden();
+      await expect(page.locator('#menu-button')).toBeFocused();
+
+      await page.click('#menu-button');
+      await page.locator('.mobile-menu-link', { hasText: 'Contact' }).click();
+      await expect(dialog(page)).toBeVisible();
+      await expect.poll(async () => Math.round((await panel(page).boundingBox())!.y)).toBe(Math.round(sheet.y));
+    });
+
+    test('a short drag lets the sheet settle back, and the close button still works', async ({ page }) => {
+      await openSheet(page);
+      const sheet = (await panel(page).boundingBox())!;
+      await page.mouse.move(187, sheet.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(187, sheet.y + 50, { steps: 5 });
+      expect(Math.round((await panel(page).boundingBox())!.y - sheet.y)).toBe(40);
+      // Held still before letting go, so it is not a flick
+      await page.waitForTimeout(200);
+      await page.mouse.up();
+
+      await expect.poll(async () => Math.round((await panel(page).boundingBox())!.y)).toBe(Math.round(sheet.y));
+      await expect(dialog(page)).toBeVisible();
+
+      await page.locator('[data-contact-close]').click();
+      await expect(dialog(page)).toBeHidden();
+    });
+
+    test('a quick flick down closes the sheet', async ({ page }) => {
+      await openSheet(page);
+      const sheet = (await panel(page).boundingBox())!;
+      await page.mouse.move(187, sheet.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(187, sheet.y + 60, { steps: 2 });
+      await page.mouse.up();
+      await expect(dialog(page)).toBeHidden();
+    });
+
+    // A finger, not a mouse: without touch-action on the handle the browser
+    // takes the gesture for a scroll and cancels the drag
+    test('dragging the handle by touch closes the sheet', async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+      const page = await context.newPage();
+      await openSheet(page);
+      const sheet = (await panel(page).boundingBox())!;
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: string, y?: number) =>
+        cdp.send('Input.dispatchTouchEvent', {
+          type: type as 'touchStart',
+          touchPoints: y === undefined ? [] : [{ x: 187, y }],
+        });
+      await touch('touchStart', sheet.y + 10);
+      for (let dy = 30; dy <= 270; dy += 30) await touch('touchMove', sheet.y + 10 + dy);
+      await touch('touchEnd');
+      await expect(dialog(page)).toBeHidden();
+      await context.close();
     });
   });
 });

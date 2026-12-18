@@ -6,10 +6,14 @@ import { contactMethods } from '../data/profile';
 <!-- Contact details over any page (design.pen, "Calm contact dialog"): opened
      by the Contact button, the menu's Contact link, About's Contact me button
      and the C key. A card in the middle of the screen; a sheet from the bottom
-     on phones. The trigger links keep href="/contact", so without JavaScript
-     they open the page. -->
+     on phones, which a drag down on its handle or heading dismisses. The
+     trigger links keep href="/contact", so without JavaScript they open the
+     page. -->
 <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
   <div class="contact-dialog-panel">
+    <div class="contact-dialog-grabber" aria-hidden="true">
+      <span class="contact-dialog-grabber-bar"></span>
+    </div>
     <div class="contact-dialog-header">
       <div class="contact-dialog-heading">
         <h2 id="contact-dialog-title" class="contact-dialog-title">Contact me</h2>
@@ -53,7 +57,13 @@ import { contactMethods } from '../data/profile';
     background: var(--color-scrim);
   }
 
+  /* Sheet handle: phones only */
+  .contact-dialog-grabber {
+    display: none;
+  }
+
   .contact-dialog-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -234,6 +244,48 @@ import { contactMethods } from '../data/profile';
       padding: 12px 12px calc(34px + env(safe-area-inset-bottom, 0px));
     }
 
+    /* The scrim clears as the sheet is dragged away (set by the script) */
+    .contact-dialog::backdrop {
+      opacity: var(--contact-scrim, 1);
+    }
+
+    /* The strip above the heading; with the heading row it is the drag area, so
+       the browser leaves touches there to the script */
+    .contact-dialog-grabber {
+      display: flex;
+      justify-content: center;
+      position: absolute;
+      inset: 0 0 auto;
+      height: 24px;
+      padding-top: 8px;
+    }
+
+    .contact-dialog-grabber-bar {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--color-grabber);
+    }
+
+    .contact-dialog-grabber,
+    .contact-dialog-heading {
+      touch-action: none;
+    }
+
+    .contact-dialog.is-dragging {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* After letting go: back into place, or off the bottom edge */
+    .contact-dialog.is-settling .contact-dialog-panel {
+      transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .contact-dialog.is-settling::backdrop {
+      transition: opacity 300ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
     .contact-dialog-title {
       font-size: 30px;
     }
@@ -272,7 +324,94 @@ import { contactMethods } from '../data/profile';
     return true;
   }
 
+  // Phone sheet: a drag down on the handle or the heading row moves the sheet
+  // with the pointer. Let go past 40% of its height, or with a flick down,
+  // and it leaves; otherwise it settles back.
+  const sheetWidth = window.matchMedia('(max-width: 600px)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let drag: { panel: HTMLElement; pointerId: number; startY: number; offset: number; lastT: number; velocity: number } | null = null;
+  let closing = false;
+
+  function place(panel: HTMLElement, offset: number) {
+    panel.style.transform = offset ? `translateY(${offset}px)` : '';
+    dialog()?.style.setProperty('--contact-scrim', String(1 - offset / panel.offsetHeight));
+  }
+
+  function resetSheet() {
+    const d = dialog();
+    drag = null;
+    closing = false;
+    if (!d) return;
+    d.classList.remove('is-dragging', 'is-settling');
+    d.style.removeProperty('--contact-scrim');
+    d.querySelector<HTMLElement>('.contact-dialog-panel')?.style.removeProperty('transform');
+  }
+
+  function settle(panel: HTMLElement, offset: number, close: boolean) {
+    const d = dialog();
+    if (!d) return;
+    const target = close ? panel.offsetHeight : 0;
+    if (reducedMotion.matches || offset === target) {
+      if (close) d.close();
+      else resetSheet();
+      return;
+    }
+    closing = close;
+    d.classList.add('is-settling');
+    place(panel, target);
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button !== 0 || !sheetWidth.matches) return;
+    const target = e.target as HTMLElement | null;
+    const d = dialog();
+    if (!d?.open || !target?.closest('.contact-dialog-grabber, .contact-dialog-heading') || target.closest('a, button')) return;
+    const panel = d.querySelector<HTMLElement>('.contact-dialog-panel');
+    // The slide-in owns the sheet until it lands
+    if (!panel || panel.getAnimations().some((a) => a instanceof CSSAnimation)) return;
+    // A sheet caught while settling carries on from where it is
+    const offset = new DOMMatrixReadOnly(getComputedStyle(panel).transform).m42;
+    d.classList.remove('is-settling');
+    closing = false;
+    place(panel, offset);
+    panel.setPointerCapture(e.pointerId);
+    drag = { panel, pointerId: e.pointerId, startY: e.clientY - offset, offset, lastT: e.timeStamp, velocity: 0 };
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== drag?.pointerId) return;
+    const offset = Math.max(0, e.clientY - drag.startY);
+    if (e.timeStamp > drag.lastT) drag.velocity = (offset - drag.offset) / (e.timeStamp - drag.lastT);
+    drag.offset = offset;
+    drag.lastT = e.timeStamp;
+    dialog()?.classList.add('is-dragging');
+    place(drag.panel, offset);
+  });
+
+  function endDrag(e: PointerEvent) {
+    if (e.pointerId !== drag?.pointerId) return;
+    const { panel, offset, lastT } = drag;
+    // A pointer held still before letting go is not a flick
+    const velocity = e.timeStamp - lastT > 100 ? 0 : drag.velocity;
+    drag = null;
+    dialog()?.classList.remove('is-dragging');
+    const close = e.type === 'pointerup' && (velocity > 0.5 || (velocity >= 0 && offset > panel.offsetHeight * 0.4));
+    settle(panel, offset, close);
+  }
+
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+
+  document.addEventListener('transitionend', (e) => {
+    const d = dialog();
+    if (e.propertyName !== 'transform' || !d?.classList.contains('is-settling')) return;
+    if (!(e.target as HTMLElement).classList.contains('contact-dialog-panel')) return;
+    if (closing) d.close();
+    else resetSheet();
+  });
+
   function onClose() {
+    resetSheet();
     document.documentElement.classList.remove('dialog-open');
     document.querySelectorAll('[data-contact-trigger]').forEach((t) => t.setAttribute('aria-expanded', 'false'));
     // A trigger hidden since (the menu closed) can't take focus back
@@ -319,6 +458,7 @@ import { contactMethods } from '../data/profile';
     });
     return () => {
       d.removeEventListener('close', onClose);
+      resetSheet();
       if (d.open) d.close();
     };
   });
