@@ -157,6 +157,9 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
         // toggle control so its label stays in sync.
         document.addEventListener('astro:after-swap', function () {
           apply(resolve());
+          // Read by CascadeAnimation. Set here because this script is on every
+          // page; a page without a cascade would otherwise miss the swap.
+          window.__wasNavigation = true;
         });
 
         // Smooth scrolling (global.css) is for in-page anchor jumps only.

@@ -24,6 +24,10 @@ Hover effects that move, scale or would stick after a tap sit inside `@media (ho
 A result list or option set supports Up/Down, Home/End and Escape behind one tab stop. Keyboard position comes from the focused item, never from hover state. A `type="search"` input that must keep its value calls `preventDefault` on Escape, because Chrome clears it natively.
 **Why:** expanding search shipped Tab-only, then started arrow navigation from the hovered row (#125).
 
+### Keyboard actions skip the animation
+A shortcut or arrow-key handler changes state at once; the fade or slide stays on the pointer path. Check that a handler shared by a button and a key does not animate for both.
+**Why:** the lightbox arrow keys ran the 150ms-out, 300ms-in crossfade the buttons use, so each keypress waited through a fade before the next image showed (motion review, Dec 2026).
+
 ### Matches are shown by emphasis
 Mark the matched text (an underline, a weight change) and leave the rest at full contrast.
 **Why:** dimming the unmatched letters made non-matching results look like the hits (#125).
@@ -77,8 +81,8 @@ Content that must become visible (a demo under its poster) is revealed by a stat
 ## Astro
 
 ### Page scripts run once per page
-Per-page client logic goes through `onPage` from `src/utils/page-lifecycle.ts`, with no guards or `astro:page-load`/`astro:after-swap` listeners of its own. A setup that binds to `document`/`window`, observers or timers returns a cleanup. Session-wide wiring (document-level delegation) is bound once at the top of the script. `is:inline` scripts that must run before first paint (the BaseLayout theme script, `CascadeAnimation`) cannot import it and keep their window flags.
-**Why:** the old `init(); addEventListener('astro:page-load', init)` recipe bound "Copy post" twice; Header listened to both `after-swap` and `page-load` and ran its work twice (#132).
+Per-page client logic goes through `onPage` from `src/utils/page-lifecycle.ts`, with no guards or `astro:page-load`/`astro:after-swap` listeners of its own. A setup that binds to `document`/`window`, observers or timers returns a cleanup. Session-wide wiring (document-level delegation) is bound once at the top of the script. `is:inline` scripts that must run before first paint (the BaseLayout theme script, `CascadeAnimation`) cannot import it and keep their window flags. A flag that one of them reads is set by a listener in BaseLayout, which is on every page.
+**Why:** the old `init(); addEventListener('astro:page-load', init)` recipe bound "Copy post" twice; Header listened to both `after-swap` and `page-load` and ran its work twice (#132). `CascadeAnimation` bound its own `after-swap` listener, so the entrance replayed on the first client navigation of a session that began on a page without one.
 
 ### `transition:persist` sits on an element or a `client:*` island
 On an Astro component tag it compiles to a prop the component ignores. Check for `data-astro-transition-persist` in the built HTML.
@@ -137,8 +141,8 @@ A test that checks two random picks differ compares the rendered result (which p
 **Why:** `{ name: 'Search' }` also matched a result row and failed strict mode (#125).
 
 ### Fast timing is sampled inside the page
-Behaviour that lasts under ~200ms, or a sequenced swap, is measured with `page.evaluate` sampling every animation frame (opacity, computed style), not with repeated locator reads or element counts.
-**Why:** Playwright round trips swallowed a 120ms hold (#125); `AnimatePresence mode="wait"` swaps children in one commit, so an element-count check never saw the gap.
+Behaviour that lasts under ~200ms, or a sequenced swap, is measured with `page.evaluate` sampling every animation frame (opacity, computed style), not with repeated locator reads or element counts. Whether a CSS animation ran at all is read from an `animationstart` listener with `expect.poll`, never after a fixed number of frames.
+**Why:** Playwright round trips swallowed a 120ms hold (#125); `AnimatePresence mode="wait"` swaps children in one commit, so an element-count check never saw the gap. Chrome held a dialog's entrance for more than two frames after `showModal()`, so a two-frame wait read "no animation" on a path that animates (motion review, Dec 2026).
 
 ### Built HTML is parsed, not regex-matched
 Tests over `dist/` HTML select elements with a DOM parser.
