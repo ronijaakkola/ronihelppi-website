@@ -54,6 +54,10 @@ When a diff fixes a CSS pattern (clipping, borders, stagger delays), `src/` is s
 An element that clips media (`overflow: hidden` + `border-radius` over an image or video) has no `border` of its own. It takes the `card-frame` class, whose `::after` paints the hairline above the media.
 **Why:** on WebKit at DPR 3 a 0.5px border on the clipping box thinned at the corners and doubled on fractional edges (#123).
 
+### Browser chrome fixes cite the rule they rely on
+A fix for something the browser draws outside the page (iOS Safari's status bar strip, its toolbar tint) names the browser rule it depends on in a comment, taken from a source read for that change. The PR says it is unverified until someone has seen it on a device. Fixed elements can't paint above the viewport: Safari 26 colours the status bar strip from a fixed, full-width element on the top edge with its own solid `background-color` and no `backdrop-filter`.
+**Why:** #154 reached the blurred band 100px above the viewport on a guess; nothing painted there, and it only looked fixed in the dark theme.
+
 ### Staggered items take their delay from an index
 Each item carries its position (`style="--i: 3"`) and the delay is computed from it, so items added later join the cascade.
 **Why:** hard-coded `:nth-child(1..5)` delays silently dropped Contact from the mobile menu once Lab was added (#119).

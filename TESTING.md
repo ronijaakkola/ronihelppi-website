@@ -69,7 +69,7 @@ npm run check
         ├── home.spec.ts                      # Home page E2E tests
         ├── about.spec.ts                     # About page E2E tests
         ├── writing.spec.ts                    # Writing pages E2E tests (incl. Copy post binds once per page)
-        ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll
+        ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
         ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
         ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, expanding search demo
@@ -98,7 +98,7 @@ npm run check
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
 - **404 Page** (9 tests): Error page display and navigation
-- **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll
+- **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll, the solid strip iOS Safari reads to colour the status bar area
 - **Contact dialog** (10 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
 - **Mobile/Tablet** (11 tests): Responsive layout validation at 375px and 768px viewports, card border frame (single `::after` border, integer geometry)
