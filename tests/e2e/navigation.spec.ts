@@ -144,3 +144,17 @@ test('page navigations are a plain fade: besides the page, only the header has i
   await expect(page).toHaveURL(/\/lab\/.+/);
   expect(await named()).toEqual(['root', 'header']);
 });
+
+// iOS 26 Safari fills the area under its floating toolbar with the colour of
+// any fixed element at the bottom edge, which turns the glass bar into a solid
+// band. Touch screens get no bottom fade, so the page runs under the toolbar.
+test.describe('on a touch phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('no fixed element sits on the bottom edge while scrolling', async ({ page }) => {
+    await page.goto(POST);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(page.locator('html')).toHaveAttribute('data-scrolled', '');
+    await expect(page.locator('.edge-bottom')).toBeHidden();
+  });
+});
