@@ -303,6 +303,7 @@
 
 <script>
   import { onPage } from '../utils/page-lifecycle';
+  import { focusByScript } from '../utils/focus-by-script';
 
   interface LightboxImage {
     src: string;
@@ -429,7 +430,7 @@
         requestAnimationFrame(() => {
           dialog.classList.add('is-open');
           // Move focus to close button for accessibility
-          closeBtn.focus();
+          focusByScript(closeBtn);
         });
       });
     }
@@ -453,7 +454,7 @@
         document.body.classList.remove('scroll-lock');
 
         if (triggerElement) {
-          triggerElement.focus();
+          focusByScript(triggerElement);
           triggerElement = null;
         }
       }, delay);
