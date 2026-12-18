@@ -105,9 +105,14 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
   /* Out of the way while reading: the bar and its dimmed edge slide up off
      the screen (the script sets data-nav-hidden). Never while the menu is
      open or closing. */
-  :global(html[data-nav-hidden]) .header:not(.menu-open, .menu-closing) .nav-bar,
-  :global(html[data-nav-hidden]) .header:not(.menu-open, .menu-closing) ~ .edge-top {
+  :global(html[data-nav-hidden]) .header:not(.menu-open, .menu-closing) .nav-bar {
     transform: translateY(-100%);
+  }
+
+  /* By the bar's height, not its own: the band's overhang stays over the
+     status bar strip while the bar is away */
+  :global(html[data-nav-hidden]) .header:not(.menu-open, .menu-closing) ~ .edge-top {
+    transform: translateY(calc(-1 * var(--header-height-scrolled)));
   }
 
   ::view-transition-old(header),
@@ -356,12 +361,14 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     inset: 0;
   }
 
-  /* A band exactly the bar's height with a sharp bottom edge: 92% of the page
-     colour over a blur */
+  /* A band ending exactly at the bar's bottom, with a sharp edge: 92% of the
+     page colour over a blur. It reaches up past the screen top: iOS Safari
+     leaves the strip under the status bar above the viewport and scrolls the
+     page through it, so the band covers it too. */
   .edge-top {
-    top: 0;
+    top: calc(-1 * var(--status-overhang));
     z-index: 40;
-    height: var(--header-height-scrolled);
+    height: calc(var(--header-height-scrolled) + var(--status-overhang));
   }
 
   .edge-top::before {
@@ -419,6 +426,16 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     overscroll-behavior: contain;
     /* Closing (destination state) is quicker than opening */
     transition: opacity 0.2s var(--ease-out), visibility 0.2s var(--ease-out);
+  }
+
+  /* The page colour carries on into the status bar strip (see .edge-top) */
+  .mobile-menu::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: var(--status-overhang);
+    background-color: inherit;
   }
 
   .mobile-menu.open {
