@@ -63,6 +63,10 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
 <div class="edge edge-top" aria-hidden="true"></div>
 <div class="edge edge-bottom" aria-hidden="true"></div>
 
+<!-- What iOS Safari reads to colour the strip under the status bar (see
+     .status-tint). -->
+<div class="status-tint" aria-hidden="true"></div>
+
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
   <nav class="mobile-menu-nav" aria-label="Mobile navigation">
     {menuItems.map(({ href, label }, i) => (
@@ -415,6 +419,27 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
   @media (hover: none) and (pointer: coarse) {
     .edge-bottom {
       display: none;
+    }
+  }
+
+  /* iOS 26 Safari fills the strip under the status bar with the colour of a
+     fixed, full-width element on the top edge, and lets the page show through
+     the strip when there is none. It only counts a solid background-color on
+     the element itself, without a backdrop-filter, so the see-through bar and
+     the blurred band (colour on its pseudo-elements) don't qualify. This strip
+     does: it stays put above the bar, also while the bar is away. */
+  .status-tint {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 51;
+    height: 8px;
+    background-color: var(--color-bg);
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .status-tint {
+      display: block;
     }
   }
 
