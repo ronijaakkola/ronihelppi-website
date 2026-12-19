@@ -175,7 +175,8 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     display: inline-flex;
     /* The mark stands on the name's baseline, like a letter */
     align-items: baseline;
-    gap: 8px;
+    /* Wide enough that the mark reads as its own thing, not a first letter */
+    gap: var(--mark-gap, 14px);
     font-family: var(--font-display);
     font-size: var(--text-display-small);
     font-weight: 500;
@@ -215,7 +216,7 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     /* Optical, not metric: with its foot exactly on the baseline the tall
        mark looks high beside the name, so it sits a little below it, about
        as far as the name's descenders go */
-    translate: 0 var(--mark-drop, 0.12em);
+    translate: 0 0.12em;
     overflow: visible;
     fill: none;
     stroke-width: 10;
