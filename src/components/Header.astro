@@ -17,7 +17,28 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
        the flow. -->
   <div class="nav-bar">
     <div class="nav">
-      <a href="/" class="logo" aria-label="Roni Helppi, home">Roni Helppi</a>
+      <a href="/" class="logo" aria-label="Roni Helppi, home">
+        <!-- An r whose line carries on into an h. Stem at x 32, arch centre
+             (50, 62) radius 18, leg at x 68; every path has pathLength 1 so
+             the drawing is a dash offset from 1 to 0. -->
+        <svg class="logo-mark" viewBox="26 6 48 84" aria-hidden="true">
+          <path class="mark-quiet mark-ascender" pathLength="1" d="M32 44 L32 12" />
+          <path class="mark-quiet mark-leg" pathLength="1" d="M61.57 48.21 A18 18 0 0 1 68 62 L68 84" />
+          <path class="mark-grow mark-ascender" pathLength="1" d="M32 44 L32 12" />
+          <path class="mark-grow mark-leg" pathLength="1" d="M61.57 48.21 A18 18 0 0 1 68 62 L68 84" />
+          <path class="mark-r mark-stem" pathLength="1" d="M32 44 L32 84" />
+          <path class="mark-r mark-shoulder" pathLength="1" d="M32 62 A18 18 0 0 1 61.57 48.21" />
+        </svg>
+        <span class="logo-name">Roni Helppi</span>
+      </a>
+      <!-- The drawing plays on the first page of a visit only, and has to be
+           armed before first paint. -->
+      <script is:inline>
+        if (!window.__logoDrawn) {
+          window.__logoDrawn = true;
+          document.currentScript.previousElementSibling.classList.add('logo-intro');
+        }
+      </script>
 
       <nav class="nav-links" aria-label="Main">
         {navItems.map(({ href, label }) => (
@@ -151,6 +172,9 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
 
   .logo {
     justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
     font-family: var(--font-display);
     font-size: var(--text-display-small);
     font-weight: 500;
@@ -172,6 +196,103 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
 
   .logo:focus-visible {
     border-radius: var(--radius-sm);
+  }
+
+  /* The mark: the r in the accent colour, the rest of the h quiet beside it.
+     Pointing at the logo draws the r's colour on up the ascender and over
+     the arch. */
+  .logo-mark {
+    --mark-quiet: #5c5b58;
+    flex-shrink: 0;
+    width: auto;
+    height: 1.5em;
+    overflow: visible;
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+
+  :global(:root[data-theme='light']) .logo-mark {
+    --mark-quiet: #b9b3a8;
+  }
+
+  .logo-mark path {
+    /* A gap longer than the path, so a hidden path shows no round cap */
+    stroke-dasharray: 1 3;
+    stroke-dashoffset: 0;
+  }
+
+  .mark-quiet {
+    stroke: var(--mark-quiet);
+  }
+
+  .mark-r,
+  .mark-grow {
+    stroke: var(--color-accent-line);
+  }
+
+  .logo-mark .mark-grow {
+    stroke-dashoffset: 1.02;
+    transition: stroke-dashoffset 280ms var(--ease-in-out);
+  }
+
+  @media (hover: hover) {
+    .logo:hover .mark-grow {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 420ms var(--ease-out);
+    }
+  }
+
+  .logo:focus-visible .mark-grow {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 420ms var(--ease-out);
+  }
+
+  /* First page of a visit: the r is written stem first, then the shoulder;
+     after a pause the quiet ends carry on from where it stopped. */
+  .logo-intro .mark-r,
+  .logo-intro .mark-quiet {
+    animation: mark-draw 380ms var(--ease-out) backwards;
+  }
+
+  .logo-intro .mark-stem {
+    animation-duration: 300ms;
+    animation-timing-function: var(--ease-in-out);
+  }
+
+  .logo-intro .mark-shoulder {
+    animation-delay: 300ms;
+  }
+
+  .logo-intro .mark-quiet {
+    animation-duration: 450ms;
+    animation-delay: 930ms;
+  }
+
+  @keyframes mark-draw {
+    from {
+      stroke-dashoffset: 1.02;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-intro .mark-r,
+    .logo-intro .mark-quiet {
+      animation: none;
+    }
+
+    .logo-mark .mark-grow,
+    .logo:hover .mark-grow,
+    .logo:focus-visible .mark-grow {
+      stroke-dashoffset: 0;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .logo:hover .mark-grow,
+    .logo:focus-visible .mark-grow {
+      opacity: 1;
+    }
   }
 
   /* ---- Nav pills ------------------------------------------------------ */
@@ -588,7 +709,21 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     }
   }
 
+  /* On phones the mark stands in for the name */
   @media (max-width: 600px) {
+    .logo-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .logo-mark {
+      height: 34px;
+    }
+
     .edge-top::before {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
