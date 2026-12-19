@@ -194,4 +194,45 @@ test.describe('Home Page', () => {
     await page.waitForURL('/');
     await expect(page.locator('nav[aria-label="Main"] a[aria-current="page"]')).toHaveCount(0);
   });
+
+  test.describe('hero pills', () => {
+    const shown = (page: import('@playwright/test').Page) =>
+      page.locator('.hero-pill').evaluateAll((pills) =>
+        pills.map((pill) => [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src'))),
+      );
+
+    test('show three different pictures', async ({ page }) => {
+      await page.goto('/');
+
+      const pictures = (await shown(page)).flat();
+      expect(pictures).toHaveLength(3);
+      expect(new Set(pictures).size).toBe(3);
+    });
+
+    test('swap one picture at a time for one no pill is showing', async ({ page }) => {
+      await page.goto('/');
+      const before = (await shown(page)).flat();
+
+      // A swap starts every few seconds; wait for the first to finish
+      await expect
+        .poll(async () => {
+          const now = await shown(page);
+          return now.every((pill) => pill.length === 1) && now.flat().join() !== before.join();
+        }, { timeout: 8000 })
+        .toBe(true);
+
+      const after = (await shown(page)).flat();
+      expect(new Set(after).size).toBe(3);
+      expect(after.filter((src, i) => src !== before[i])).toHaveLength(1);
+    });
+
+    test('stay as they are when the visitor asks for reduced motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      const before = await shown(page);
+
+      await page.waitForTimeout(4000);
+      expect(await shown(page)).toEqual(before);
+    });
+  });
 });
