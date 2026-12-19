@@ -51,7 +51,7 @@ test.describe('Lab', () => {
     await expect(page.locator('article time')).toHaveAttribute('datetime');
 
     await expect(page.locator(STAGE)).toBeVisible();
-    // The demo hydrates client-only; the stage says when it has committed, whatever the demo renders.
+    // The demo renders only in the browser; the stage says when it has committed, whatever the demo renders.
     await expect(page.locator(STAGE_READY)).toBeVisible();
 
     const source = page.locator('a.meta-link', { hasText: 'Source' });
@@ -115,7 +115,7 @@ test.describe('Lab', () => {
       if (res.request().resourceType() === 'script') scripts.push(await res.text().catch(() => ''));
     });
     await page.goto(href!);
-    await page.locator(STAGE).waitFor();
+    await page.locator(STAGE_READY).waitFor();
     await page.waitForTimeout(1000);
     expect(scripts.length).toBeGreaterThan(0);
     // DialKit's panel registers this storage key prefix and renders these class names.
@@ -169,6 +169,54 @@ test.describe('Lab preview to demo handoff', () => {
       const stageBox = (await page.locator(STAGE).boundingBox())!;
       expect(Math.abs(shellInner.width - stageBox.width)).toBeLessThan(1);
       expect(Math.abs(shellInner.height - stageBox.height)).toBeLessThan(1);
+    });
+  }
+
+  for (const outcome of ['loads', 'fails'] as const) {
+    test(`React waits until the poster ${outcome}, so it never competes with the first paint`, async ({ page }) => {
+      const scripts: string[] = [];
+      page.on('request', (r) => { if (r.resourceType() === 'script') scripts.push(new URL(r.url()).pathname); });
+      let settlePoster!: () => void;
+      const held = new Promise<void>((resolve) => { settlePoster = resolve; });
+      await page.route(`**${labPreviewPaths('sliding-tabs').poster}`, async (route) => {
+        await held;
+        await (outcome === 'loads' ? route.continue() : route.abort());
+      });
+
+      await page.goto('/lab/sliding-tabs', { waitUntil: 'domcontentloaded' });
+      const renderer = (await page.locator('astro-island').getAttribute('renderer-url'))!;
+      // The header script has run, so the page's own scripts are in and an eager island would have started.
+      await expect(page.locator('nav[aria-label="Main"] a[href="/lab"]')).toHaveAttribute('aria-current', 'page');
+      await page.evaluate(() => new Promise((resolve) => requestIdleCallback(resolve)));
+      expect(scripts).not.toContain(renderer);
+
+      settlePoster();
+      await expect(page.locator(STAGE_READY)).toHaveCount(1);
+      expect(scripts).toContain(renderer);
+    });
+  }
+
+  for (const how of ['hover', 'focus'] as const) {
+    test(`${how} on a demo link fetches the code its page needs`, async ({ page }) => {
+      const scripts: string[] = [];
+      page.on('request', (r) => { if (r.resourceType() === 'script') scripts.push(new URL(r.url()).pathname); });
+      await page.goto('/lab');
+      const island = await page.evaluate(async () => {
+        const html = await (await fetch('/lab/sliding-tabs/')).text();
+        const el = new DOMParser().parseFromString(html, 'text/html').querySelector('astro-island')!;
+        return [el.getAttribute('component-url')!, el.getAttribute('renderer-url')!];
+      });
+      expect(scripts.filter((s) => island.includes(s))).toEqual([]);
+
+      const link = page.locator('.lab-card[href="/lab/sliding-tabs"]');
+      await link[how]();
+      await expect.poll(() => scripts).toEqual(expect.arrayContaining(island));
+      await expect.poll(() => scripts.some((s) => s.includes('/sliding-tabs.'))).toBe(true);
+
+      // The demo page reuses those chunks: nothing is requested twice.
+      await link.click();
+      await expect(page.locator(STAGE_READY)).toHaveCount(1);
+      expect(scripts.length).toBe(new Set(scripts).size);
     });
   }
 

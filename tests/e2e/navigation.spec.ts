@@ -89,6 +89,100 @@ test('the dimmed band ends sharply at the bottom of the bar', async ({ page }) =
   expect(dim).toBe('none');
 });
 
+// iOS Safari leaves the strip under the status bar above the viewport's top
+// edge, and the page scrolls through it. The band reaches up into it, so the
+// strip stays covered whether the bar is shown or hidden.
+test('the dimmed band covers the strip above the screen top, bar shown or hidden', async ({ page }) => {
+  await page.goto(POST);
+  const edge = page.locator('.edge-top');
+  const box = () => edge.evaluate((el) => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return { top, bottom };
+  });
+
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => barBottom(page)).toBeLessThanOrEqual(0);
+  await expect.poll(async () => (await box()).bottom).toBe(0);
+  expect((await box()).top).toBeLessThanOrEqual(-80);
+
+  await page.mouse.wheel(0, -40);
+  await expect.poll(() => page.locator('.nav-bar').evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
+  await expect.poll(async () => (await box()).bottom).toBe(await barBottom(page));
+  expect((await box()).top).toBeLessThanOrEqual(-80);
+});
+
+test('the open mobile menu covers the strip above the screen top', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto(POST);
+  await page.locator('#menu-button').click();
+  const top = await page.locator('#mobile-menu').evaluate(
+    (el) => el.getBoundingClientRect().top + parseFloat(getComputedStyle(el, '::before').top),
+  );
+  expect(top).toBeLessThanOrEqual(-80);
+  expect(await page.locator('#mobile-menu').evaluate((el) => getComputedStyle(el, '::before').backgroundColor))
+    .toBe(await page.locator('#mobile-menu').evaluate((el) => getComputedStyle(el).backgroundColor));
+});
+
+// iOS 26 Safari fills the strip under the status bar only from a fixed,
+// full-width element on the top edge whose own background is a solid colour
+// and which has no backdrop-filter. Without one, the page shows through the
+// strip. Safari itself can't run here, so this checks those conditions.
+test.describe('status bar tint on touch screens', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  for (const theme of ['dark', 'light'] as const) {
+    test(`a solid strip in the page colour sits on the top edge (${theme})`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+      await page.goto(POST);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+      const read = () => page.evaluate(() => {
+        const el = document.querySelector('.status-tint')!;
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return {
+          position: style.position,
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
+          viewport: document.documentElement.clientWidth,
+          background: style.backgroundColor,
+          page: getComputedStyle(document.body).backgroundColor,
+          backdrop: style.backdropFilter,
+          opacity: style.opacity,
+          topmost: document.elementFromPoint(rect.width / 2, 1) === el,
+        };
+      });
+      const expectTint = async () => {
+        const tint = await read();
+        expect(tint.position).toBe('fixed');
+        expect(tint.top).toBe(0);
+        expect(tint.left).toBe(0);
+        expect(tint.width).toBe(tint.viewport);
+        expect(tint.height).toBeGreaterThanOrEqual(6);
+        expect(tint.background).toMatch(/^rgb\(/);
+        expect(tint.background).toBe(tint.page);
+        expect(tint.backdrop).toBe('none');
+        expect(tint.opacity).toBe('1');
+        expect(tint.topmost).toBe(true);
+      };
+
+      await expectTint();
+
+      // Still there while the bar is away
+      await page.evaluate(() => window.scrollTo(0, 800));
+      await expect(page.locator('html')).toHaveAttribute('data-nav-hidden', '');
+      await expectTint();
+    });
+  }
+});
+
+test('the status bar tint strip stays off pointer devices', async ({ page }) => {
+  await page.goto(POST);
+  await expect(page.locator('.status-tint')).toBeHidden();
+});
+
 test('keyboard focus in the nav brings it back', async ({ page }) => {
   await page.goto(POST);
   await page.mouse.wheel(0, 800);
@@ -143,4 +237,18 @@ test('page navigations are a plain fade: besides the page, only the header has i
   await page.locator('.lab-card').first().click();
   await expect(page).toHaveURL(/\/lab\/.+/);
   expect(await named()).toEqual(['root', 'header']);
+});
+
+// iOS 26 Safari fills the area under its floating toolbar with the colour of
+// any fixed element at the bottom edge, which turns the glass bar into a solid
+// band. Touch screens get no bottom fade, so the page runs under the toolbar.
+test.describe('on a touch phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('no fixed element sits on the bottom edge while scrolling', async ({ page }) => {
+    await page.goto(POST);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(page.locator('html')).toHaveAttribute('data-scrolled', '');
+    await expect(page.locator('.edge-bottom')).toBeHidden();
+  });
 });

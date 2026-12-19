@@ -349,3 +349,14 @@ test.describe('Project card filter animation', () => {
     await expect(page.locator('.grid-item[href="/projects/vuoro"]')).toBeHidden();
   });
 });
+
+test.describe('Project grid entrance', () => {
+  test('the cascade is skipped on client navigation, whichever page was loaded first', async ({ page }) => {
+    await page.goto('/about');
+    await page.locator('header a[href="/projects"]').first().click();
+    await page.waitForURL(/\/projects\/?$/);
+
+    await expect(page.locator('.bento-grid')).toBeVisible();
+    await expect(page.locator('.bento-grid')).not.toHaveClass(/cascade-animate/);
+  });
+});

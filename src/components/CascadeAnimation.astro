@@ -6,13 +6,8 @@ const { selector } = Astro.props;
 ---
 
 <script is:inline define:vars={{ selector }}>
-  if (!window.__cascadeListenersAdded) {
-    window.__cascadeListenersAdded = true;
-    document.addEventListener('astro:after-swap', function() {
-      window.__wasNavigation = true;
-    });
-  }
-
+  // BaseLayout sets __wasNavigation on every client navigation, so the entrance
+  // plays on a fresh page load only, whichever page the session started on.
   if (!window.__wasNavigation) {
     document.querySelector(selector)?.classList.add('cascade-animate');
   }

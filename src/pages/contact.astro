@@ -132,7 +132,6 @@ const schemas = [
     transition: color 150ms ease, transform 200ms var(--ease-out);
   }
 
-  .contact-link:hover::before,
   .contact-link:focus-visible::before {
     opacity: 1;
   }
@@ -142,14 +141,11 @@ const schemas = [
     background: var(--color-surface-raised);
   }
 
-  .contact-link:hover::after,
   .contact-link:focus-visible::after,
-  li:has(+ li > .contact-link:hover) > .contact-link::after,
   li:has(+ li > .contact-link:focus-visible) > .contact-link::after {
     opacity: 0;
   }
 
-  .contact-link:hover :global(.icon),
   .contact-link:focus-visible :global(.icon) {
     color: var(--color-text);
   }
@@ -158,8 +154,20 @@ const schemas = [
     transform: translate(2px, -2px);
   }
 
+  /* Hover only where it can't stick: a tapped row opens mail or a new tab
+     and the page stays put */
   @media (hover: hover) {
+    .contact-link:hover::before {
+      opacity: 1;
+    }
+
+    .contact-link:hover::after,
+    li:has(+ li > .contact-link:hover) > .contact-link::after {
+      opacity: 0;
+    }
+
     .contact-link:hover :global(.icon) {
+      color: var(--color-text);
       transform: translate(2px, -2px);
     }
   }

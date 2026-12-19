@@ -68,14 +68,14 @@ const schemas = [
         </a>
       </header>
 
-      {/* The stage is a client-only island, so without this shell the page would
-          ship a zero-height hole where the demo goes: the view transition would land
+      {/* The stage renders its demo only in the browser, so without this shell the page
+          would ship a zero-height hole where the demo goes: the view transition would land
           on a page with no stage, the box would pop in on hydration and then the poster
           would snap to the demo. The shell reserves the exact box up front, with the
           poster in it. The poster comes after the stage so it paints over the demo
           until the stage marks the shell `data-ready="true"`. */}
       <div class="lab-shell card-frame" style={`aspect-ratio: ${meta.aspectRatio}`} data-lab-shell>
-        <LabStage client:only="react" slug={slug} />
+        <LabStage client:after-poster slug={slug} />
         <img class="lab-shell-poster" src={preview.poster} alt="" />
       </div>
 
@@ -128,6 +128,10 @@ const schemas = [
     </article>
   </main>
 </BaseLayout>
+
+<script>
+  import '../../lab/warm-demo';
+</script>
 
 <style>
   .lab-main {

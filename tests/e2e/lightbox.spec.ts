@@ -218,6 +218,36 @@ test.describe('Lightbox Navigation', () => {
   });
 });
 
+test.describe('Lightbox arrow keys', () => {
+  test('swap the image without a fade', async ({ page }) => {
+    await page.goto('/projects/resokill');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('.prose-content img').first().click();
+    const image = page.locator('.lightbox-image');
+    await expect(image).toHaveCSS('opacity', '1');
+    const firstSrc = await image.getAttribute('src');
+
+    // Sample every frame: a 150ms fade is over before a locator read returns.
+    await page.evaluate(() => {
+      const img = document.querySelector('.lightbox-image')!;
+      const w = window as unknown as { __minOpacity: number };
+      w.__minOpacity = 1;
+      const start = performance.now();
+      const tick = () => {
+        w.__minOpacity = Math.min(w.__minOpacity, parseFloat(getComputedStyle(img).opacity));
+        if (performance.now() - start < 500) requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    await page.keyboard.press('ArrowRight');
+    await expect(image).not.toHaveAttribute('src', firstSrc!);
+    await page.waitForTimeout(500);
+
+    expect(await page.evaluate(() => (window as unknown as { __minOpacity: number }).__minOpacity)).toBe(1);
+  });
+});
+
 test.describe('Lightbox Mobile', () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
@@ -243,5 +273,25 @@ test.describe('Lightbox Mobile', () => {
     await closeBtn.click();
 
     await expect(page.locator('#lightbox')).not.toHaveAttribute('open');
+  });
+
+  test('close button stays on screen in a short viewport with a long caption', async ({ page }) => {
+    // A phone in landscape
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/projects/resokill');
+    await page.waitForLoadState('networkidle');
+
+    await page.locator('.prose-content img').first().click();
+    await expect(page.locator('#lightbox')).toHaveAttribute('open');
+
+    // Fixture caption: long enough to wrap to several lines
+    await page.locator('.lightbox-caption').evaluate((el) => {
+      el.textContent = 'A caption that runs long enough to wrap. '.repeat(6);
+    });
+
+    const close = await page.locator('.lightbox-close').boundingBox();
+    const image = await page.locator('.lightbox-image').boundingBox();
+    expect(close!.y).toBeGreaterThanOrEqual(0);
+    expect(close!.y + close!.height).toBeLessThanOrEqual(image!.y);
   });
 });
