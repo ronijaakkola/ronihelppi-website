@@ -96,8 +96,8 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (251 tests)
-- **Home Page** (18 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
+### E2E Tests (252 tests)
+- **Home Page** (19 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info

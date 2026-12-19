@@ -226,6 +226,18 @@ test.describe('Home Page', () => {
       expect(after.filter((src, i) => src !== before[i])).toHaveLength(1);
     });
 
+    test('start the first swap soon after the page loads', async ({ page }) => {
+      await page.goto('/');
+
+      // A second picture in a pill means a swap is under way
+      await expect
+        .poll(async () => (await shown(page)).some((pill) => pill.length === 2), {
+          timeout: 2000,
+          intervals: [50],
+        })
+        .toBe(true);
+    });
+
     test('stay as they are when the visitor asks for reduced motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/');
