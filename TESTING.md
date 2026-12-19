@@ -76,6 +76,7 @@ npm run check
         ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, expanding search demo
         ├── 404.spec.ts                       # Error page tests
         ├── accessibility.spec.ts             # Accessibility tests (axe-core)
+        ├── layout-shift.spec.ts              # Nothing moves on its own: copy buttons keep their width, ?filter= links are filtered before scripts load, the lightbox box is sized before its picture arrives and its arrows stay put between pictures
         └── mobile.spec.ts                    # Mobile/tablet viewport tests
 ```
 
@@ -93,7 +94,7 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (85 tests)
+### E2E Tests (90 tests)
 - **Home Page** (18 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
@@ -102,6 +103,7 @@ npm run check
 - **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll, the solid strip iOS Safari reads to colour the status bar area
 - **Contact dialog** (10 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
+- **Layout shift** (5 tests): Copy buttons, shared project filter links, lightbox picture size and arrows
 - **Mobile/Tablet** (11 tests): Responsive layout validation at 375px and 768px viewports, card border frame (single `::after` border, integer geometry)
 
 ## Testing Flow
