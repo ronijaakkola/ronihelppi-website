@@ -1,0 +1,329 @@
+---
+// Dev-only tool (see ./integration.ts): pick which pictures the hero pills
+// show and place each one inside the pill. Saves to src/data/hero-pictures.json.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { heroPictureUrls, readHeroPicks } from '../../utils/hero-pictures';
+
+const picks = readHeroPicks();
+
+const pictures = Object.entries(await heroPictureUrls())
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([src, url]) => ({
+    src,
+    url,
+    // Lab posters share a file name, so they keep their folder
+    name: src.startsWith('/public/') ? src.slice('/public/'.length) : src.split('/').pop(),
+  }));
+---
+
+<BaseLayout title="Hero pictures (dev)">
+  <main id="main-content" class="main">
+    <div class="tool">
+      <header class="tool-header">
+        <h1>Hero pictures</h1>
+        <p>
+          Switch a picture on to show it in the hero pills, then drag it inside a pill to place it.
+          The pills start on the first three picked; the rest swap in.
+        </p>
+        <p class="tool-status">
+          <span data-count></span>
+          <span data-status></span>
+          <a href="/" class="text-link">See them in the hero</a>
+        </p>
+      </header>
+
+      <ul class="cards" data-hero-pictures data-picks={picks}>
+        {pictures.map((picture) => (
+          <li class="card" data-src={picture.src}>
+            <label class="card-head">
+              <input type="checkbox" data-toggle />
+              <span class="card-name">{picture.name}</span>
+            </label>
+            <img class="thumb" src={picture.url} alt="" loading="lazy" />
+            <div class="editor" data-editor hidden>
+              <div class="previews">
+                <figure>
+                  <div class="pill pill--desktop" data-pill><img src={picture.url} alt="" draggable="false" /></div>
+                  <figcaption>Desktop</figcaption>
+                </figure>
+                <figure>
+                  <div class="pill pill--phone" data-pill><img src={picture.url} alt="" draggable="false" /></div>
+                  <figcaption>Phone</figcaption>
+                </figure>
+              </div>
+              <label class="control">Zoom <input type="range" data-field="zoom" min="1" max="4" step="0.01" /><output></output></label>
+              <label class="control">Across <input type="range" data-field="x" min="0" max="100" step="0.5" /><output></output></label>
+              <label class="control">Down <input type="range" data-field="y" min="0" max="100" step="0.5" /><output></output></label>
+              <button type="button" class="button" data-reset>Reset placement</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .tool {
+    width: 100%;
+    max-width: 1240px;
+    padding-inline: var(--page-gutter);
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .tool-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+    color: var(--color-text-muted);
+  }
+
+  .tool-header h1 {
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .tool-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: var(--color-text);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--color-surface);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .card-head input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-accent);
+  }
+
+  .card-name {
+    overflow-wrap: anywhere;
+  }
+
+  .card:not(.is-picked) .card-name {
+    color: var(--color-text-muted);
+  }
+
+  .thumb {
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+  }
+
+  .editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .editor[hidden] {
+    display: none;
+  }
+
+  .previews {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 8px 0;
+  }
+
+  /* The label sits above its pill: beside it, it spilled out of a narrow card. */
+  .previews figure {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  /* The pill at its real size: 2.17em × 0.867em of the hero's type, which is
+     about 138px in the desktop column and 52px in a 335px phone column. */
+  .pill {
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .pill:active {
+    cursor: grabbing;
+  }
+
+  .pill--desktop {
+    width: 299px;
+    height: 119.5px;
+  }
+
+  .pill--phone {
+    width: 114px;
+    height: 45.5px;
+  }
+
+  .pill img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+
+  .control {
+    display: grid;
+    grid-template-columns: 56px 1fr 44px;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--color-text-muted);
+  }
+
+  .control input {
+    accent-color: var(--color-accent);
+  }
+
+  .control output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editor .button {
+    width: fit-content;
+  }
+</style>
+
+<script>
+  import { onPage } from '../../utils/page-lifecycle';
+  import type { HeroPick } from '../../utils/hero-pictures';
+
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+  const round = (value: number) => Math.round(value * 100) / 100;
+
+  onPage(() => {
+    const list = document.querySelector<HTMLElement>('[data-hero-pictures]');
+    if (!list) return;
+    let picks: HeroPick[] = JSON.parse(list.dataset.picks!);
+    const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const status = document.querySelector<HTMLElement>('[data-status]')!;
+
+    let timer: ReturnType<typeof setTimeout>;
+    const save = () => {
+      clearTimeout(timer);
+      status.textContent = 'Saving…';
+      timer = setTimeout(async () => {
+        const response = await fetch('/dev/hero-pictures/save', { method: 'POST', body: JSON.stringify(picks) });
+        status.textContent = response.ok ? 'Saved' : 'Could not save';
+      }, 300);
+    };
+
+    const showCount = () => {
+      count.textContent =
+        `${picks.length} picked` + (picks.length < 4 ? ' (pick at least 4 for the pills to swap)' : '');
+    };
+    showCount();
+
+    for (const card of list.querySelectorAll<HTMLElement>('.card')) {
+      const src = card.dataset.src!;
+      const toggle = card.querySelector<HTMLInputElement>('[data-toggle]')!;
+      const editor = card.querySelector<HTMLElement>('[data-editor]')!;
+      const fields = [...card.querySelectorAll<HTMLInputElement>('[data-field]')];
+      const pick = () => picks.find((p) => p.src === src);
+
+      const render = () => {
+        const current = pick();
+        toggle.checked = Boolean(current);
+        editor.hidden = !current;
+        card.classList.toggle('is-picked', Boolean(current));
+        if (!current) return;
+        for (const img of card.querySelectorAll<HTMLElement>('[data-pill] img')) {
+          img.style.objectPosition = img.style.transformOrigin = `${current.x}% ${current.y}%`;
+          img.style.scale = String(current.zoom);
+        }
+        for (const field of fields) {
+          const value = current[field.dataset.field as 'x' | 'y' | 'zoom'];
+          field.value = String(value);
+          field.nextElementSibling!.textContent = field.dataset.field === 'zoom' ? `${value.toFixed(2)}×` : `${Math.round(value)}%`;
+        }
+      };
+
+      const change = (values: Partial<HeroPick>) => {
+        Object.assign(pick()!, values);
+        render();
+        save();
+      };
+
+      toggle.addEventListener('change', () => {
+        if (toggle.checked) picks.push({ src, x: 50, y: 50, zoom: 1 });
+        else picks = picks.filter((p) => p.src !== src);
+        render();
+        showCount();
+        save();
+      });
+
+      for (const field of fields) {
+        field.addEventListener('input', () => change({ [field.dataset.field!]: Number(field.value) }));
+      }
+
+      card.querySelector('[data-reset]')!.addEventListener('click', () => change({ x: 50, y: 50, zoom: 1 }));
+
+      // Drag inside a pill: the picture follows the pointer. The position is a
+      // percentage of the slack between the pill and the scaled picture.
+      for (const pill of card.querySelectorAll<HTMLElement>('[data-pill]')) {
+        pill.addEventListener('pointerdown', (down) => {
+          pill.setPointerCapture(down.pointerId);
+          let last = down;
+          const move = (event: PointerEvent) => {
+            const current = pick()!;
+            const box = pill.getBoundingClientRect();
+            const img = pill.querySelector('img')!;
+            const natural = { w: img.naturalWidth, h: img.naturalHeight };
+            const cover = Math.max(box.width / natural.w, box.height / natural.h) * current.zoom;
+            const slackX = box.width - natural.w * cover;
+            const slackY = box.height - natural.h * cover;
+            change({
+              x: slackX < -0.5 ? clamp(round(current.x + ((event.clientX - last.clientX) * 100) / slackX), 0, 100) : current.x,
+              y: slackY < -0.5 ? clamp(round(current.y + ((event.clientY - last.clientY) * 100) / slackY), 0, 100) : current.y,
+            });
+            last = event;
+          };
+          pill.addEventListener('pointermove', move);
+          pill.addEventListener('pointerup', () => pill.removeEventListener('pointermove', move), { once: true });
+          pill.addEventListener('pointercancel', () => pill.removeEventListener('pointermove', move), { once: true });
+        });
+      }
+
+      render();
+    }
+  });
+</script>
