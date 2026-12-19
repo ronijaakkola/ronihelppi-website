@@ -185,14 +185,7 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     text-decoration: none;
     white-space: nowrap;
     padding-block: 8px;
-    /* Away from home the logo steps back; it is the way home, not a title */
-    color: var(--color-text-muted);
-    transition: color 150ms ease;
-  }
-
-  .logo[aria-current='page'],
-  .logo:hover,
-  .logo:focus-visible {
+    /* The same on every page: the logo does not mark the current section */
     color: var(--color-text);
   }
 
