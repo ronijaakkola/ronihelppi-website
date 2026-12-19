@@ -14,6 +14,7 @@ Interview skills (grill-me, grilling, motion-brief) are answered by the user. Wh
 ## Docs
 - Lab demos (adding, recording, DialKit): `src/lab/README.md`
 - Images and video in posts: `docs/post-media.md`
+- Hero pill pictures: pick and place them at `/dev/hero-pictures` on the dev server (`src/dev/hero-pictures/`); picks are saved to `src/data/hero-pictures.json`
 
 ## Testing
 Testing procedure and guidelines has been defined in the @TESTING.md file. Read it before running tests or modifying test code.
