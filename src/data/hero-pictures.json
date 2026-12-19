@@ -1,0 +1,50 @@
+[
+  {
+    "src": "/src/content/images/vuoro-cover.jpg",
+    "x": 50,
+    "y": 50,
+    "zoom": 1
+  },
+  {
+    "src": "/src/content/images/resokill-cover.png",
+    "x": 71,
+    "y": 69.5,
+    "zoom": 1
+  },
+  {
+    "src": "/src/content/images/the-home-desk-cover.jpg",
+    "x": 50,
+    "y": 50,
+    "zoom": 1
+  },
+  {
+    "src": "/src/content/images/resokill-gameplay-3.png",
+    "x": 50,
+    "y": 50,
+    "zoom": 1
+  },
+  {
+    "src": "/src/content/images/vuoro-1.png",
+    "x": 50,
+    "y": 50,
+    "zoom": 1
+  },
+  {
+    "src": "/src/content/images/vuoro-2.png",
+    "x": 50,
+    "y": 50,
+    "zoom": 1
+  },
+  {
+    "src": "/src/content/images/vuoro-3.png",
+    "x": 50,
+    "y": 50,
+    "zoom": 1
+  },
+  {
+    "src": "/public/lab/sliding-tabs/poster.webp",
+    "x": 50,
+    "y": 50,
+    "zoom": 1.2
+  }
+]

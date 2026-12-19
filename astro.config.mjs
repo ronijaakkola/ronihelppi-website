@@ -12,6 +12,7 @@ import { rehypeHeadingLinks } from './src/utils/rehype-heading-links';
 import { remarkCodeTitle } from './src/utils/remark-code-title';
 import { remarkToc } from './src/utils/remark-toc';
 import { fileURLToPath } from 'node:url';
+import { heroPicturesTool } from './src/dev/hero-pictures/integration';
 
 // DialKit is a dev-only tuning panel for the Lab demos. Production builds swap
 // it for a stub that returns each control's default, so demo code imports
@@ -36,6 +37,7 @@ export default defineConfig({
   integrations: [
     sitemap(),
     react(),
+    heroPicturesTool(),
     {
       name: 'after-poster-directive',
       hooks: {

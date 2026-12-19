@@ -56,6 +56,7 @@ npm run check
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
 │   │   ├── title.test.ts                     # Title extraction tests
+│   │   ├── hero-swap.test.ts                 # Hero pill swap: which pill changes next, and to which picture
 │   │   ├── showcase.test.ts                  # Selected work row: curated pictures only, orders that keep a project's pictures apart
 │   │   └── page-lifecycle.test.ts            # onPage: once per page, teardown before next
 │   ├── data/
@@ -81,10 +82,10 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (178 tests)
+### Unit Tests (199 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
-- **Utility Functions** (36 tests): sortByDate, readTime, title extraction, the home project row order, experience years
+- **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
 - **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
 
 ### Build Validation Tests (16 tests)
@@ -93,8 +94,8 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (87 tests)
-- **Home Page** (15 tests): Navigation, content display, the Selected work row (new order per visit, projects kept apart), current-section marking
+### E2E Tests (90 tests)
+- **Home Page** (18 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
@@ -149,7 +150,7 @@ This ensures type errors and unit test failures are caught before commits.
 
 ## Local Gotchas
 
-- **Preview server.** Astro 7's `astro preview` runs as a daemon and Playwright reuses it locally, so a stale or stray daemon serves old `dist/` or leaves nothing on 4321 (it may sit on 4322). After every build, run `npx astro preview stop` before `npx playwright test`; "webServer exited early" on a first run is the daemon starting, so re-run once. If your element is in `dist/*.html` but missing in the test DOM, the server is stale. The server on 4321 can also belong to another worktree, and Playwright reuses it without checking: confirm with `lsof -a -p $(lsof -tiTCP:4321 -sTCP:LISTEN) -d cwd` before trusting a red or green run.
+- **Preview server.** Astro 7's `astro preview` runs as a daemon and Playwright reuses it locally, so a stale or stray daemon serves old `dist/` or leaves nothing on 4321 (it may sit on 4322). After every build, run `npx astro preview stop` before `npx playwright test`; "webServer exited early" on a first run is the daemon starting, so re-run once. If your element is in `dist/*.html` but missing in the test DOM, the server is stale. The server on 4321 can also belong to another worktree, and Playwright reuses it without checking: confirm with `lsof -a -p $(lsof -tiTCP:4321 -sTCP:LISTEN) -d cwd` before trusting a red or green run. When it is another worktree's, leave it running and use a spare port: a temporary config at the repo root that spreads `playwright.config.ts` and overrides `use.baseURL` and `webServer` (`npx astro preview --port 4332`, `reuseExistingServer: true`), run with `--config`.
 - **Stale styles in the dev server.** After an edit, the dev server can keep serving a component's old `<style>` module, even though the page's HTML is new. If the layout doesn't change, `curl` the `?astro&type=style` URL. If it shows the old rules, restart the dev server.
 - **Markdown plugin edits** need a clean build, because the content layer caches rendered entries: `rm -rf .astro dist node_modules/.astro && npm run build`. The plugin's unit tests turn green while the built page still lags.
 - **Reading results.** Judge a run by its exit code or by grepping `passed|failed|flaky` (for `npm run check`, `^- [0-9]+ error`: its summary spreads over several lines, so `tail` can hide the error count), and check that the count went up after adding a test. Chain a push after tests with `&&`, never `;`.
@@ -159,6 +160,7 @@ This ensures type errors and unit test failures are caught before commits.
 - **Client-side navigation and page scripts.** After clicking a link, the router updates the URL before the new page's scripts run on `astro:page-load`. A test that exercises page scripts right after navigating waits for `html:not(.is-navigating)` first (BaseLayout drops the class in the same dispatch), as `heading-rail.spec.ts` does.
 - **The home page's project row moves.** Playwright won't click an element that never settles. Hover `.project-marquee` first (pointing at it stops the row), or start from the projects grid.
 - **Sandboxes without outside network.** The theme test that expects no console errors fails where the analytics host (`gc.zgo.at`) is blocked, on master too. Check the error is `ERR_TUNNEL_CONNECTION_FAILED` before chasing it.
+- **Server-only modules in page scripts.** `npm run check` passes when a page `<script>` imports a value from a module that uses `node:fs` or `astro:assets` (`src/utils/hero-pictures.ts`); it only fails in the browser console. Import types from such a module, and keep values a script shares with the server in a plain module (`src/utils/hero-swap.ts`).
 - **Vitest 5 `--reporter=json`** writes to `.vitest/json/output.json` instead of stdout; pass `--outputFile` to choose the path.
 
 ## When Tests Fail
