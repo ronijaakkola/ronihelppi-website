@@ -30,9 +30,12 @@ const formattedDate = longDate(post.data.date);
 
 // Get related posts from frontmatter (properly typed)
 const relatedPostSlugs = post.data.relatedPosts || [];
-const relatedPosts: CollectionEntry<'posts'>[] = relatedPostSlugs
-  .map((slug: string) => allPosts.find((p) => p.id === slug))
-  .filter((p): p is CollectionEntry<'posts'> => p !== undefined);
+const relatedPosts: CollectionEntry<'posts'>[] = relatedPostSlugs.map((slug: string) => {
+  const related = allPosts.find((p) => p.id === slug);
+  // A renamed post would otherwise drop out of the list unnoticed
+  if (!related) throw new Error(`"${post.id}" lists a related post that does not exist: "${slug}"`);
+  return related;
+});
 
 // Get hero image from frontmatter
 const heroImage = post.data.heroImage;
@@ -165,7 +168,9 @@ const schemas = [
       </div>
     </article>
   </main>
-  <script is:inline type="text/plain" id="post-body-raw" set:text={post.body || ''} />
+  {/* JSON, because a script's text is not HTML-decoded: set:text would hand
+      "Copy post" the body with &#39; and &lt; in it */}
+  <script is:inline type="application/json" id="post-body-raw" set:html={JSON.stringify(post.body || '').replace(/</g, '\\u003c')} />
 </BaseLayout>
 
 <style>
@@ -452,7 +457,7 @@ const schemas = [
 
     btn.addEventListener('click', async () => {
       const title = btn.dataset.title ?? '';
-      const body = document.getElementById('post-body-raw')?.textContent ?? '';
+      const body: string = JSON.parse(document.getElementById('post-body-raw')?.textContent || '""');
       const markdown = `# ${title}\n\n${body}`;
 
       try {

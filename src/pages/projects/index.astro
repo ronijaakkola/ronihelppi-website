@@ -8,7 +8,7 @@ import { sortProjects } from '../../utils/sortProjects';
 
 const projects = sortProjects(await getCollection('projects'));
 
-const getCategoryFromTag = (tag: string) => tag.replace('#', '');
+const getCategoryFromTag = (tag: string) => tag.replace('#', '').toLowerCase();
 
 // Filters come from the content tags: "All" first, then the categories A–Z
 const categoryCounts = new Map<string, number>();
@@ -54,19 +54,23 @@ const schemas = [
         <p class="page-intro intro">
           A mix of shipped client work, experiments, and games. Some are polished case studies, some are smaller builds that were worth documenting because they taught me something specific.
         </p>
-        <div class="filters" role="group" aria-label="Filter projects by category">
-          {filters.map((filter, index) => (
-            <button
-              class:list={['filter-chip', { active: index === 0 }]}
-              data-filter={filter.id}
-              type="button"
-              aria-pressed={index === 0 ? 'true' : 'false'}
-            >
-              <span class="filter-name">{filter.label}</span>
-              <span class="filter-count">{filter.count}</span>
-            </button>
-          ))}
-        </div>
+        {projects.length > 0 ? (
+          <div class="filters" role="group" aria-label="Filter projects by category">
+            {filters.map((filter, index) => (
+              <button
+                class:list={['filter-chip', { active: index === 0 }]}
+                data-filter={filter.id}
+                type="button"
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                <span class="filter-name">{filter.label}</span>
+                <span class="filter-count">{filter.count}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p class="page-intro">No projects here yet.</p>
+        )}
         <div class="visually-hidden" aria-live="polite" id="filter-status"></div>
       </header>
 
@@ -75,7 +79,7 @@ const schemas = [
           <ProjectCard
             project={item}
             class:list={['grid-item', { 'cascade-item': index >= 3 }]}
-            data-categories={item.data.tags?.map(getCategoryFromTag).join(',') ?? ''}
+            data-categories={JSON.stringify(item.data.tags?.map(getCategoryFromTag) ?? [])}
             style={`--cascade-delay: ${Math.max(index - 2, 0) * 60}ms`}
             sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc((100vw - 96px) / 3), 282px"
             eager={index < 3}
@@ -90,11 +94,14 @@ const schemas = [
         (function () {
           var filter = new URLSearchParams(location.search).get('filter');
           if (!filter || filter === 'all') return;
+          var chips = document.querySelectorAll('.filter-chip');
+          // A filter no chip offers shows everything, as the page script does
+          if (!Array.prototype.some.call(chips, function (chip) { return chip.dataset.filter === filter; })) return;
           document.querySelectorAll('.grid-item').forEach(function (item) {
-            var categories = (item.dataset.categories || '').split(',');
+            var categories = JSON.parse(item.dataset.categories || '[]');
             item.classList.toggle('hidden', categories.indexOf(filter) < 0);
           });
-          document.querySelectorAll('.filter-chip').forEach(function (chip) {
+          chips.forEach(function (chip) {
             var on = chip.dataset.filter === filter;
             chip.classList.toggle('active', on);
             chip.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -115,12 +122,14 @@ const schemas = [
     padding-bottom: 40px;
   }
 
-  /* Project filter: a track of pills; the chosen one turns light */
+  /* Project filter: a track of pills; the chosen one turns light. The radii
+     are those of a one-row track and a one-line chip, so the corners stay the
+     same when the chips wrap to more rows or a long name to more lines. */
   .filters {
     display: inline-flex;
     flex-wrap: wrap;
     padding: 4px;
-    border-radius: var(--radius-pill);
+    border-radius: 20px;
     background: var(--color-surface);
   }
 
@@ -131,8 +140,9 @@ const schemas = [
     min-height: 32px;
     padding: 4px 14px;
     border: none;
-    border-radius: var(--radius-pill);
+    border-radius: 16px;
     background: transparent;
+    text-align: left;
     font-family: var(--font-sans);
     font-size: 14px;
     font-weight: 500;
@@ -235,6 +245,11 @@ const schemas = [
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  // A card's categories: a JSON list, because a category may contain a comma
+  function categoriesOf(item: HTMLElement): string[] {
+    return JSON.parse(item.dataset.categories || '[]');
+  }
+
   // Filter functionality
   function applyFilter(filter: string, filterChips: NodeListOf<HTMLElement>, gridItems: NodeListOf<HTMLElement>) {
     filterChips.forEach((c) => {
@@ -249,7 +264,7 @@ const schemas = [
     }
 
     gridItems.forEach((item) => {
-      const categories = item.dataset.categories ? item.dataset.categories.split(',') : [];
+      const categories = categoriesOf(item);
       if (filter === 'all' || categories.includes(filter)) {
         item.classList.remove('hidden');
       } else {
@@ -353,7 +368,7 @@ const schemas = [
     const entering: HTMLElement[] = [];
     const exiting: HTMLElement[] = [];
     gridItems.forEach((item) => {
-      const categories = item.dataset.categories ? item.dataset.categories.split(',') : [];
+      const categories = categoriesOf(item);
       const shouldShow = filter === 'all' || categories.includes(filter);
       const wasShown = wasVisible.has(item);
 
@@ -437,7 +452,9 @@ const schemas = [
     // Initial render applies the URL filter with no animation, so the first
     // paint (and the cascade entrance) is untouched. Interactions below animate.
     const params = new URLSearchParams(window.location.search);
-    const initialFilter = params.get('filter') || 'all';
+    // A filter no chip offers (a mistyped or outdated link) shows everything
+    const requested = params.get('filter');
+    const initialFilter = Array.from(filterChips).some((chip) => chip.dataset.filter === requested) ? requested! : 'all';
     applyFilter(initialFilter, filterChips, gridItems);
 
     filterChips.forEach((chip) => {

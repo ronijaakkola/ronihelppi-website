@@ -45,7 +45,7 @@ test('a shared project filter link is filtered before the page scripts load', as
   const hidden = page.locator('.grid-item.hidden');
   await expect(hidden).not.toHaveCount(0);
   for (const card of await cards.all()) {
-    const categories = ((await card.getAttribute('data-categories')) ?? '').split(',');
+    const categories: string[] = JSON.parse((await card.getAttribute('data-categories')) ?? '[]');
     if (categories.includes('games')) await expect(card).toBeVisible();
     else await expect(card).toBeHidden();
   }

@@ -9,6 +9,7 @@ import { rehypeExternalLinkPunctuation } from './src/utils/rehype-external-link-
 import { rehypeCodeBlocks } from './src/utils/rehype-code-blocks';
 import { rehypeImageFigure } from './src/utils/rehype-image-figure';
 import { rehypeHeadingLinks } from './src/utils/rehype-heading-links';
+import { rehypeTableScroll } from './src/utils/rehype-table-scroll';
 import { remarkCodeTitle } from './src/utils/remark-code-title';
 import { remarkToc } from './src/utils/remark-toc';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +69,7 @@ export default defineConfig({
       rehypePlugins: [
         rehypeCodeBlocks,
         rehypeImageFigure,
+        rehypeTableScroll,
         rehypeHeadingLinks,
         [rehypeExternalLinks, {
           target: '_blank',

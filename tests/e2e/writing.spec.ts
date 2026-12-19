@@ -175,6 +175,21 @@ test.describe('Copy post button', () => {
   });
 });
 
+test.describe('Copy post text', () => {
+  test('copies the markdown source, not HTML entities', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const url = '/writing/every-monday-my-agent-ships-me-a-magazine';
+    await page.goto(url);
+    await page.locator('.copy-markdown-btn').click();
+    await expect(page.locator('.copy-markdown-btn')).toContainText('Copied');
+
+    // The .md twin of the page is the same title and body
+    const source = await (await page.request.get(`${url}.md`)).text();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied.trim()).toBe(source.trim());
+  });
+});
+
 test.describe('Inline video embeds', () => {
   const POST = '/writing/every-monday-my-agent-ships-me-a-magazine/';
   // In document order.

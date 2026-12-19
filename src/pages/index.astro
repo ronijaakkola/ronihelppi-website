@@ -16,6 +16,8 @@ import { heroPictures } from '../utils/hero-pictures';
 
 const posts = sortByDateDesc(await getCollection('posts'));
 const projects = sortByDateDesc(await getCollection('projects'));
+// A section with nothing to show stays off the page
+const showcased = projects.filter((project) => project.data.showcase?.length);
 
 const schemas = [
   {
@@ -73,41 +75,45 @@ const pictures = await heroPictures();
         </div>
       </section>
 
-      <section class="section cascade-item projects-section" style="--i: 1" aria-labelledby="selected-work">
-        <div class="layout">
+      {showcased.length > 0 && (
+        <section class="section cascade-item projects-section" style="--i: 1" aria-labelledby="selected-work">
+          <div class="layout">
+            <div class="section-header">
+              <SectionHeading title="Selected work" id="selected-work" />
+              <a href="/projects" class="text-link">
+                View all<span class="visually-hidden"> projects</span>
+                <Icon name="arrow-right" />
+              </a>
+            </div>
+          </div>
+          <ProjectRow projects={showcased} />
+        </section>
+      )}
+
+      {posts.length > 0 && (
+        <section class="section cascade-item layout" style="--i: 2" aria-labelledby="latest-writing">
           <div class="section-header">
-            <SectionHeading title="Selected work" id="selected-work" />
-            <a href="/projects" class="text-link">
-              View all<span class="visually-hidden"> projects</span>
+            <SectionHeading title="Latest writing" id="latest-writing" />
+            <a href="/writing" class="text-link">
+              View all<span class="visually-hidden"> writing</span>
               <Icon name="arrow-right" />
             </a>
           </div>
-        </div>
-        <ProjectRow projects={projects} />
-      </section>
-
-      <section class="section cascade-item layout" style="--i: 2" aria-labelledby="latest-writing">
-        <div class="section-header">
-          <SectionHeading title="Latest writing" id="latest-writing" />
-          <a href="/writing" class="text-link">
-            View all<span class="visually-hidden"> writing</span>
-            <Icon name="arrow-right" />
-          </a>
-        </div>
-        <ul class="posts-list">
-          {posts.slice(0, 3).map((post) => (
-            <li>
-              <PostListItem
-                title={getTitleFromEntry(post)}
-                date={post.data.date}
-                href={`/writing/${post.id}`}
-                description={post.data.summary ?? post.data.description}
-                dateFormat="short"
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
+          <ul class="posts-list">
+            {posts.slice(0, 3).map((post) => (
+              <li>
+                <PostListItem
+                  title={getTitleFromEntry(post)}
+                  date={post.data.date}
+                  href={`/writing/${post.id}`}
+                  description={post.data.summary ?? post.data.description}
+                  dateFormat="short"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section class="section cascade-item layout" style="--i: 3" aria-labelledby="lab-heading">
         <div class="section-header">
