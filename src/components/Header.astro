@@ -212,6 +212,10 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     /* The ascender rises out of the line without making it taller, so the
        name stays on the nav's centre line */
     margin-top: -0.5em;
+    /* Optical, not metric: with its foot exactly on the baseline the tall
+       mark looks high beside the name, so it sits a little below it, about
+       as far as the name's descenders go */
+    translate: 0 var(--mark-drop, 0.12em);
     overflow: visible;
     fill: none;
     stroke-width: 10;
@@ -729,6 +733,7 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     .logo-mark {
       height: 34px;
       margin-top: 0;
+      translate: none;
     }
 
     .edge-top::before {
