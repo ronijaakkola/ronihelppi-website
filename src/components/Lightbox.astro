@@ -21,7 +21,7 @@
           </svg>
         </button>
 
-        <figcaption class="lightbox-caption"></figcaption>
+        <figcaption class="lightbox-caption"><span class="lightbox-caption-text"></span></figcaption>
 
         <button class="lightbox-nav lightbox-next" type="button" aria-label="Next image">
           <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -137,8 +137,13 @@
   .lightbox-image {
     max-width: 100%;
     max-height: calc(100vh - var(--gap-lg) * 2 - 44px - var(--gap-2xs) - 44px);
-    width: auto;
+    /* --w and --h are the picture's pixel size (set by the script). The width
+       is the largest that fits both limits at that ratio, which is the size
+       the loaded picture takes; without them the box sizes itself on load. */
+    --fit-height: calc(100vh - var(--gap-lg) * 2 - 44px - var(--gap-2xs) - 44px);
+    width: min(var(--w) * 1px, 100vw - var(--gap-lg) * 2, var(--fit-height) * var(--w) / var(--h));
     height: auto;
+    aspect-ratio: var(--w) / var(--h);
     object-fit: contain;
     border: 1px solid var(--color-border);
     /* Same corners as the picture in the article (global.css) */
@@ -213,10 +218,23 @@
     text-align: center;
     flex: 1;
     padding: 0 var(--gap-md);
+    /* Every picture's caption sits in the same cell, all but the current one
+       invisible, so the caption is always as tall as the longest and the
+       arrows don't move from picture to picture. */
+    display: grid;
   }
 
-  .lightbox-caption:empty {
-    display: block;
+  .lightbox-caption > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  /* The spare captions are generated content, so they add no text to the page */
+  .lightbox-caption :global(.lightbox-caption-sizer) {
+    visibility: hidden;
+  }
+
+  .lightbox-caption :global(.lightbox-caption-sizer)::before {
+    content: attr(data-text);
   }
 
   /* Lightbox trigger button wrapping images */
@@ -293,6 +311,9 @@
   interface LightboxImage {
     src: string;
     alt: string;
+    /** Pixel size from the picture's attributes; 0 when it has none. */
+    width: number;
+    height: number;
   }
 
   function initLightbox() {
@@ -302,6 +323,7 @@
 
     const image = dialog.querySelector('.lightbox-image') as HTMLImageElement;
     const caption = dialog.querySelector('.lightbox-caption') as HTMLElement;
+    const captionText = dialog.querySelector('.lightbox-caption-text') as HTMLElement;
     const closeBtn = dialog.querySelector('.lightbox-close') as HTMLButtonElement;
     const prevBtn = dialog.querySelector('.lightbox-prev') as HTMLButtonElement;
     const nextBtn = dialog.querySelector('.lightbox-next') as HTMLButtonElement;
@@ -321,6 +343,8 @@
         return {
           src: imgEl.src || imgEl.currentSrc,
           alt: imgEl.alt || '',
+          width: Number(imgEl.getAttribute('width')) || 0,
+          height: Number(imgEl.getAttribute('height')) || 0,
         };
       });
     }
@@ -341,9 +365,18 @@
 
       const current = images[currentIndex];
       const applyImage = () => {
+        // Size the box from the picture's own dimensions before the file
+        // arrives, so the close button and arrows don't move when it does
+        if (current.width && current.height) {
+          image.style.setProperty('--w', String(current.width));
+          image.style.setProperty('--h', String(current.height));
+        } else {
+          image.style.removeProperty('--w');
+          image.style.removeProperty('--h');
+        }
         image.src = current.src;
         image.alt = current.alt;
-        caption.textContent = current.alt;
+        captionText.textContent = current.alt;
       };
 
       // Update nav button visibility (hide if at boundary)
@@ -392,6 +425,16 @@
 
       currentIndex = Math.max(0, Math.min(index, images.length - 1));
       triggerElement = trigger;
+
+      // Reserve the caption's height for the longest caption on the page
+      caption.querySelectorAll('.lightbox-caption-sizer').forEach((el) => el.remove());
+      for (const { alt } of images) {
+        const sizer = document.createElement('span');
+        sizer.className = 'lightbox-caption-sizer';
+        sizer.dataset.text = alt;
+        sizer.setAttribute('aria-hidden', 'true');
+        caption.append(sizer);
+      }
 
       // Reset animation state (including a swap that was mid-flight on close)
       swapToken++;
