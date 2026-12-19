@@ -173,8 +173,9 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
   .logo {
     justify-self: start;
     display: inline-flex;
-    align-items: center;
-    gap: 9px;
+    /* The mark stands on the name's baseline, like a letter */
+    align-items: baseline;
+    gap: 8px;
     font-family: var(--font-display);
     font-size: var(--text-display-small);
     font-weight: 500;
@@ -205,7 +206,12 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     --mark-quiet: #5c5b58;
     flex-shrink: 0;
     width: auto;
-    height: 1.5em;
+    /* Sized so the r is as tall as the name's capitals; the ascender rises
+       above them */
+    height: 1.28em;
+    /* The ascender rises out of the line without making it taller, so the
+       name stays on the nav's centre line */
+    margin-top: -0.5em;
     overflow: visible;
     fill: none;
     stroke-width: 10;
@@ -722,6 +728,7 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
 
     .logo-mark {
       height: 34px;
+      margin-top: 0;
     }
 
     .edge-top::before {
