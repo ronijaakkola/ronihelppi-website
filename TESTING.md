@@ -71,10 +71,10 @@ npm run check
         ├── home.spec.ts                      # Home page E2E tests
         ├── about.spec.ts                     # About page E2E tests
         ├── writing.spec.ts                    # Writing pages E2E tests (incl. Copy post binds once per page)
-        ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll
-        ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones
+        ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
+        ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
-        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, DialKit absence, expanding search demo
+        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, expanding search demo
         ├── 404.spec.ts                       # Error page tests
         ├── accessibility.spec.ts             # Accessibility tests (axe-core)
         └── mobile.spec.ts                    # Mobile/tablet viewport tests
@@ -94,14 +94,14 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (220 tests)
+### E2E Tests (243 tests)
 - **Home Page** (15 tests): Navigation, content display, the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
 - **404 Page** (9 tests): Error page display and navigation
-- **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll
-- **Contact dialog** (4 tests): Opening from the button, the C key and the mobile menu; closing and focus return
+- **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll, the solid strip iOS Safari reads to colour the status bar area
+- **Contact dialog** (10 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
 - **Mobile/Tablet** (11 tests): Responsive layout validation at 375px and 768px viewports, card border frame (single `::after` border, integer geometry)
 
@@ -149,7 +149,7 @@ This ensures type errors and unit test failures are caught before commits.
 
 ## Local Gotchas
 
-- **Preview server.** Astro 7's `astro preview` runs as a daemon and Playwright reuses it locally, so a stale or stray daemon serves old `dist/` or leaves nothing on 4321 (it may sit on 4322). After every build, run `npx astro preview stop` before `npx playwright test`; "webServer exited early" on a first run is the daemon starting, so re-run once. If your element is in `dist/*.html` but missing in the test DOM, the server is stale.
+- **Preview server.** Astro 7's `astro preview` runs as a daemon and Playwright reuses it locally, so a stale or stray daemon serves old `dist/` or leaves nothing on 4321 (it may sit on 4322). After every build, run `npx astro preview stop` before `npx playwright test`; "webServer exited early" on a first run is the daemon starting, so re-run once. If your element is in `dist/*.html` but missing in the test DOM, the server is stale. The server on 4321 can also belong to another worktree, and Playwright reuses it without checking: confirm with `lsof -a -p $(lsof -tiTCP:4321 -sTCP:LISTEN) -d cwd` before trusting a red or green run.
 - **Stale styles in the dev server.** After an edit, the dev server can keep serving a component's old `<style>` module, even though the page's HTML is new. If the layout doesn't change, `curl` the `?astro&type=style` URL. If it shows the old rules, restart the dev server.
 - **Markdown plugin edits** need a clean build, because the content layer caches rendered entries: `rm -rf .astro dist node_modules/.astro && npm run build`. The plugin's unit tests turn green while the built page still lags.
 - **Reading results.** Judge a run by its exit code or by grepping `passed|failed|flaky` (for `npm run check`, `^- [0-9]+ error`: its summary spreads over several lines, so `tail` can hide the error count), and check that the count went up after adding a test. Chain a push after tests with `&&`, never `;`.
@@ -158,6 +158,7 @@ This ensures type errors and unit test failures are caught before commits.
 - **Measure motion in headless Playwright.** A background Chrome tab is hidden, so transitions finish instantly there.
 - **Client-side navigation and page scripts.** After clicking a link, the router updates the URL before the new page's scripts run on `astro:page-load`. A test that exercises page scripts right after navigating waits for `html:not(.is-navigating)` first (BaseLayout drops the class in the same dispatch), as `heading-rail.spec.ts` does.
 - **The home page's project row moves.** Playwright won't click an element that never settles. Hover `.project-marquee` first (pointing at it stops the row), or start from the projects grid.
+- **Sandboxes without outside network.** The theme test that expects no console errors fails where the analytics host (`gc.zgo.at`) is blocked, on master too. Check the error is `ERR_TUNNEL_CONNECTION_FAILED` before chasing it.
 - **Vitest 5 `--reporter=json`** writes to `.vitest/json/output.json` instead of stdout; pass `--outputFile` to choose the path.
 
 ## When Tests Fail

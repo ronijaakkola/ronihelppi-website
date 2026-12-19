@@ -27,6 +27,7 @@
   --color-accent-line: #86e57f;
   --color-accent-text: #86e57f;
   --color-scrim: rgba(0, 0, 0, 0.6);
+  --color-grabber: rgba(255, 255, 255, 0.25);
 
   /* Legacy names, kept so every component reads the same palette */
   --color-text-primary: var(--color-text);
@@ -100,10 +101,16 @@
   --layout-width: 880px;
   --content-width: 880px;
   --prose-width: 640px;
-  --page-gutter: 40px;
-  --nav-gutter: 48px;
+  /* Landscape phones: the page runs under the notch (viewport-fit=cover),
+     so a gutter is never narrower than the safe area beside it */
+  --safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --page-gutter: max(40px, var(--safe-inline));
+  --nav-gutter: max(48px, var(--safe-inline));
   --header-height: 104px;
   --header-height-scrolled: 72px;
+  /* How far fixed top layers reach above the viewport, to cover the strip iOS
+     Safari leaves under the status bar */
+  --status-overhang: 100px;
 
   /* Spacing */
   --gap-section: 80px;
@@ -141,7 +148,9 @@
 
 /* Light theme ("calm-light"): only colours change. */
 :root[data-theme='light'] {
-  color-scheme: light;
+  /* `only` keeps Safari's Adaptive Dark Mode from auto-darkening the light
+     theme: a bare `light` reads as a light-only site it may darken. */
+  color-scheme: light only;
 
   --color-bg: #f7f3eb;
   --color-surface: #efeae0;
@@ -162,6 +171,7 @@
   --color-accent-line: #23802d;
   --color-accent-text: #1d6e27;
   --color-scrim: rgba(28, 27, 24, 0.35);
+  --color-grabber: rgba(28, 27, 24, 0.4);
 
   --color-overlay: rgba(247, 243, 235, 0.96);
   --color-overlay-light: rgba(247, 243, 235, 0.6);
@@ -219,6 +229,12 @@ html {
   -moz-osx-font-smoothing: grayscale;
   scrollbar-gutter: stable;
   background-color: var(--color-bg);
+  /* The lightbox closes on a tap of its image or backdrop, which aren't links
+     or buttons, so the grey tap flash is switched off for the whole page */
+  -webkit-tap-highlight-color: transparent;
+  /* No font inflation when a phone turns to landscape */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   /* Anchor jumps land clear of the sticky nav */
   scroll-padding-top: calc(var(--header-height-scrolled) + 16px);
 }
@@ -242,7 +258,7 @@ body {
   line-height: var(--leading-body);
   color: var(--color-text);
   background-color: var(--color-bg);
-  min-height: 100vh;
+  min-height: 100svh;
   font-feature-settings: 'cv11', 'ss03';
 }
 
@@ -306,7 +322,13 @@ a,
 button,
 [role='button'] {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+}
+
+/* A long press on a control doesn't select its label */
+button,
+[role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 a {
@@ -340,7 +362,9 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-a:focus-visible {
+/* Zero specificity, so a link styled as something else (.button's pill)
+   keeps its own radius when focused */
+:where(a:focus-visible) {
   border-radius: 4px;
 }
 
@@ -385,10 +409,16 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
-.button:hover,
 .button:focus-visible {
   background-color: var(--color-surface-raised-hover);
   text-decoration: none;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background-color: var(--color-surface-raised-hover);
+    text-decoration: none;
+  }
 }
 
 .button:active {
@@ -402,9 +432,14 @@ a:focus-visible {
   color: var(--color-on-accent);
 }
 
-.button--primary:hover,
 .button--primary:focus-visible {
   background-color: var(--color-accent-hover);
+}
+
+@media (hover: hover) {
+  .button--primary:hover {
+    background-color: var(--color-accent-hover);
+  }
 }
 
 .button--primary:active {
@@ -577,7 +612,7 @@ ol {
 .site-wrapper {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100svh;
 }
 
 .main {
@@ -1164,9 +1199,14 @@ ol {
   opacity: 1;
 }
 
-.code-copy-btn:hover,
 .code-copy-btn:focus-visible {
   background: var(--color-surface-raised-hover);
+}
+
+@media (hover: hover) {
+  .code-copy-btn:hover {
+    background: var(--color-surface-raised-hover);
+  }
 }
 
 .code-copy-btn:active {
@@ -1347,8 +1387,8 @@ ol {
 /* Tablet */
 @media (max-width: 960px) {
   :root {
-    --page-gutter: var(--spacing-horizontal-tablet);
-    --nav-gutter: 32px;
+    --page-gutter: max(var(--spacing-horizontal-tablet), var(--safe-inline));
+    --nav-gutter: max(32px, var(--safe-inline));
     --gap-section: 64px;
   }
 
@@ -1361,8 +1401,8 @@ ol {
 /* Phone */
 @media (max-width: 600px) {
   :root {
-    --page-gutter: var(--spacing-horizontal-phone);
-    --nav-gutter: 20px;
+    --page-gutter: max(var(--spacing-horizontal-phone), var(--safe-inline));
+    --nav-gutter: max(20px, var(--safe-inline));
     --header-height: 76px;
     --header-height-scrolled: 60px;
     --gap-section: 56px;

@@ -34,7 +34,18 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'viewport',
   },
-  integrations: [sitemap(), react()],
+  integrations: [
+    sitemap(),
+    react(),
+    {
+      name: 'after-poster-directive',
+      hooks: {
+        'astro:config:setup': ({ addClientDirective }) => {
+          addClientDirective({ name: 'after-poster', entrypoint: labPath('after-poster-directive.ts') });
+        },
+      },
+    },
+  ],
   vite: {
     resolve: {
       alias: isBuild
