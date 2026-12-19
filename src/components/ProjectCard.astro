@@ -18,7 +18,7 @@ interface Props extends HTMLAttributes<'a'> {
 
 const { project, sizes, aspect = '282 / 240', eager = false, priority = false, class: className, ...rest } = Astro.props;
 const title = getTitleFromEntry(project);
-const year = project.data.date.getFullYear();
+const year = project.data.date.getUTCFullYear();
 // The card shows the project's first showcase picture, else its cover
 const showcase = project.data.showcase?.[0];
 const picture = showcase?.src ?? project.data.coverImage;
@@ -30,20 +30,18 @@ const position = showcase?.position;
      whole card shrinks by 2%. Focus draws the ring around the picture. -->
 <a href={`/projects/${project.id}`} class:list={['project-card', className]} style={`--aspect: ${aspect}`} {...rest}>
   <span class="project-card-media card-frame">
-    {picture && (
-      <Image
-        src={picture}
-        alt=""
-        class="grid-item-image project-card-image"
-        widths={[335, 440, 670, 880]}
-        sizes={sizes}
-        format="webp"
-        quality={72}
-        loading={eager ? 'eager' : 'lazy'}
-        fetchpriority={priority ? 'high' : 'auto'}
-        style={position && `object-position: ${position}`}
-      />
-    )}
+    <Image
+      src={picture}
+      alt=""
+      class="grid-item-image project-card-image"
+      widths={[335, 440, 670, 880]}
+      sizes={sizes}
+      format="webp"
+      quality={72}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      style={position && `object-position: ${position}`}
+    />
   </span>
   <span class="project-card-caption">
     <span class="project-card-title grid-item-title">

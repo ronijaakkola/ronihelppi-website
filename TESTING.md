@@ -53,6 +53,8 @@ npm run check
 │   │   └── dialkit-stub.test.ts              # Production DialKit stub tests
 │   ├── utils/
 │   │   ├── remark-obsidian-images.test.ts    # Remark plugin tests
+│   │   ├── rehype-table-scroll.test.ts       # Tables get a scroll wrapper
+│   │   ├── content-slugs.test.ts             # Filenames that would share one slug
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
 │   │   ├── title.test.ts                     # Title extraction tests
@@ -61,7 +63,7 @@ npm run check
 │   ├── data/
 │   │   └── years.test.ts                     # About page experience years from date ranges
 │   └── content/
-│       └── authoring.test.ts                 # Content authoring checks (schemas are validated by the build)
+│       └── authoring.test.ts                 # Content authoring checks: relative hero paths, one slug per file (schemas are validated by the build)
 └── tests/
     ├── build/
     │   └── output.test.ts                    # Build validation tests
@@ -80,7 +82,7 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (178 tests)
+### Unit Tests (200 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
 - **Utility Functions** (36 tests): sortByDate, readTime, title extraction, the home project row order, experience years
@@ -92,7 +94,7 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (76 tests)
+### E2E Tests (220 tests)
 - **Home Page** (15 tests): Navigation, content display, the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation

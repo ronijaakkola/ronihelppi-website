@@ -585,6 +585,9 @@ ol {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* A word longer than its line (a compound, a URL, an email) breaks instead
+     of widening the page */
+  overflow-wrap: anywhere;
   padding-top: var(--spacing-top-desktop);
   padding-bottom: var(--spacing-bottom-desktop);
   width: 100%;
@@ -951,13 +954,20 @@ ol {
   margin-block: 40px;
 }
 
-/* Tables: a firmer line under the header, soft lines between rows */
+/* Tables: a firmer line under the header, soft lines between rows. A table
+   wider than the column scrolls inside its wrapper (rehype-table-scroll), so
+   its cells keep their words whole. */
+.prose-content .table-scroll {
+  overflow-x: auto;
+}
+
 .prose-content table {
   width: 100%;
   border-collapse: collapse;
   font-size: 16px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
 }
 
 .prose-content th {
@@ -1255,6 +1265,8 @@ ol {
 .toc-number {
   width: 12px;
   flex-shrink: 0;
+  /* A two-digit number runs into the gap instead of splitting in two */
+  overflow-wrap: normal;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }

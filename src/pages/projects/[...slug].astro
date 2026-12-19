@@ -46,7 +46,7 @@ const schemas = [
       name: 'Roni Helppi',
       url: 'https://ronihelppi.com',
     },
-    ...(item.data.coverImage && { image: new URL(item.data.coverImage.src, Astro.site).href }),
+    image: new URL(item.data.coverImage.src, Astro.site).href,
     ...(item.data.tags && { keywords: item.data.tags }),
   },
 ];
@@ -55,7 +55,7 @@ const schemas = [
 <BaseLayout
   title={`${title} — Roni Helppi`}
   description={description}
-  image={item.data.coverImage?.src}
+  image={item.data.coverImage.src}
   type="article"
   publishedTime={item.data.date.toISOString()}
   schemas={schemas}
@@ -75,21 +75,19 @@ const schemas = [
             {item.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' })}
           </time>
         </div>
-        {item.data.coverImage && (
-          <div class="cover-image-container">
-            <Image
-              src={item.data.coverImage}
-              alt={item.data.coverImageAlt || `Cover image for ${title}`}
-              class="cover-image"
-              widths={[600, 880, 1200, 1760]}
-              sizes="(max-width: 960px) calc(100vw - 2 * var(--page-gutter)), 880px"
-              format="webp"
-              quality={82}
-              loading="eager"
-              fetchpriority="high"
-            />
-          </div>
-        )}
+        <div class="cover-image-container">
+          <Image
+            src={item.data.coverImage}
+            alt={item.data.coverImageAlt || `Cover image for ${title}`}
+            class="cover-image"
+            widths={[600, 880, 1200, 1760]}
+            sizes="(max-width: 960px) calc(100vw - 2 * var(--page-gutter)), 880px"
+            format="webp"
+            quality={82}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
       </header>
 
       <div class="prose">
@@ -206,6 +204,7 @@ const schemas = [
   }
 
   .meta-label {
+    padding-right: 12px;
     font-size: 15px;
     line-height: 1.5;
     color: var(--color-text-muted);
@@ -294,9 +293,19 @@ const schemas = [
       padding-top: 16px;
     }
 
+    /* A long label wraps inside its button, and a word too long for a half-width
+       button hyphenates; 22px is the pill radius of the one-line button */
     .meta-links .button {
       width: 100%;
-      height: 44px;
+      height: auto;
+      min-height: 44px;
+      padding: 10px 12px;
+      overflow-wrap: break-word;
+      hyphens: auto;
+      border-radius: 22px;
+      line-height: 1.3;
+      text-align: center;
+      white-space: normal;
     }
 
     .meta-links .button:first-child,

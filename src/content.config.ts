@@ -24,7 +24,7 @@ const projectsCollection = defineCollection({
     order: z.number().int().optional(),
     description: z.string().min(1),
     tags: z.array(z.string()).optional(),
-    coverImage: image().optional(),
+    coverImage: image(),
     subtitle: z.string().optional(),
     coverImageAlt: z.string().optional(),
     /** Hand-picked pictures for the home page's Selected work row; the first is the phone card. Without them the project stays out of the row. */

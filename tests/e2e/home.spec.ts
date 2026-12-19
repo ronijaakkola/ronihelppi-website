@@ -66,13 +66,26 @@ test.describe('Home Page', () => {
 
       const row = await rowProjects(page, '.marquee-set');
       expectSpreadOut(row);
-      // The second copy, which carries the loop, is in the same order
+      // A repeated copy, which carries the loop, is in the same order
       expect(await rowProjects(page, '.marquee-set[aria-hidden]')).toEqual(row);
       orders.push((await rowPictures(page, '.marquee-set')).join());
       orders.push((await rowPictures(page, '.swipe-track')).join());
     }
     expect(orders[0], 'moving row').not.toBe(orders[2]);
     expect(orders[1], 'swipe row').not.toBe(orders[3]);
+  });
+
+  // The row loops by sliding one copy's width, so past the first copy there
+  // must be at least a screen's width of pictures
+  test('the selected work row fills a wide screen through its whole loop', async ({ page }) => {
+    await page.setViewportSize({ width: 2560, height: 900 });
+    await page.goto('/');
+
+    const { rest, strip } = await page.locator('.project-marquee').evaluate((row) => ({
+      rest: row.querySelector<HTMLElement>('.marquee-track')!.offsetWidth - row.querySelector<HTMLElement>('.marquee-set')!.offsetWidth,
+      strip: (row as HTMLElement).offsetWidth,
+    }));
+    expect(rest).toBeGreaterThanOrEqual(strip);
   });
 
   test('the selected work row is in a fitting order after navigating back home', async ({ page }) => {

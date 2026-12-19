@@ -34,6 +34,10 @@ const itemOrders = showcaseOrders(items.map((item) => item.project.id), ORDERS);
 const rowItems = (itemOrders[0] ?? []).map((i) => items[i]);
 const trackWidth = items.reduce((sum, item) => sum + item.width + GAP, 0);
 const duration = `${Math.round(trackWidth / SPEED)}s`;
+// The row loops by sliding one copy's width, so the copies must reach one
+// copy past the widest screen it should fill, however few pictures there are.
+const FILL_WIDTH = 3840;
+const copies = Array.from({ length: Math.max(2, Math.ceil(FILL_WIDTH / trackWidth) + 1) }, (_, copy) => copy);
 
 const cards = projects
   .filter((project) => project.data.showcase?.length)
@@ -47,10 +51,10 @@ const cardOrders = showcaseOrders(cards.map((card) => card.project.id), ORDERS);
 const rowCards = (cardOrders[0] ?? []).map((i) => cards[i]);
 ---
 
-<div class="project-marquee" style={`--duration: ${duration}`} data-orders={JSON.stringify(itemOrders)}>
+<div class="project-marquee" style={`--duration: ${duration}; --copies: ${copies.length}`} data-orders={JSON.stringify(itemOrders)}>
   <div class="marquee-track">
-    {[0, 1].map((copy) => (
-      <ul class="marquee-set" aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1}>
+    {copies.map((copy) => (
+      <ul class="marquee-set" aria-hidden={copy > 0 ? 'true' : undefined} inert={copy > 0}>
         {rowItems.map(({ i, project, picture, title, width }) => (
           <li data-i={i}>
             <a href={`/projects/${project.id}`} class="marquee-item" style={`--w: ${width}px`}>
@@ -64,7 +68,7 @@ const rowCards = (cardOrders[0] ?? []).map((i) => cards[i]);
                 loading="lazy"
               />
               <span class="marquee-name">
-                {title}
+                <span class="marquee-name-text">{title}</span>
                 <Icon name="arrow-right" />
               </span>
             </a>
@@ -163,9 +167,10 @@ const rowCards = (cardOrders[0] ?? []).map((i) => cards[i]);
     animation-play-state: paused;
   }
 
+  /* One copy's width, so the next copy lands where the first one started */
   @keyframes marquee {
     to {
-      transform: translateX(-50%);
+      transform: translateX(calc(-100% / var(--copies)));
     }
   }
 
@@ -210,6 +215,7 @@ const rowCards = (cardOrders[0] ?? []).map((i) => cards[i]);
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    max-width: calc(100% - 24px);
     height: 34px;
     padding: 0 14px;
     border-radius: var(--radius-pill);
@@ -220,6 +226,18 @@ const rowCards = (cardOrders[0] ?? []).map((i) => cards[i]);
     opacity: 0;
     transform: translateY(4px);
     transition: opacity 180ms ease, transform 220ms var(--ease-out);
+  }
+
+  /* A name longer than its picture is cut with an ellipsis */
+  .marquee-name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .marquee-name :global(svg) {
+    flex-shrink: 0;
   }
 
   .marquee-item:focus-visible .marquee-name {

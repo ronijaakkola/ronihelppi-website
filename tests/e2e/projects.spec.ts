@@ -222,6 +222,16 @@ test.describe('Project card layout', () => {
 // cards. Neither means a card is stuck mid-glide.
 const isIdentityTransform = (t: string) => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)';
 
+test.describe('Project filter from the URL', () => {
+  test('an unknown ?filter= shows every project under "All"', async ({ page }) => {
+    await page.goto('/projects?filter=no-such-category');
+
+    await expect(page.locator('.filter-chip[data-filter="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.grid-item.hidden')).toHaveCount(0);
+    await expect(page.locator('.grid-item').first()).toBeVisible();
+  });
+});
+
 test.describe('Project card filter animation', () => {
   // Vuoro is #apps; Clear Skies and RESOKILL are #games. Filtering to "games"
   // therefore removes Vuoro and reflows the two survivors across the grid.
