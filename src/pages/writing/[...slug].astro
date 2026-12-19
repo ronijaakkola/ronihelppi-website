@@ -111,7 +111,7 @@ const schemas = [
               </span>
             </div>
             <button class="button copy-markdown-btn" data-title={title} type="button">
-              <span class="copy-label">Copy post</span>
+              <span class="copy-label" data-idle="Copy post" data-done="Copied">Copy post</span>
               <Icon name="copy" class="copy-icon" />
               <Icon name="check" class="copied-icon" />
             </button>
@@ -243,8 +243,6 @@ const schemas = [
 
   /* Copy post: the standard button; "Copied" with a check once done */
   .copy-markdown-btn {
-    /* Wide enough for either label, so the swap never moves anything */
-    min-width: 122px;
     transition: background-color 150ms ease, transform 150ms var(--ease-out), filter 100ms ease;
   }
 

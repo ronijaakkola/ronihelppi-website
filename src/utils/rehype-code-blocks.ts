@@ -69,7 +69,14 @@ export function rehypeCodeBlocks() {
                 type: 'button',
                 ariaLabel: 'Copy code',
               },
-              children: [{ type: 'text', value: 'Copy' }],
+              children: [
+                {
+                  type: 'element',
+                  tagName: 'span',
+                  properties: { className: ['copy-label'], dataIdle: 'Copy', dataDone: 'Copied' },
+                  children: [{ type: 'text', value: 'Copy' }],
+                },
+              ],
             },
           ],
         };

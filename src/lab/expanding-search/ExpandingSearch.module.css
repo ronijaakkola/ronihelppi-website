@@ -6,7 +6,7 @@
   position: absolute;
   inset: 0;
   line-height: 1.4;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
   font-size: clamp(9px, 2.4cqw, 14px);
   font-weight: 400;
   letter-spacing: -0.01em;

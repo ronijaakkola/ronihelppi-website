@@ -87,6 +87,27 @@ const schemas = [
           />
         ))}
       </div>
+      <!-- A shared ?filter= link: hide the other cards while the page is still
+           being parsed, before first paint. The page script below loads later
+           and would otherwise filter a grid the visitor has already seen. -->
+      <script is:inline>
+        (function () {
+          var filter = new URLSearchParams(location.search).get('filter');
+          if (!filter || filter === 'all') return;
+          var chips = document.querySelectorAll('.filter-chip');
+          // A filter no chip offers shows everything, as the page script does
+          if (!Array.prototype.some.call(chips, function (chip) { return chip.dataset.filter === filter; })) return;
+          document.querySelectorAll('.grid-item').forEach(function (item) {
+            var categories = JSON.parse(item.dataset.categories || '[]');
+            item.classList.toggle('hidden', categories.indexOf(filter) < 0);
+          });
+          chips.forEach(function (chip) {
+            var on = chip.dataset.filter === filter;
+            chip.classList.toggle('active', on);
+            chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        })();
+      </script>
     </div>
   </main>
   <CascadeAnimation selector=".bento-grid" />
