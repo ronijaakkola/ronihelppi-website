@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>r to h mark motion</title>
-<meta name="claude:search" content="Motion study for a lowercase r that grows into an h logo mark. Four ways the mark animates in and settles as an r, and four ways it grows into an h on hover, each shown in two colour schemes on a light and a dark background. Replay buttons and a slow-motion control let you compare the animations.">
+<meta name="claude:search" content="Motion study for a lowercase r that grows into an h logo mark. Five timings for how the r is drawn and its quiet ends follow after a pause, and how it grows into an h on hover, each shown in two colour schemes on a light and a dark background. Replay buttons and a slow-motion control let you compare the animations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -129,7 +129,7 @@ button.tile { cursor: pointer; }
   <section aria-labelledby="in-title">
     <div>
       <h2 id="in-title">Animate in, settle into r</h2>
-      <p>Each plays once on load. Replay a row to compare.</p>
+      <p>The r is drawn, there is a short pause, then the quiet ends continue from where it stopped. Each plays once on load.</p>
     </div>
     <div class="rows" id="intros"></div>
   </section>
@@ -137,7 +137,7 @@ button.tile { cursor: pointer; }
   <section aria-labelledby="hover-title">
     <div>
       <h2 id="hover-title">Hover, settle into h</h2>
-      <p>Point at a tile, or tap or focus it. Moving away plays the way back. Hold a row to see all four at once.</p>
+      <p>Point at a tile, or tap or focus it. Moving away plays the way back.</p>
     </div>
     <div class="rows" id="hovers"></div>
   </section>
@@ -145,7 +145,7 @@ button.tile { cursor: pointer; }
   <section aria-labelledby="nav-title">
     <div>
       <h2 id="nav-title">At header size</h2>
-      <p>The mark at 34 px beside the name, using Draw for the intro and Grow for the hover. Point at the name.</p>
+      <p>The mark at 34 px beside the name, using the first intro and Grow for the hover. Point at the name.</p>
     </div>
     <div class="row">
       <div class="row-head"><div></div><button type="button" id="replay-nav">Replay</button></div>
@@ -156,22 +156,23 @@ button.tile { cursor: pointer; }
 
 <script>
 // Geometry, in a 100 x 100 box: stem at x 32, arch centre (50, 62) radius 18, leg at x 68.
-// The lit ascender and leg run a little past their end so a spring can overshoot.
+// The hover ascender and leg run a little past their end, which leaves room to try an overshoot.
 const BREAK = '61.57 48.21';
 const PATHS = {
-  trackAsc: { d: 'M32 12 L32 44' },
-  trackRest: { d: `M${BREAK} A18 18 0 0 1 68 62 L68 84` },
+  tAsc: { d: 'M32 44 L32 12' },
+  tRest: { d: `M${BREAK} A18 18 0 0 1 68 62 L68 84` },
   asc: { d: 'M32 44 L32 6', len: 38 / 32 },
   rest: { d: `M${BREAK} A18 18 0 0 1 68 62 L68 90`, len: 43.708 / 37.708 },
-  stem: { d: 'M32 84 L32 44', len: 1 },
-  shoulder: { d: `M32 62 A18 18 0 0 1 ${BREAK}`, len: 1 },
+  stem: { d: 'M32 84 L32 44' },
+  stemD: { d: 'M32 44 L32 84' },
+  shoulder: { d: `M32 62 A18 18 0 0 1 ${BREAK}` },
 };
 const SCHEMES = {
   '02': { light: { r: '#23802d', h: '#b9b3a8' }, dark: { r: '#86e57f', h: '#5c5b58' } },
   '07': { light: { r: '#1c1b18', h: '#2f9440' }, dark: { r: '#86e57f', h: '#2c7a37' } },
 };
 const COLUMNS = [['02', 'light'], ['02', 'dark'], ['07', 'light'], ['07', 'dark']];
-const REST = { stem: 1, shoulder: 1, asc: 0, rest: 0, track: 1, lit: 1, y: 0, o: 1, ty: 0 };
+const REST = { stem: 1, stemD: 0, shoulder: 1, asc: 0, rest: 0, tAsc: 1, tRest: 1 };
 
 function bezier(x1, y1, x2, y2) {
   const f = (a, b, t) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
@@ -204,21 +205,22 @@ class Mark {
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 100 100');
     svg.setAttribute('aria-hidden', 'true');
-    this.groups = { track: document.createElementNS(NS, 'g'), ink: document.createElementNS(NS, 'g') };
+    const quietGroup = document.createElementNS(NS, 'g');
+    const inkGroup = document.createElementNS(NS, 'g');
     this.el = {};
     for (const [name, p] of Object.entries(PATHS)) {
       const path = document.createElementNS(NS, 'path');
-      const quiet = name.startsWith('track');
+      const quiet = name.startsWith('t');
       path.setAttribute('d', p.d);
       path.setAttribute('fill', 'none');
       path.setAttribute('stroke', quiet ? colours.h : colours.r);
       path.setAttribute('stroke-width', '10');
       path.setAttribute('stroke-linecap', 'round');
-      if (p.len) path.setAttribute('pathLength', p.len);
-      (quiet ? this.groups.track : this.groups.ink).append(path);
+      path.setAttribute('pathLength', p.len ?? 1);
+      (quiet ? quietGroup : inkGroup).append(path);
       this.el[name] = path;
     }
-    svg.append(this.groups.track, this.groups.ink);
+    svg.append(quietGroup, inkGroup);
     host.append(svg);
     this.render();
   }
@@ -252,17 +254,11 @@ class Mark {
   }
   render() {
     const v = this.v;
-    for (const name of ['stem', 'shoulder', 'asc', 'rest']) {
-      const path = this.el[name];
+    for (const [name, path] of Object.entries(this.el)) {
       const shown = v[name] > 0.004;
       path.style.visibility = shown ? 'visible' : 'hidden';
       if (shown) path.setAttribute('stroke-dasharray', `${v[name].toFixed(4)} 4`);
     }
-    this.el.asc.style.opacity = this.el.rest.style.opacity = v.lit;
-    this.groups.track.style.opacity = v.track;
-    this.groups.track.setAttribute('transform', `translate(0 ${v.ty.toFixed(2)})`);
-    this.groups.ink.style.opacity = v.o;
-    this.groups.ink.setAttribute('transform', `translate(0 ${v.y.toFixed(2)})`);
   }
 }
 
@@ -275,61 +271,48 @@ function schedule() {
   });
 }
 
-const HIDDEN = { stem: 0, shoulder: 0, asc: 0, rest: 0, track: 0 };
+const HIDDEN = { stem: 0, stemD: 0, shoulder: 0, asc: 0, rest: 0, tAsc: 0, tRest: 0 };
+// r drawn, a pause, then the quiet ends carry on from where the r stopped.
+const ends = (at, dur) => [['tAsc', 1, at, dur, 'out'], ['tRest', 1, at, dur, 'out']];
+const drawR = [['stem', 1, 0, 380, 'out'], ['shoulder', 1, 200, 420, 'out']];
 const INTROS = [
   {
-    name: 'Draw',
-    text: 'The stem rises from the baseline and the shoulder branches off it. The quiet h fades in once the r is finished.',
+    name: 'Draw, pause, continue',
+    text: 'The stem rises and the shoulder branches off it (620 ms). A 250 ms pause. Then both quiet ends grow on together (450 ms).',
     from: HIDDEN,
-    steps: [['stem', 1, 0, 380, 'out'], ['shoulder', 1, 200, 420, 'out'], ['track', 1, 520, 400, 'out']],
+    steps: [...drawR, ...ends(870, 450)],
   },
   {
-    name: 'Write the h, settle back',
-    text: 'The line writes the whole h, then pulls back to the r and leaves the quiet colour behind. Shows the idea before anyone hovers.',
+    name: 'Longer pause, slower ends',
+    text: 'Same r, but it sits alone for 500 ms and the ends take 650 ms. The r registers as the mark before the h arrives.',
     from: HIDDEN,
-    steps: [
-      ['stem', 1, 0, 320, 'out'], ['shoulder', 1, 170, 330, 'out'], ['asc', 1, 300, 420, 'out'], ['rest', 1, 420, 380, 'out'],
-      ['track', 1, 800, 1, 'linear'], ['asc', 0, 1000, 440, 'inOut'], ['rest', 0, 1000, 440, 'inOut'],
-    ],
+    steps: [...drawR, ...ends(1120, 650)],
   },
   {
-    name: 'Rise',
-    text: 'Nothing is drawn. The r fades up into place and the quiet h follows a beat later. Matches the cascade the pages already use.',
-    from: { ...REST, track: 0, o: 0, y: 10, ty: 10 },
-    steps: [['o', 1, 0, 350, 'out'], ['y', 0, 0, 520, 'out'], ['track', 1, 120, 450, 'out'], ['ty', 0, 120, 560, 'out']],
+    name: 'Ends in turn',
+    text: 'After the pause the arch and leg go first and the ascender follows, instead of both at once.',
+    from: HIDDEN,
+    steps: [...drawR, ['tRest', 1, 870, 380, 'out'], ['tAsc', 1, 1100, 360, 'out']],
   },
   {
-    name: 'Quiet first',
-    text: 'The quiet h is there first, then the r draws in beside it. The reverse order of Draw.',
+    name: 'Pen order',
+    text: 'The r is written the way a hand would: stem down to the baseline, then back up and over the shoulder. Pause, then the ends.',
     from: HIDDEN,
-    steps: [['track', 1, 0, 350, 'out'], ['stem', 1, 250, 380, 'out'], ['shoulder', 1, 430, 420, 'out']],
+    steps: [['stemD', 1, 0, 300, 'inOut'], ['shoulder', 1, 300, 380, 'out'], ...ends(930, 450)],
+  },
+  {
+    name: 'Quick',
+    text: 'Everything tightened for a mark that plays on every page: r in 430 ms, 150 ms pause, ends in 320 ms.',
+    from: HIDDEN,
+    steps: [['stem', 1, 0, 260, 'out'], ['shoulder', 1, 130, 300, 'out'], ...ends(580, 320)],
   },
 ];
 const HOVERS = [
   {
     name: 'Grow',
-    text: 'Both ends of the r keep drawing at once: up the ascender and over the arch. 420 ms in, 280 ms back.',
+    text: 'Both ends of the r keep drawing at once, in the r’s colour, over the quiet ends. 420 ms in, 280 ms back.',
     on: [['asc', 1, 0, 420, 'out'], ['rest', 1, 0, 420, 'out']],
     off: [['asc', 0, 0, 280, 'inOut'], ['rest', 0, 0, 280, 'inOut']],
-  },
-  {
-    name: 'One after the other',
-    text: 'The arch and leg go first, the ascender follows. Reads more like handwriting, takes a little longer.',
-    on: [['rest', 1, 0, 340, 'out'], ['asc', 1, 200, 320, 'out']],
-    off: [['asc', 0, 0, 220, 'inOut'], ['rest', 0, 100, 260, 'inOut']],
-  },
-  {
-    name: 'Spring',
-    text: 'Grow with a small overshoot: the line runs a touch past its end and comes back.',
-    on: [['asc', 1, 0, 560, 'back'], ['rest', 1, 40, 560, 'back']],
-    off: [['asc', 0, 0, 300, 'inOut'], ['rest', 0, 0, 300, 'inOut']],
-  },
-  {
-    name: 'Fade',
-    text: 'No drawing, only a 200 ms colour change. The baseline to judge the others against, and the reduced-motion fallback.',
-    from: { asc: 1, rest: 1, lit: 0 },
-    on: [['lit', 1, 0, 200, 'linear']],
-    off: [['lit', 0, 0, 200, 'linear']],
   },
 ];
 
@@ -383,7 +366,6 @@ for (const hover of HOVERS) {
   const appliers = COLUMNS.map(([scheme, mode]) => {
     const target = tile(tiles, 'button', scheme, mode);
     const mark = new Mark(target, SCHEMES[scheme][mode]);
-    if (hover.from) mark.set(hover.from);
     const state = {};
     return { state, apply: hoverable(target, mark, hover, state) };
   });
