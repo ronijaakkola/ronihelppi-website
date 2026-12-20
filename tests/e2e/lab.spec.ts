@@ -561,6 +561,33 @@ test.describe('Lab: expanding search on a phone', () => {
     });
   }
 
+  // Touch screens that get the landscape stage: a tablet, a small tablet just
+  // past the phone breakpoint, a phone on its side.
+  for (const [name, width, height] of [
+    ['tablet', 820, 1180],
+    ['small tablet', 620, 900],
+    ['phone on its side', 844, 390],
+  ] as const) {
+    test(`${name}: the input is still 16px, so focusing it never zooms the page, and the open card fits`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/lab/expanding-search');
+      await page.locator(STAGE_READY).waitFor();
+      const shell = (await page.locator(SHELL).boundingBox())!;
+      expect(shell.width).toBeGreaterThan(shell.height);
+      const input = stage(page).getByRole('searchbox');
+      expect(await input.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(16);
+
+      await input.fill('berry');
+      await input.press('Enter');
+      await expect(card(page)).toHaveAttribute('data-state', 'results', { timeout: 5000 });
+      await expect(stage(page).locator('[data-search-results] li')).toHaveCount(4);
+      const stageBox = (await stage(page).boundingBox())!;
+      const cardBox = (await card(page).boundingBox())!;
+      expect(cardBox.y).toBeGreaterThanOrEqual(stageBox.y + 8);
+      expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(stageBox.y + stageBox.height - 8);
+    });
+  }
+
   test('searching puts the keyboard away, and picking a result does not bring it back', async ({ page }) => {
     await page.goto('/lab/expanding-search');
     const input = stage(page).getByRole('searchbox');

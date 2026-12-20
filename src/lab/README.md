@@ -60,8 +60,11 @@ Set `phoneAspectRatio` in `meta.ts` (portrait, e.g. `'4 / 5'`): viewports up to
 uses `container-type: size` and switches layout in
 `@container (max-aspect-ratio: 1 / 1)`, so it follows the stage's shape, and the
 4:3 recording is untouched. In that layout use fixed sizes a thumb can hit: 16px
-text (iOS Safari zooms the page when a smaller input is focused) and 44px
-targets. See `expanding-search`.
+text and 44px targets. See `expanding-search`.
+
+A text input is 16px or more on every touch screen, tablets included, because
+iOS Safari zooms the page when a smaller one is focused: pin the size under
+`@media (pointer: coarse)`, not only in the phone layout.
 
 The page shows a poster of that layout on phones. Render it with
 `npm run lab:record -- <slug> --phone-poster` (writes `poster-phone.webp`) after

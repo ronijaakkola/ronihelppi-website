@@ -26,10 +26,22 @@
   border-radius: 1.55em;
 }
 
+/* Any touch screen: an input under 16px makes iOS Safari zoom the page on
+   focus, so the card is set at 16px whatever the stage's size. The open card is
+   about 20em tall, so this top edge centres it and it still fits a small stage. */
+@media (pointer: coarse) {
+  .search {
+    font-size: 16px;
+  }
+
+  .card {
+    top: max(1em, calc(50% - 10em));
+  }
+}
+
 /* A portrait stage is a phone (meta.phoneAspectRatio). There the card is a
-   native-size control: 16px text, which is also the smallest an input can have
-   before iOS Safari zooms the page on focus, and nearly the stage's width. The
-   open card is about 20em tall, so this top edge centres it. */
+   native-size control, sized as above whatever the pointer, and nearly the
+   stage's width. */
 @container (max-aspect-ratio: 1 / 1) {
   .search {
     font-size: 16px;
