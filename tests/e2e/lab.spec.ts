@@ -898,3 +898,103 @@ test.describe('Lab: icon tabs', () => {
     await expect(tabs(page).first()).toBeVisible();
   });
 });
+
+test.describe('Lab: product options', () => {
+  type Page = import('@playwright/test').Page;
+  const models = (page: Page) => page.locator(STAGE).getByRole('radio');
+  const rows = (page: Page) => page.locator(`${STAGE} label`);
+  const open = async (page: Page) => {
+    await page.goto('/lab/product-options');
+    await page.locator(STAGE_READY).waitFor();
+  };
+  // Every frame from now on: where the highlight is, and what the live count says.
+  const sample = (page: Page) =>
+    page.locator(`${STAGE} fieldset`).evaluate((list) => {
+      const highlight = list.querySelector('[class*="highlight"]')!;
+      const count = document.querySelector('output')!;
+      const frames: { top: number; count: string }[] = [];
+      (window as unknown as { __options: typeof frames }).__options = frames;
+      const tick = () => {
+        const read = [...count.childNodes].filter((node) => !(node instanceof Element && node.ariaHidden === 'true'));
+        frames.push({
+          top: highlight.getBoundingClientRect().top - list.getBoundingClientRect().top,
+          count: read.map((node) => node.textContent).join(''),
+        });
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  const frames = (page: Page) =>
+    page.evaluate(() => (window as unknown as { __options: { top: number; count: string }[] }).__options);
+  const between = (samples: { top: number }[]) => {
+    const [from, to] = [samples[0].top, samples.at(-1)!.top];
+    expect(to).toBeGreaterThan(from + 10);
+    return samples.filter(({ top }) => top > from + 0.5 && top < to - 0.5).length;
+  };
+
+  test('a click slides the highlight, an arrow key moves it at once', async ({ page }) => {
+    await open(page);
+    await sample(page);
+    await rows(page).nth(2).click();
+    await page.waitForTimeout(500);
+    expect(between(await frames(page)), 'frames on the way, by pointer').toBeGreaterThan(3);
+
+    await sample(page);
+    await page.keyboard.press('ArrowDown');
+    await expect(models(page).nth(3)).toBeChecked();
+    await page.waitForTimeout(300);
+    expect(between(await frames(page)), 'frames on the way, by key').toBe(0);
+  });
+
+  test('a press on a row counts while the highlight lies over it', async ({ page }) => {
+    await open(page);
+    // The edge of the chosen row, where no text lies over the highlight
+    const hit = await rows(page).first().evaluate((row) => {
+      const { left, top } = row.getBoundingClientRect();
+      return row.contains(document.elementFromPoint(left + 100, top + 3));
+    });
+    expect(hit).toBe(true);
+  });
+
+  test('the count is read out as one number while it rolls', async ({ page }) => {
+    await open(page);
+    await sample(page);
+    await page.getByRole('button', { name: 'One more', exact: true }).click();
+    await page.waitForTimeout(400);
+    expect([...new Set((await frames(page)).map(({ count }) => count))]).toEqual(['1', '2']);
+  });
+
+  // Phones get the portrait stage, the rest the landscape one: around the size where
+  // the drawing gets smaller, and the largest stage.
+  for (const width of [320, 375, 430, 620, 860, 862, 1280]) {
+    test(`${width}px: five geared motors and the panel fit the stage`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      await rows(page).nth(3).click();
+      for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'One more', exact: true }).click();
+      const spill = () =>
+        page.locator(STAGE).evaluate((stage) => {
+          const box = (el: Element) => el.getBoundingClientRect();
+          const area = box(stage.querySelector('[class*="drawing"]')!);
+          const ink = [...stage.querySelectorAll('svg path')].filter((path) => !path.closest('clipPath')).map(box);
+          const panel = box(stage.querySelector('[class*="panel"]')!);
+          const footer = box(stage.querySelector('[class*="footer"]')!);
+          return Math.max(
+            area.left - Math.min(...ink.map((b) => b.left)),
+            area.top - Math.min(...ink.map((b) => b.top)),
+            Math.max(...ink.map((b) => b.right)) - area.right,
+            Math.max(...ink.map((b) => b.bottom)) - area.bottom,
+            footer.bottom - box(stage).bottom,
+            footer.right - panel.right,
+          );
+        });
+      await expect.poll(spill).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('has no accessibility violations', async ({ page }) => {
+    await open(page);
+    const results = await new AxeBuilder({ page }).include(STAGE).analyze();
+    expect(results.violations).toEqual([]);
+  });
+});

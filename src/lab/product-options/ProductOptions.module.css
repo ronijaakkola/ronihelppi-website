@@ -1,0 +1,332 @@
+.root {
+  position: absolute;
+  inset: 0;
+  /* size, not inline-size: the phone layout keys off the stage's shape */
+  container-type: size;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  height: 100%;
+}
+
+.drawing {
+  display: grid;
+  /* Pinned to the stage, so a drawing larger than it shrinks instead of widening the track */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+}
+
+/* At the top of the panel, on its text line with the model names */
+.header {
+  padding: 0 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.prompt {
+  margin: 2px 0 0;
+  color: #a3a3a3;
+}
+
+/* The models start under the header; the total sits at the bottom of the panel */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.label {
+  color: #a3a3a3;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: opacity 150ms ease;
+}
+
+.root[data-instant] .label {
+  transition: none;
+}
+
+.label[data-hidden='true'] {
+  opacity: 0;
+}
+
+/* The line over the total: its label, or what the order saves */
+.note {
+  position: relative;
+  /* A grid, so the line is as tall as its label and the two labels share a centre */
+  display: grid;
+  justify-items: end;
+}
+
+.savings {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  --pad: 16px;
+  gap: 16px;
+  padding: var(--pad);
+  background: #171717;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.models {
+  position: relative;
+  /* Equal rows, so the highlight moves by whole rows */
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.model {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  /* No wait for a double tap, as on the site's buttons */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background-color 150ms ease-out;
+}
+
+/* Answers the finger as it lands; the highlight only moves when it lifts */
+.model:active {
+  background: #242424;
+  transition-duration: 0s;
+}
+
+.model input {
+  position: absolute;
+  opacity: 0;
+}
+
+/* Lies on the first row and is moved to the chosen one */
+.highlight {
+  position: absolute;
+  /* It lies over the rows, so a press goes through it to the row */
+  pointer-events: none;
+  /* Both lines: an absolute item with no end line runs to the end of the list */
+  grid-row: 1 / 2;
+  inset: 0;
+  /* Over a pressed row's background, under the text that follows it */
+  z-index: 1;
+  border-radius: 14px;
+  background: #2a2a2a;
+  box-shadow: inset 0 0 0 1px #86e57f;
+  /* Forced colours drop the background and shadow but paint this */
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.model:has(input:focus-visible) {
+  outline: 2px solid #f4f4f4;
+  outline-offset: 2px;
+}
+
+.modelText {
+  position: relative;
+  /* Over the highlight */
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.modelName {
+  font-weight: 500;
+}
+
+.modelAdds {
+  color: #a3a3a3;
+  font-size: 13px;
+}
+
+.modelPrice {
+  position: relative;
+  z-index: 1;
+  color: #a3a3a3;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  /* A label over each control, set apart from the models by a line */
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  /* The line runs to the panel's edges. The stepper sits on the box line with the row highlight; the labels and the total on the text lines */
+  margin: 0 calc(-1 * var(--pad));
+  padding: 12px calc(var(--pad) + 12px) 0 var(--pad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.footer > .label {
+  padding-left: 12px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  background: #2a2a2a;
+  /* One control: the count between the buttons is not zoomed or selected by a fast or long press */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.stepper button {
+  position: relative;
+  /* Puts the minus sign's ink on the text line, under the first letter of its label */
+  width: 34px;
+  /* The price's line: 30px at line-height 1.1 */
+  height: 33px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #f4f4f4;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease, scale 150ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.stepper button:focus-visible:not([aria-disabled='true']) {
+  background: #363636;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stepper button:hover:not([aria-disabled='true']) {
+    background: #363636;
+  }
+}
+
+.stepper button:active:not([aria-disabled='true']) {
+  background: #3d3d3d;
+  scale: 0.97;
+}
+
+/* Keeps the 44px tap target */
+.stepper button::before {
+  content: '';
+  position: absolute;
+  inset: -6px -5px;
+}
+
+.stepper button[aria-disabled='true'] {
+  color: #5c5c5c;
+  cursor: default;
+}
+
+/* Forced colours grey out disabled, but not aria-disabled */
+@media (forced-colors: active) {
+  .stepper button[aria-disabled='true'] {
+    color: GrayText;
+  }
+}
+
+.stepper button:focus-visible {
+  outline: 2px solid #f4f4f4;
+}
+
+.stepper output {
+  position: relative;
+  width: 40px;
+  text-align: center;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.count {
+  display: inline-block;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.price {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Too narrow for the 440px drawing beside the 340px panel: both get smaller.
+   useNarrow in product.ts switches the drawing's size to match. */
+@container (max-width: 779px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .prompt {
+    display: none;
+  }
+
+  .header {
+    padding: 8px 12px 4px;
+  }
+
+  .title {
+    font-size: 15px;
+  }
+
+  .body {
+    gap: 12px;
+    padding-top: 0;
+  }
+
+  .panel {
+    --pad: 12px;
+    gap: 8px;
+  }
+
+  .model {
+    min-height: 44px;
+    padding: 4px 12px;
+  }
+
+  .modelAdds {
+    display: none;
+  }
+}
+
+/* A portrait stage is a phone (meta.phoneAspectRatio): the drawing on top, the panel under it */
+@container (max-aspect-ratio: 1 / 1) {
+  .layout {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .panel {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+}

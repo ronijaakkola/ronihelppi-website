@@ -56,6 +56,22 @@ A control drawn only with backgrounds and `box-shadow` (a custom range, a ring a
 A shortcut or arrow-key handler changes state at once; the fade or slide stays on the pointer path. Check that a handler shared by a button and a key does not animate for both.
 **Why:** the lightbox arrow keys ran the 150ms-out, 300ms-in crossfade the buttons use, so each keypress waited through a fade before the next image showed (motion review, Dec 2026).
 
+### A button that reaches its limit keeps focus
+A button that its own press can turn off (a stepper at its last value) uses `aria-disabled` and ignores the press, not the native `disabled` attribute.
+**Why:** the product options stepper went `disabled` at 1 and 5 and dropped keyboard focus to the page (review, Dec 2026).
+
+### Selected state survives forced colours
+A selection shown only by `background` or `box-shadow` also has a border or a transparent `outline`, which forced colours paint.
+**Why:** the chosen model in product options looked like every other row in high contrast mode (review, Dec 2026).
+
+### Decoration over a control lets the press through
+A highlight, ring or overlay that lies on or slides across something you can press has `pointer-events: none`.
+**Why:** the product options highlight swallowed presses on the rows it covered or was passing (review, Dec 2026).
+
+### A live region holds one value at a time
+Text that rolls or crossfades inside an `<output>` or `aria-live` element is `aria-hidden`, beside one visually hidden copy of the current value.
+**Why:** the product options count read "12" while it rolled from 1 to 2 (review, Dec 2026).
+
 ### Matches are shown by emphasis
 Mark the matched text (an underline, a weight change) and leave the rest at full contrast.
 **Why:** dimming the unmatched letters made non-matching results look like the hits (#125).
@@ -73,6 +89,18 @@ Text that steps back (a muted label, a caption) takes `--color-text-muted` or an
 ### Button rows on phones follow the site's phone pattern
 Below 600px a row of buttons goes full width: a two-column grid where the main button takes its own row, the rest pair up, and an odd one out takes a row too (About's "How to reach me", Home's "Elsewhere", the project facts card). Don't switch a row's alignment on phones some other way.
 **Why:** the project link buttons were centred on desktop but switched to left-aligned on phones, unlike every other button row; the user spotted it (#147).
+
+### A breakpoint leaves room for fixed-width content
+Where a layout holds something that can't shrink, its breakpoint is at least the sum of the column widths, checked at the narrowest width that still uses the wide layout. The narrow layout is checked at 320px.
+**Why:** the product options panel covered the 440px drawing between the 620px breakpoint and the 780px the two needed, and its 300px phone drawing was cut off on a 320px screen (review, Dec 2026).
+
+### A scaled SVG thins its strokes itself
+An SVG group that animates `scale` keeps its line width by animating `strokeWidth: 1 / scale`, not with `vector-effect: non-scaling-stroke`. Parts faded to `opacity: 0` also get `visibility: hidden`.
+**Why:** the zoomed product options drawing stuttered on an iPhone; in WebKit the vector effect took 8ms a frame against 2ms without, and motors at opacity 0 were still painted (user report, Dec 2026).
+
+### A touch pick answers the lift, not the click
+Where a tap moves something the user is watching, a touch acts on `pointerup`, after checking the finger is still over the control; mouse and keyboard keep `click`/`change`. Not on `pointerdown`, which would turn a scroll into a pick.
+**Why:** iOS Safari sends `click` about 40ms after the finger lifts, so the product options highlight answered late; picking on the lift felt faster on the phone (user report, Dec 2026).
 
 ### Element-level defaults don't outrank classes
 A global rule on a bare element plus a pseudo-class (`a:focus-visible`) that sets a shape or colour is wrapped in `:where()`, so a class on that element (`.button`) keeps its own value.
@@ -138,9 +166,9 @@ A `.tsx` file that exports a React component exports nothing else; helpers live 
 
 ## Lab demos
 
-### Recorded demos animate on the frame loop
-A demo previewed with `lab:record` animates with `motion/react`. CSS transitions and `setTimeout` run on the wall clock and record wrong; fake latency uses `--timers`.
-**Why:** CSS transitions finished in two frames of the expanding-search clip (#125).
+### Recorded demos run on a clock the recorder steps
+`lab:record` steps `requestAnimationFrame` and CSS transitions, and keeps Motion from handing animations to the browser. A demo that calls `element.animate()` itself can't be recorded. `setTimeout` runs on the wall clock and records wrong unless the clip is made with `--timers`.
+**Why:** CSS transitions finished in two frames of the expanding-search clip (#125), and the recorder did not step the product options highlight until a review caught it (Dec 2026).
 
 ### Shell decoration stays out of the capture
 Any new decoration on `[data-lab-shell]` is also switched off under `[data-lab-capture]` in the shell's own stylesheet in `src/pages/lab/[slug].astro`. The recorder only sets the attribute and knows nothing about the shell's internals.

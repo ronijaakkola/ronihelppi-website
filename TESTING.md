@@ -76,7 +76,7 @@ npm run check
         ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
         ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
-        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, demo titles keeping words whole on narrow phones (a word longer than the line still breaks), expanding search demo and its phone layout (portrait stage, 16px text, keyboard put away on search, 16px input on every touch screen), icon tabs demo
+        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, demo titles keeping words whole on narrow phones (a word longer than the line still breaks), expanding search demo and its phone layout (portrait stage, 16px text, keyboard put away on search, 16px input on every touch screen), icon tabs demo, product options demo (motion by pointer but not by key, presses through the highlight, one number read out, fits every stage size)
         ├── 404.spec.ts                       # Error page tests
         ├── accessibility.spec.ts             # Accessibility tests (axe-core)
         ├── layout-shift.spec.ts              # Nothing moves on its own: copy buttons keep their width, ?filter= links are filtered before scripts load, the lightbox box is sized before its picture arrives and its arrows stay put between pictures
@@ -85,7 +85,7 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (209 tests)
+### Unit Tests (212 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
 - **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
@@ -98,7 +98,7 @@ npm run check
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 
-### E2E Tests (293 tests)
+### E2E Tests (304 tests)
 - **Home Page** (23 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), the Lab card's tabs keeping each label on one line on 320–375px phones, current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (16 tests): Post rendering, dates, markdown, back navigation, the copy buttons' swap to "Copied" (icon morph, label from above, fade only under reduced motion, a second click restarts the two seconds)
@@ -162,6 +162,7 @@ This ensures type errors and unit test failures are caught before commits.
 - **Fresh worktrees** need a real `npm ci` (Astro will not build through a symlinked `node_modules`) and `npx playwright install chromium`. Run the install again after a pull bumps Playwright.
 - **Scratch scripts** that import repo dependencies (`@playwright/test`, `sharp`, `motion`) only resolve from inside the repo. Put them in `test-results/` (gitignored; the next Playwright run clears it).
 - **Measure motion in headless Playwright.** A background Chrome tab is hidden, so transitions finish instantly there.
+- **Roughness reported from a phone.** Before tuning anything, measure the gaps between animation frames on that phone, with a plain CSS-animated box as the control. The product options highlight got three fixes before its frames were measured: the phone drew the plain box at 24 fps too, while the simulator and Mac showed 60.
 - **Client-side navigation and page scripts.** After clicking a link, the router updates the URL before the new page's scripts run on `astro:page-load`. A test that exercises page scripts right after navigating waits for `html:not(.is-navigating)` first (BaseLayout drops the class in the same dispatch), as `heading-rail.spec.ts` does.
 - **The home page's project row moves.** Playwright won't click an element that never settles. Hover `.project-marquee` first (pointing at it stops the row), or start from the projects grid.
 - **Sandboxes without outside network.** The theme test that expects no console errors fails where the analytics host (`gc.zgo.at`) is blocked, on master too. Check the error is `ERR_TUNNEL_CONNECTION_FAILED` before chasing it.

@@ -24,7 +24,7 @@ Small React prototypes shown at `/lab`. Each demo is one folder here.
 2. Render the preview. Build and start the preview server
    (`npm run build && npm run preview`), then:
    `npm run lab:record -- <slug> "Balances@0.5,Billing@1.3" --duration 4`
-   Steps are `<button text>@<seconds>`; add `~<seconds>` to hold a press
+   Steps are `<button or label text>@<seconds>`; add `~<seconds>` to hold a press
    (`"Press me@0.5~0.3"`), `type:<text>@<s>` to fill the stage's search box
    and press Enter, `hover:<text>@<s>` to hover a button, `key:<Key>@<s>` to
    press a key (e.g. `key:ArrowDown`). Demos that fake
@@ -36,9 +36,10 @@ Small React prototypes shown at `/lab`. Each demo is one folder here.
    `npm run lab:preview -- <slug> recording.mov`.
    Keep the exact command in the list below so the clip can be re-rendered
    after a visual change without guessing the timings.
-3. If the demo is too small to use on a phone, give it a phone layout (see
+3. To see it before it is published, open `/dev/lab/<slug>` on the dev server.
+4. If the demo is too small to use on a phone, give it a phone layout (see
    "Phone layout" below).
-4. Set `published: true`. Unpublished demos are excluded from every page.
+5. Set `published: true`. Unpublished demos are excluded from every page.
 
 `npm test` (`completeness.test.ts`) fails when a `meta.ts` has no `index.tsx`, or
 a published demo is missing `preview.mp4` or `poster.webp`, naming the slug and
@@ -46,10 +47,10 @@ the missing file. `npm run test:build` also fails when `post` names a writing
 entry that was not built. The preview paths come from `preview-assets.mjs`;
 the pages, scripts and tests all read them from there.
 
-Animations: `motion/react` for anything `lab:record` captures. The recorder
-only steps `requestAnimationFrame`, so CSS transitions run on the wall clock and
-finish in a couple of frames of the clip. Each demo is its own lazy chunk, so
-Motion is only downloaded by demos that import it.
+Animations: `motion/react`, or CSS transitions for simple colour and opacity
+changes. `lab:record` steps `requestAnimationFrame` and CSS transitions, and keeps
+Motion on its frame loop, so both record at their real speed; `setTimeout` needs
+`--timers`. Each demo is its own lazy chunk, so Motion is only downloaded by demos that import it.
 
 Keep a `whileHover` prop on an element for as long as it is mounted. When the prop
 goes to `undefined` while the pointer is over the element (a tab that becomes
@@ -103,6 +104,8 @@ light ring there means the frame was baked into the media.
 - `npm run lab:record -- icon-tabs "Calendar@0.5,Notes@1.3,Photos@2.1,Music@2.9,Inbox@3.7" --duration 4.6 --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search "type:berry@0.5,key:ArrowDown@2.0,key:ArrowDown@2.4,key:ArrowDown@2.8,key:ArrowDown@3.1,key:ArrowUp@3.7,key:ArrowUp@4.1,key:Enter@4.6" --duration 5.4 --timers --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search --phone-poster`
+- `npm run lab:record -- product-options "Cooled@1.2,Drive@2.0,Geared@2.8,+@3.6,+@4.0,+@4.4,−@5.2,−@5.5,−@5.8,Standard@6.5" --duration 7.4 --width 1200 --dpr 2`
+- `npm run lab:record -- product-options --phone-poster`
 
 ## Writing a description
 
