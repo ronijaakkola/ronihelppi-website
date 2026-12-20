@@ -139,7 +139,7 @@ test.describe('Lab preview to demo handoff', () => {
 
       // Before any JavaScript runs, the demo page already reserves the stage box with the poster in it.
       const html = await (await page.request.get(href)).text();
-      expect(html).toMatch(/<div[^>]*style="aspect-ratio: [^"]+"[^>]*data-lab-shell/);
+      expect(html).toMatch(/<div[^>]*style="--lab-ratio: [^"]+"[^>]*data-lab-shell/);
       expect(html).toContain(`src="${labPreviewPaths(slug).poster}"`);
 
       await card.click();
@@ -158,8 +158,8 @@ test.describe('Lab preview to demo handoff', () => {
       // It comes after the stage in the shell (no z-index), so until then it paints over the demo.
       expect(
         await poster.evaluate(
-          (img, stage) => !!(img.parentElement!.querySelector(stage)!.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
-          STAGE,
+          (img, [shell, stage]) => !!(img.closest(shell)!.querySelector(stage)!.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
+          [SHELL, STAGE] as const,
         ),
       ).toBe(true);
 
@@ -509,5 +509,354 @@ test.describe('Lab: expanding search', () => {
     await expect(stage(page).locator('[data-search-results] li').last()).toHaveCSS('opacity', '1');
     const results = await new AxeBuilder({ page }).include(STAGE).analyze();
     expect(results.violations).toEqual([]);
+  });
+});
+
+// A phone gets a taller stage (meta.phoneAspectRatio) and the demo lays itself out
+// for it: text at the size a native control has, the card nearly as wide as the stage.
+test.describe('Lab: expanding search on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const stage = (page: import('@playwright/test').Page) => page.locator(STAGE);
+  const card = (page: import('@playwright/test').Page) => page.locator('[data-search-card]');
+
+  test('the stage is portrait and its poster is the phone one, in the same proportions', async ({ page }) => {
+    await page.goto('/lab/expanding-search');
+    const shell = (await page.locator(SHELL).boundingBox())!;
+    expect(shell.height).toBeGreaterThan(shell.width);
+    const poster = await page.locator(`${SHELL} img`).evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return { src: new URL(img.currentSrc).pathname, ratio: img.naturalWidth / img.naturalHeight };
+    });
+    expect(poster.src).toBe(labPreviewPaths('expanding-search').posterPhone);
+    expect(Math.abs(poster.ratio - shell.width / shell.height)).toBeLessThan(0.02);
+  });
+
+  for (const width of [320, 375, 430]) {
+    test(`${width}px: text is 16px, the card spans the stage and stays inside it when open`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/lab/expanding-search');
+      const input = stage(page).getByRole('searchbox');
+      await page.locator(STAGE_READY).waitFor();
+      // Below 16px iOS Safari zooms the page when the input is focused.
+      expect(await input.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(16);
+
+      await input.fill('berry');
+      await input.press('Enter');
+      await expect(card(page)).toHaveAttribute('data-state', 'results', { timeout: 5000 });
+      await expect(stage(page).locator('[data-search-results] li')).toHaveCount(4);
+      const stageBox = (await stage(page).boundingBox())!;
+      const cardBox = (await card(page).boundingBox())!;
+      expect(stageBox.width - cardBox.width).toBeLessThanOrEqual(40);
+      expect(cardBox.y).toBeGreaterThanOrEqual(stageBox.y + 8);
+      expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(stageBox.y + stageBox.height - 8);
+      // The search button is a full-size tap target.
+      const go = await stage(page)
+        .getByRole('button', { name: 'Search', exact: true })
+        .evaluate((el) => {
+          const hit = getComputedStyle(el, '::before');
+          return { width: parseFloat(hit.width), height: parseFloat(hit.height) };
+        });
+      expect(go.width).toBeGreaterThanOrEqual(44);
+      expect(go.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  // Touch screens that get the landscape stage: a tablet, a small tablet just
+  // past the phone breakpoint, a phone on its side.
+  for (const [name, width, height] of [
+    ['tablet', 820, 1180],
+    ['small tablet', 620, 900],
+    ['phone on its side', 844, 390],
+  ] as const) {
+    test(`${name}: the input is still 16px, so focusing it never zooms the page, and the open card fits`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/lab/expanding-search');
+      await page.locator(STAGE_READY).waitFor();
+      const shell = (await page.locator(SHELL).boundingBox())!;
+      expect(shell.width).toBeGreaterThan(shell.height);
+      const input = stage(page).getByRole('searchbox');
+      expect(await input.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(16);
+
+      await input.fill('berry');
+      await input.press('Enter');
+      await expect(card(page)).toHaveAttribute('data-state', 'results', { timeout: 5000 });
+      await expect(stage(page).locator('[data-search-results] li')).toHaveCount(4);
+      const stageBox = (await stage(page).boundingBox())!;
+      const cardBox = (await card(page).boundingBox())!;
+      expect(cardBox.y).toBeGreaterThanOrEqual(stageBox.y + 8);
+      expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(stageBox.y + stageBox.height - 8);
+    });
+  }
+
+  test('searching puts the keyboard away, and picking a result does not bring it back', async ({ page }) => {
+    await page.goto('/lab/expanding-search');
+    const input = stage(page).getByRole('searchbox');
+    await input.tap();
+    await expect(input).toBeFocused();
+    await input.fill('berry');
+    await input.press('Enter');
+    // An unfocused input is what closes the on-screen keyboard.
+    await expect(input).not.toBeFocused();
+    await expect(card(page)).toHaveAttribute('data-state', 'results', { timeout: 5000 });
+
+    await stage(page).locator('[data-search-results] button').first().tap();
+    await expect(card(page)).toHaveAttribute('data-state', 'idle');
+    await expect(input).toHaveValue('');
+    await expect(input).not.toBeFocused();
+  });
+});
+
+test.describe('Lab: icon tabs', () => {
+  const tabs = (page: import('@playwright/test').Page) => page.locator(STAGE).getByRole('tab');
+  const pill = (page: import('@playwright/test').Page) => page.locator(`${STAGE} [data-tab-pill]`);
+  const open = async (page: import('@playwright/test').Page) => {
+    await page.goto('/lab/icon-tabs');
+    await expect(page.locator(STAGE_READY)).toHaveCount(1);
+    await expect(tabs(page).first()).toBeVisible();
+  };
+  // Records the pill's left edge on every frame from now on.
+  const samplePill = (page: import('@playwright/test').Page) =>
+    pill(page).evaluate((el) => {
+      const samples: { t: number; left: number }[] = [];
+      (window as unknown as { __pill: typeof samples }).__pill = samples;
+      const start = performance.now();
+      const tick = () => {
+        samples.push({ t: performance.now() - start, left: el.getBoundingClientRect().left });
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  const pillSamples = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => (window as unknown as { __pill: { t: number; left: number }[] }).__pill);
+
+  test('only the selected tab shows its label, and it is the wider one', async ({ page }) => {
+    await open(page);
+    await expect(tabs(page)).toHaveCount(5);
+    const labelWidths = () => tabs(page).evaluateAll((els) => els.map((el) => el.lastElementChild!.getBoundingClientRect().width));
+    const widths = () => tabs(page).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+
+    await expect(tabs(page).nth(0)).toHaveAttribute('aria-selected', 'true');
+    expect((await labelWidths()).map((w) => w > 0)).toEqual([true, false, false, false, false]);
+    const [first, second, third] = await widths();
+    expect(first - second).toBe(64);
+    expect(second).toBe(third);
+    expect(Number.isInteger(second)).toBe(true);
+
+    await tabs(page).nth(2).click();
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(async () => (await labelWidths()).map((w) => w > 0)).toEqual([false, false, true, false, false]);
+    await expect.poll(async () => {
+      const p = (await pill(page).boundingBox())!;
+      const t = (await tabs(page).nth(2).boundingBox())!;
+      return Math.abs(p.x - t.x) < 0.5 && Math.abs(p.width - t.width) < 0.5;
+    }).toBe(true);
+
+    // The hover tint leaves with the pointer, also from the tab that was clicked.
+    await tabs(page).nth(0).hover();
+    await page.mouse.move(0, 0);
+    await expect.poll(() => tabs(page).evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))).toEqual(
+      Array(5).fill('rgba(255, 255, 255, 0)'),
+    );
+  });
+
+  test('a click slides the pill over 200ms', async ({ page }) => {
+    await open(page);
+    const from = (await pill(page).boundingBox())!.x;
+    await samplePill(page);
+    await tabs(page).nth(4).click();
+    await page.waitForTimeout(500);
+    const samples = await pillSamples(page);
+    const to = samples.at(-1)!.left;
+    expect(to).toBeGreaterThan(from + 100);
+    const moving = samples.filter((s) => s.left > from + 0.5 && s.left < to - 0.5);
+    expect(moving.length, 'frames between the two tabs').toBeGreaterThan(3);
+    const duration = samples.find((s) => s.left >= to - 0.5)!.t - samples.findLast((s) => s.left <= from + 0.5)!.t;
+    expect(duration).toBeGreaterThan(100);
+    expect(duration).toBeLessThan(260);
+  });
+
+  // Every frame from now on: the left edges of the tabs after the first three.
+  const sampleRest = (page: import('@playwright/test').Page) =>
+    tabs(page).first().evaluate((first) => {
+      const rest = [...first.parentElement!.querySelectorAll('[role=tab]')].slice(3);
+      const frames: number[][] = [];
+      (window as unknown as { __rest: number[][] }).__rest = frames;
+      const tick = () => {
+        frames.push(rest.map((el) => el.getBoundingClientRect().left));
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  const movedFrames = async (page: import('@playwright/test').Page) => {
+    const frames = await page.evaluate(() => (window as unknown as { __rest: number[][] }).__rest);
+    expect(frames.length).toBeGreaterThan(10);
+    return frames.filter((lefts) => lefts.some((left, i) => left !== frames[0][i]));
+  };
+
+  test('tabs outside a switch stay where they are while it runs', async ({ page }) => {
+    await open(page);
+    await sampleRest(page);
+    await tabs(page).nth(1).click();
+    await page.waitForTimeout(400);
+    // A tab that drifts by a 64th of a pixel is drawn a whole pixel off where the row sits on a half pixel.
+    expect(await movedFrames(page)).toEqual([]);
+  });
+
+  test('tabs outside stay put when a second switch starts before the first ends', async ({ page }) => {
+    await open(page);
+    await sampleRest(page);
+    // Clicked inside the page: Playwright's own click waits for the tab to stop moving.
+    await tabs(page).evaluateAll((els) => {
+      (els[1] as HTMLElement).click();
+      setTimeout(() => (els[2] as HTMLElement).click(), 60);
+    });
+    await page.waitForTimeout(500);
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+    expect(await movedFrames(page)).toEqual([]);
+  });
+
+  test('arrow keys select the next tab at once, and wrap around', async ({ page }) => {
+    await open(page);
+    await tabs(page).first().focus();
+    const from = (await pill(page).boundingBox())!.x;
+    await samplePill(page);
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs(page).nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(tabs(page).nth(1)).toBeFocused();
+    await page.waitForTimeout(300);
+    const samples = await pillSamples(page);
+    const to = samples.at(-1)!.left;
+    expect(to).toBeGreaterThan(from + 10);
+    expect(samples.filter((s) => s.left > from + 0.5 && s.left < to - 0.5), 'frames between the two tabs').toEqual([]);
+
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(tabs(page).nth(4)).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Home');
+    await expect(tabs(page).nth(0)).toHaveAttribute('aria-selected', 'true');
+    // With a modifier the key is the browser's shortcut, not a tab switch.
+    await page.keyboard.press('Alt+ArrowRight');
+    await expect(tabs(page).nth(0)).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('pointing at a tab without a label names it in a tooltip', async ({ page }) => {
+    await open(page);
+    const tooltip = page.locator(`${STAGE} [class*="tooltip"]`);
+    await tabs(page).nth(0).hover();
+    await page.waitForTimeout(600);
+    await expect(tooltip).toHaveCount(0);
+    await tabs(page).nth(1).hover();
+    await expect(tooltip).toHaveText('Calendar');
+    await tabs(page).nth(1).click();
+    await expect(tooltip).toHaveCount(0);
+  });
+
+  test('a row too narrow for a label shows icons only, in equal tabs', async ({ page }) => {
+    await page.setViewportSize({ width: 280, height: 700 });
+    await open(page);
+    const row = (await page.locator(`${STAGE} [role="tablist"]`).boundingBox())!;
+    expect(row.width).toBeLessThan(240);
+    const widths = await tabs(page).evaluateAll((els) => els.slice(0, 3).map((el) => el.getBoundingClientRect().width));
+    expect(new Set(widths).size).toBe(1);
+    expect(await tabs(page).first().evaluate((el) => el.lastElementChild!.getBoundingClientRect().width)).toBe(0);
+    await expect(tabs(page).first()).toHaveAccessibleName('Inbox');
+  });
+
+  test('the slider sets the number of tabs, and they take their new places at once', async ({ page }) => {
+    await open(page);
+    const slider = page.locator(STAGE).getByRole('slider', { name: 'Tabs' });
+    const row = () => page.locator(`${STAGE} [role="tablist"]`).boundingBox();
+    const filled = async () => {
+      const boxes = await tabs(page).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+      return boxes.reduce((sum, width) => sum + width, 0) + (boxes.length + 1) * 4;
+    };
+
+    // A tab the slider adds shows its label like the others.
+    await slider.fill('6');
+    await tabs(page).nth(5).click();
+    await expect.poll(() => tabs(page).nth(5).evaluate((el) => el.lastElementChild!.getBoundingClientRect().width)).toBeGreaterThan(20);
+
+    for (const count of [3, 4, 6]) {
+      await slider.fill(String(count));
+      await expect(tabs(page)).toHaveCount(count);
+      // The filled part of the track follows the value.
+      expect(await slider.evaluate((el) => Number((el as HTMLElement).style.getPropertyValue('--value')))).toBeCloseTo((count - 3) / 3);
+      const width = (await row())!.width;
+      await expect.poll(async () => Math.abs((await filled()) - width)).toBeLessThan(0.1);
+    }
+
+    // The selected tab is taken away: the last one left takes over at once, pill and label with it.
+    await tabs(page).nth(5).click();
+    await expect(tabs(page).nth(5)).toHaveAttribute('aria-selected', 'true');
+    await page.waitForTimeout(300);
+    await samplePill(page);
+    await slider.fill('3');
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+    await page.waitForTimeout(300);
+    const samples = await pillSamples(page);
+    const from = samples[0].left;
+    const to = samples.at(-1)!.left;
+    expect(to).toBeLessThan(from - 10);
+    expect(samples.filter((s) => s.left < from - 0.5 && s.left > to + 0.5), 'frames between the two places').toEqual([]);
+    const pillBox = (await pill(page).boundingBox())!;
+    const tabBox = (await tabs(page).nth(2).boundingBox())!;
+    expect(Math.abs(pillBox.x - tabBox.x)).toBeLessThan(0.5);
+    expect(Math.abs(pillBox.width - tabBox.width)).toBeLessThan(0.5);
+  });
+
+  test('choosing the tab that took over keeps it when the taken-away tabs come back', async ({ page }) => {
+    await open(page);
+    const slider = page.locator(STAGE).getByRole('slider', { name: 'Tabs', exact: true });
+    await slider.fill('6');
+    await tabs(page).nth(5).click();
+    await slider.fill('3');
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+    await tabs(page).nth(2).click();
+    await slider.fill('6');
+    await expect(tabs(page)).toHaveCount(6);
+    await expect(tabs(page).nth(2)).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('the slider and its focus ring are drawn in forced colors too', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await open(page);
+    const slider = page.locator(STAGE).getByRole('slider', { name: 'Tabs', exact: true });
+    // How many pixels of the slider stand out from its background, which is the colour of its corner.
+    const drawn = async () => {
+      const png = (await slider.screenshot()).toString('base64');
+      return page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const { data: px } = context.getImageData(0, 0, image.width, image.height);
+        let count = 0;
+        for (let i = 0; i < px.length; i += 4) {
+          if (Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]) > 150) count++;
+        }
+        return count;
+      }, png);
+    };
+    const resting = await drawn();
+    expect(resting, 'track (120 x 2px) and thumb (14px across)').toBeGreaterThan(300);
+    await slider.focus();
+    await page.keyboard.press('ArrowRight');
+    expect(await drawn(), 'with the ring').toBeGreaterThan(resting + 50);
+  });
+
+  test('the slider sits in a bar along the bottom of the stage, and a recording leaves it out', async ({ page }) => {
+    await open(page);
+    const slider = page.locator(STAGE).getByRole('slider', { name: 'Tabs' });
+    await expect(slider).toBeVisible();
+    // The controls sit in a bar across the bottom of the stage.
+    const stage = (await page.locator(STAGE).boundingBox())!;
+    const bar = (await slider.locator('xpath=ancestor::div[1]').boundingBox())!;
+    expect(bar.width).toBeCloseTo(stage.width, 0);
+    expect(bar.y + bar.height).toBeCloseTo(stage.y + stage.height, 0);
+    await page.locator(SHELL).evaluate((el, attribute) => el.setAttribute(attribute, ''), CAPTURE_ATTRIBUTE);
+    await expect(slider).toBeHidden();
+    await expect(tabs(page).first()).toBeVisible();
   });
 });

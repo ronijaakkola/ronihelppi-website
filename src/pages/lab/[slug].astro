@@ -74,9 +74,18 @@ const schemas = [
           would snap to the demo. The shell reserves the exact box up front, with the
           poster in it. The poster comes after the stage so it paints over the demo
           until the stage marks the shell `data-ready="true"`. */}
-      <div class="lab-shell card-frame" style={`aspect-ratio: ${meta.aspectRatio}`} data-lab-shell>
+      <div
+        class="lab-shell card-frame"
+        style={`--lab-ratio: ${meta.aspectRatio}${meta.phoneAspectRatio ? `; --lab-ratio-phone: ${meta.phoneAspectRatio}` : ''}`}
+        data-lab-shell
+      >
         <LabStage client:after-poster slug={slug} />
-        <img class="lab-shell-poster" src={preview.poster} alt="" />
+        {/* A demo with a phone layout has a poster of that layout too. The media
+            query is the one that switches the shell's ratio below. */}
+        <picture>
+          {meta.phoneAspectRatio && <source media="(max-width: 600px)" srcset={preview.posterPhone} />}
+          <img class="lab-shell-poster" src={preview.poster} alt="" />
+        </picture>
       </div>
 
       {meta.requiresPointer && (
@@ -158,6 +167,7 @@ const schemas = [
      themes. Clipping and the hairline come from .card-frame. */
   .lab-shell {
     width: 100%;
+    aspect-ratio: var(--lab-ratio);
     border-radius: var(--radius-card);
     background: #1f1f1f;
   }
@@ -364,6 +374,7 @@ const schemas = [
     }
 
     .lab-shell {
+      aspect-ratio: var(--lab-ratio-phone, var(--lab-ratio));
       border-radius: 24px;
     }
 

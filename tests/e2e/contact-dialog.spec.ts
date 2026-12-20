@@ -41,6 +41,30 @@ test.describe('Contact dialog', () => {
     await expect(button).toBeFocused();
   });
 
+  test('focus back on a pill button keeps its pill shape', async ({ page }) => {
+    await page.goto('/about');
+    const button = page.locator('.contact-me');
+    const pill = await button.evaluate((el) => getComputedStyle(el).borderRadius);
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+    expect(await button.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+    expect(await button.evaluate((el) => getComputedStyle(el).borderRadius)).toBe(pill);
+  });
+
+  test('focus back after a tap shows no focus ring', async ({ page }) => {
+    await page.goto('/about');
+    const button = page.locator('.contact-me');
+    await button.click();
+    await expect(dialog(page)).toBeVisible();
+    await page.locator('.contact-dialog-close').click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(button).toBeFocused();
+    expect(await button.evaluate((el) => el.matches(':focus-visible'))).toBe(false);
+  });
+
   test('the C key opens it, but not while typing or on a focused control', async ({ page }) => {
     await page.goto('/lab/expanding-search');
     await page.locator('body').click({ position: { x: 5, y: 300 } });

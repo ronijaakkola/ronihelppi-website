@@ -41,6 +41,7 @@ const schemas = [
           <Icon name="rss" />
         </a>
       </header>
+      {posts.length === 0 && <p class="page-intro">No posts here yet.</p>}
       <ul class="posts-list">
         {posts.map((post) => (
           <li>

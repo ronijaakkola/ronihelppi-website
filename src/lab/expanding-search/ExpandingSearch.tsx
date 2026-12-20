@@ -19,6 +19,10 @@ export interface ExpandingSearchProps {
 const HOVER_COLOR = '#2c2c2e';
 const SELECTED_COLOR = '#48484c';
 
+// A device whose keyboard is on screen. Focus in the input is what keeps that
+// keyboard up, and it would cover the results.
+const hasScreenKeyboard = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
 const SHEET: Transition['ease'] = [0.32, 0.72, 0, 1];
 const RISE: Transition['ease'] = [0.19, 1, 0.22, 1];
 
@@ -58,11 +62,12 @@ export default function ExpandingSearch({ expandDuration, loadDelay, resultDurat
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
     dispatch({ type: 'submit', query: value });
+    if (hasScreenKeyboard()) inputRef.current?.blur();
   };
   const reset = () => {
     dispatch({ type: 'reset' });
     setValue('');
-    inputRef.current?.focus();
+    if (!hasScreenKeyboard()) inputRef.current?.focus();
   };
   const escape = () => {
     dispatch({ type: 'reset' });

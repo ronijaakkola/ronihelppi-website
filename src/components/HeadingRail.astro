@@ -120,14 +120,24 @@ const { headings } = Astro.props;
     }
   }
 
+  /* Rows are 32px. With more headings than fit, the collapsed rows squeeze
+     together so every heading keeps its line; opened, they take their full
+     height back and the list scrolls. */
   .heading-rail-item {
+    flex: 0 1 32px;
+    min-height: 8px;
     margin: 0;
+  }
+
+  .heading-rail:hover .heading-rail-item,
+  .heading-rail:focus-within .heading-rail-item {
+    flex-shrink: 0;
   }
 
   .heading-rail-link {
     display: flex;
     align-items: center;
-    min-height: 32px;
+    height: 100%;
     padding: 0 12px;
     border-radius: 12px;
     text-decoration: none;

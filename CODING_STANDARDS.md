@@ -20,9 +20,37 @@ A link or button in a flex column gets `width: fit-content`, so its focus outlin
 Hover effects that move, scale or would stick after a tap sit inside `@media (hover: hover)` (Lab demos use `(hover: hover) and (pointer: fine)`). Tap targets in Lab demos reach a 44px hit area.
 **Why:** sliding tabs shipped ungated hover and 34px tabs (#117 review).
 
+### Focus handed back by script rings only after keyboard use
+A dialog or menu that moves focus on open or close calls `focusByScript()` (`src/utils/focus-by-script.ts`), not `.focus()`, so the ring shows only when the keyboard was the last input.
+**Why:** iOS Safari ringed About's Contact me button after the contact sheet was closed by touch.
+
+### Text inputs are 16px or more on touch screens
+An `input`, `textarea` or `select` computes to at least 16px wherever the pointer is coarse, at every viewport and stage size, not only on phones. iOS Safari zooms the page when a smaller one is focused. A control that scales with its container pins the size under `@media (pointer: coarse)`.
+**Why:** expanding search scaled its input to 9px on phones; the phone layout fixed that and left tablets and phones on their side at 14px, and the user asked for zoom on focus never to happen (#162).
+
 ### Lists you pick from work with the arrow keys
 A result list or option set supports Up/Down, Home/End and Escape behind one tab stop. Keyboard position comes from the focused item, never from hover state. A `type="search"` input that must keep its value calls `preventDefault` on Escape, because Chrome clears it natively.
 **Why:** expanding search shipped Tab-only, then started arrow navigation from the hovered row (#125).
+
+### Key handlers leave modified keys to the browser
+A handler that takes over arrows, Home or End returns early when Alt, Ctrl, Meta or Shift is held, before `preventDefault`.
+**Why:** the icon tabs' arrow handler cancelled Alt+Left (back) and switched tab instead (code review, Dec 2026).
+
+### Keyboard-mode state is cleared by the pointer too
+A flag that follows `:focus-visible` (to skip animation, show a ring or a tooltip) is also cleared on `pointerdown`, not only on focus and blur. Safari does not move focus to a button on click, so no focus event arrives.
+**Why:** after one arrow-key switch, the icon tabs would have stayed instant for every later click in Safari (code review, Dec 2026).
+
+### A "nothing changed" check over a list compares its length
+A state update skipped because every item of the old list equals the new one also checks that the lists are the same length. `prev.every((v, i) => v === next[i])` is true when `next` has grown.
+**Why:** the icon tabs kept their old label measurements when the slider added a sixth tab, so that tab never showed its label (Dec 2026).
+
+### A clamped selection is compared with the stored one
+When a stored index is clamped for display (the list got shorter), a "this one is already selected" early return compares with the stored index, not the clamped one.
+**Why:** with the icon tabs' sixth tab selected and then taken away, clicking the tab that took over stored nothing, so the sixth came back selected when the slider went up again (code review, Dec 2026).
+
+### Hand-drawn controls stay visible in forced colors
+A control drawn only with backgrounds and `box-shadow` (a custom range, a ring after `outline: none`) has a `@media (forced-colors: active)` rule that draws it with system colours.
+**Why:** the Lab slider's track, thumb and focus ring all vanished in Windows High Contrast (code review, Dec 2026).
 
 ### Keyboard actions skip the animation
 A shortcut or arrow-key handler changes state at once; the fade or slide stays on the pointer path. Check that a handler shared by a button and a key does not animate for both.
@@ -45,6 +73,10 @@ Text that steps back (a muted label, a caption) takes `--color-text-muted` or an
 ### Button rows on phones follow the site's phone pattern
 Below 600px a row of buttons goes full width: a two-column grid where the main button takes its own row, the rest pair up, and an odd one out takes a row too (About's "How to reach me", Home's "Elsewhere", the project facts card). Don't switch a row's alignment on phones some other way.
 **Why:** the project link buttons were centred on desktop but switched to left-aligned on phones, unlike every other button row; the user spotted it (#147).
+
+### Element-level defaults don't outrank classes
+A global rule on a bare element plus a pseudo-class (`a:focus-visible`) that sets a shape or colour is wrapped in `:where()`, so a class on that element (`.button`) keeps its own value.
+**Why:** `a:focus-visible { border-radius: 4px }` squared every link styled as a pill button on keyboard focus.
 
 ### A pattern fix covers every occurrence
 When a diff fixes a CSS pattern (clipping, borders, stagger delays), `src/` is searched for the same pattern and every copy is fixed in the same change.

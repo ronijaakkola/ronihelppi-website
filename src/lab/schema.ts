@@ -11,6 +11,8 @@ export const labMetaSchema = z.object({
   tags: z.array(z.string()).default([]),
   /** CSS aspect-ratio of the stage, e.g. "4 / 3". Defaults to 4:3. */
   aspectRatio: z.string().regex(/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/).default('4 / 3'),
+  /** The stage's aspect-ratio on phones (viewports up to 600px), for a demo that lays itself out taller there. */
+  phoneAspectRatio: z.string().regex(/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/).optional(),
   /** Show a "requires a pointer device" note on coarse-pointer devices. */
   requiresPointer: z.boolean().default(false),
   /** Slug of a related writing entry. */

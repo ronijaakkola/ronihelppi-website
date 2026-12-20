@@ -30,9 +30,12 @@ const formattedDate = longDate(post.data.date);
 
 // Get related posts from frontmatter (properly typed)
 const relatedPostSlugs = post.data.relatedPosts || [];
-const relatedPosts: CollectionEntry<'posts'>[] = relatedPostSlugs
-  .map((slug: string) => allPosts.find((p) => p.id === slug))
-  .filter((p): p is CollectionEntry<'posts'> => p !== undefined);
+const relatedPosts: CollectionEntry<'posts'>[] = relatedPostSlugs.map((slug: string) => {
+  const related = allPosts.find((p) => p.id === slug);
+  // A renamed post would otherwise drop out of the list unnoticed
+  if (!related) throw new Error(`"${post.id}" lists a related post that does not exist: "${slug}"`);
+  return related;
+});
 
 // Get hero image from frontmatter
 const heroImage = post.data.heroImage;
@@ -108,7 +111,7 @@ const schemas = [
               </span>
             </div>
             <button class="button copy-markdown-btn" data-title={title} type="button">
-              <span class="copy-label">Copy post</span>
+              <span class="copy-label" data-idle="Copy post" data-done="Copied">Copy post</span>
               <Icon name="copy" class="copy-icon" />
               <Icon name="check" class="copied-icon" />
             </button>
@@ -165,7 +168,9 @@ const schemas = [
       </div>
     </article>
   </main>
-  <script is:inline type="text/plain" id="post-body-raw" set:text={post.body || ''} />
+  {/* JSON, because a script's text is not HTML-decoded: set:text would hand
+      "Copy post" the body with &#39; and &lt; in it */}
+  <script is:inline type="application/json" id="post-body-raw" set:html={JSON.stringify(post.body || '').replace(/</g, '\\u003c')} />
 </BaseLayout>
 
 <style>
@@ -238,8 +243,6 @@ const schemas = [
 
   /* Copy post: the standard button; "Copied" with a check once done */
   .copy-markdown-btn {
-    /* Wide enough for either label, so the swap never moves anything */
-    min-width: 122px;
     transition: background-color 150ms ease, transform 150ms var(--ease-out), filter 100ms ease;
   }
 
@@ -454,7 +457,7 @@ const schemas = [
 
     btn.addEventListener('click', async () => {
       const title = btn.dataset.title ?? '';
-      const body = document.getElementById('post-body-raw')?.textContent ?? '';
+      const body: string = JSON.parse(document.getElementById('post-body-raw')?.textContent || '""');
       const markdown = `# ${title}\n\n${body}`;
 
       try {

@@ -36,6 +36,12 @@ describe('labMetaSchema', () => {
     expect(() => labMetaSchema.parse({ ...valid, aspectRatio: 'square' })).toThrow();
   });
 
+  it('takes an optional phone aspect ratio in the same format', () => {
+    expect(labMetaSchema.parse(valid).phoneAspectRatio).toBeUndefined();
+    expect(labMetaSchema.parse({ ...valid, phoneAspectRatio: '4 / 5' }).phoneAspectRatio).toBe('4 / 5');
+    expect(() => labMetaSchema.parse({ ...valid, phoneAspectRatio: 'tall' })).toThrow();
+  });
+
   it('rejects a slug field, since the folder name is the slug', () => {
     expect(() => labMetaSchema.strict().parse({ ...valid, slug: 'x' })).toThrow();
   });

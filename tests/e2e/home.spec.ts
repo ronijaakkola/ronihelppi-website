@@ -66,13 +66,26 @@ test.describe('Home Page', () => {
 
       const row = await rowProjects(page, '.marquee-set');
       expectSpreadOut(row);
-      // The second copy, which carries the loop, is in the same order
+      // A repeated copy, which carries the loop, is in the same order
       expect(await rowProjects(page, '.marquee-set[aria-hidden]')).toEqual(row);
       orders.push((await rowPictures(page, '.marquee-set')).join());
       orders.push((await rowPictures(page, '.swipe-track')).join());
     }
     expect(orders[0], 'moving row').not.toBe(orders[2]);
     expect(orders[1], 'swipe row').not.toBe(orders[3]);
+  });
+
+  // The row loops by sliding one copy's width, so past the first copy there
+  // must be at least a screen's width of pictures
+  test('the selected work row fills a wide screen through its whole loop', async ({ page }) => {
+    await page.setViewportSize({ width: 2560, height: 900 });
+    await page.goto('/');
+
+    const { rest, strip } = await page.locator('.project-marquee').evaluate((row) => ({
+      rest: row.querySelector<HTMLElement>('.marquee-track')!.offsetWidth - row.querySelector<HTMLElement>('.marquee-set')!.offsetWidth,
+      strip: (row as HTMLElement).offsetWidth,
+    }));
+    expect(rest).toBeGreaterThanOrEqual(strip);
   });
 
   test('the selected work row is in a fitting order after navigating back home', async ({ page }) => {
@@ -180,5 +193,58 @@ test.describe('Home Page', () => {
     await page.locator('.logo').click();
     await page.waitForURL('/');
     await expect(page.locator('nav[aria-label="Main"] a[aria-current="page"]')).toHaveCount(0);
+  });
+
+  test.describe('hero pills', () => {
+    const shown = (page: import('@playwright/test').Page) =>
+      page.locator('.hero-pill').evaluateAll((pills) =>
+        pills.map((pill) => [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src'))),
+      );
+
+    test('show three different pictures', async ({ page }) => {
+      await page.goto('/');
+
+      const pictures = (await shown(page)).flat();
+      expect(pictures).toHaveLength(3);
+      expect(new Set(pictures).size).toBe(3);
+    });
+
+    test('swap one picture at a time for one no pill is showing', async ({ page }) => {
+      await page.goto('/');
+      const before = (await shown(page)).flat();
+
+      // A swap starts every few seconds; wait for the first to finish
+      await expect
+        .poll(async () => {
+          const now = await shown(page);
+          return now.every((pill) => pill.length === 1) && now.flat().join() !== before.join();
+        }, { timeout: 8000 })
+        .toBe(true);
+
+      const after = (await shown(page)).flat();
+      expect(new Set(after).size).toBe(3);
+      expect(after.filter((src, i) => src !== before[i])).toHaveLength(1);
+    });
+
+    test('start the first swap soon after the page loads', async ({ page }) => {
+      await page.goto('/');
+
+      // A second picture in a pill means a swap is under way
+      await expect
+        .poll(async () => (await shown(page)).some((pill) => pill.length === 2), {
+          timeout: 2000,
+          intervals: [50],
+        })
+        .toBe(true);
+    });
+
+    test('stay as they are when the visitor asks for reduced motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/');
+      const before = await shown(page);
+
+      await page.waitForTimeout(4000);
+      expect(await shown(page)).toEqual(before);
+    });
   });
 });

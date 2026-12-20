@@ -58,9 +58,9 @@
   --color-code-chrome-text-strong: #f5f4f0;
 
   /* Typography: Allo for headings and the logo, Inter for everything else */
-  --font-display: 'Allo', 'Inter', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Allo', 'Allo Fallback', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', 'JetBrains Mono Fallback 2', ui-monospace, monospace;
   --font-serif: var(--font-display);
 
   /* Allo sizes, measured against the design's Allo pictures. The hero scales
@@ -214,6 +214,62 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Fallback faces: a local font resized to the web font's average letter width
+   and line metrics, so text keeps its line breaks and height when the web font
+   swaps in. The numbers are computed from the font files (hhea/OS/2 metrics
+   and letter-frequency-weighted advance widths), never guessed; recompute
+   them when a font file changes. Allo is matched at optical size 32, where
+   the page titles and the hero sit. */
+@font-face {
+  font-family: 'Allo Fallback';
+  src: local('Arial'), local('Roboto');
+  font-weight: 100 900;
+  size-adjust: 95.44%;
+  ascent-override: 101.51%;
+  descent-override: 25.27%;
+  line-gap-override: 0%;
+}
+
+/* Inter at 400 over Arial, and at 600 over Arial Bold */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Roboto');
+  font-weight: 100 500;
+  size-adjust: 107.34%;
+  ascent-override: 90.25%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold');
+  font-weight: 600 900;
+  size-adjust: 101.1%;
+  ascent-override: 95.82%;
+  descent-override: 23.86%;
+  line-gap-override: 0%;
+}
+
+/* One family per local font, because each needs its own size-adjust */
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Menlo Regular'), local('Menlo');
+  size-adjust: 99.66%;
+  ascent-override: 102.35%;
+  descent-override: 30.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Fallback 2';
+  src: local('Courier New');
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 /* ==========================================================================
    Base reset and global styles
    ========================================================================== */
@@ -365,7 +421,9 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-a:focus-visible {
+/* Zero specificity, so a link styled as something else (.button's pill)
+   keeps its own radius when focused */
+:where(a:focus-visible) {
   border-radius: 4px;
 }
 
@@ -621,6 +679,9 @@ ol {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* A word longer than its line (a compound, a URL, an email) breaks instead
+     of widening the page */
+  overflow-wrap: anywhere;
   padding-top: var(--spacing-top-desktop);
   padding-bottom: var(--spacing-bottom-desktop);
   width: 100%;
@@ -987,13 +1048,20 @@ ol {
   margin-block: 40px;
 }
 
-/* Tables: a firmer line under the header, soft lines between rows */
+/* Tables: a firmer line under the header, soft lines between rows. A table
+   wider than the column scrolls inside its wrapper (rehype-table-scroll), so
+   its cells keep their words whole. */
+.prose-content .table-scroll {
+  overflow-x: auto;
+}
+
 .prose-content table {
   width: 100%;
   border-collapse: collapse;
   font-size: 16px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
 }
 
 .prose-content th {
@@ -1141,6 +1209,29 @@ ol {
   position: static;
 }
 
+/* A copy button's label holds both of its texts ("Copy", "Copied"), the spare
+   ones invisible and zero-height, so the label is always as wide as the widest
+   and the button keeps its size when the text changes. */
+.copy-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.copy-label::before,
+.copy-label::after {
+  height: 0;
+  visibility: hidden;
+}
+
+.copy-label::before {
+  content: attr(data-idle);
+}
+
+.copy-label::after {
+  content: attr(data-done);
+}
+
 .code-copy-btn {
   position: absolute;
   top: 12px;
@@ -1160,8 +1251,6 @@ ol {
   line-height: 1;
   color: var(--color-text);
   cursor: pointer;
-  /* Wide enough for "Copied!" so the swap never moves the button */
-  min-width: 84px;
   opacity: 0;
   transition: opacity 150ms ease, background-color 150ms ease, transform 150ms var(--ease-out), filter 100ms ease;
 }
@@ -1296,6 +1385,8 @@ ol {
 .toc-number {
   width: 12px;
   flex-shrink: 0;
+  /* A two-digit number runs into the gap instead of splitting in two */
+  overflow-wrap: normal;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }

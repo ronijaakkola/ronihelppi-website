@@ -45,7 +45,9 @@ describe('Build Output Validation', () => {
         await expect(access(join(labPath, dir, 'index.html'))).resolves.not.toThrow();
         expect(index).toContain(`href="/lab/${dir}"`);
         // Every demo ships its preview assets under the same slug.
-        for (const url of Object.values(labPreviewPaths(dir))) {
+        // (The phone poster is optional; completeness.test.ts checks it where a demo has a phone layout.)
+        const { video, poster } = labPreviewPaths(dir);
+        for (const url of [video, poster]) {
           await expect(access(join(distPath, url))).resolves.not.toThrow();
         }
       }

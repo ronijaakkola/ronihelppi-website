@@ -47,21 +47,24 @@ npm run check
 │   ├── lab/
 │   │   ├── schema.test.ts                    # Lab metadata schema tests
 │   │   ├── index.test.ts                     # Lab registry (slug, sort, published, neighbours) tests
-│   │   ├── completeness.test.ts              # Every demo folder has its index.tsx; every published demo its preview.mp4 and poster.webp
+│   │   ├── completeness.test.ts              # Every demo folder has its index.tsx; every published demo its preview.mp4 and poster.webp, every demo with a phone layout its poster-phone.webp
 │   │   ├── expanding-search/machine.test.ts  # Search state machine (idle → expanding → loading → results)
 │   │   ├── expanding-search/mockSearch.test.ts # Fake result ranking
 │   │   └── dialkit-stub.test.ts              # Production DialKit stub tests
 │   ├── utils/
 │   │   ├── remark-obsidian-images.test.ts    # Remark plugin tests
+│   │   ├── rehype-table-scroll.test.ts       # Tables get a scroll wrapper
+│   │   ├── content-slugs.test.ts             # Filenames that would share one slug
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
 │   │   ├── title.test.ts                     # Title extraction tests
+│   │   ├── hero-swap.test.ts                 # Hero pill swap: which pill changes next, and to which picture
 │   │   ├── showcase.test.ts                  # Selected work row: curated pictures only, orders that keep a project's pictures apart
 │   │   └── page-lifecycle.test.ts            # onPage: once per page, teardown before next
 │   ├── data/
 │   │   └── years.test.ts                     # About page experience years from date ranges
 │   └── content/
-│       └── authoring.test.ts                 # Content authoring checks (schemas are validated by the build)
+│       └── authoring.test.ts                 # Content authoring checks: relative hero paths, one slug per file (schemas are validated by the build)
 └── tests/
     ├── build/
     │   └── output.test.ts                    # Build validation tests
@@ -73,18 +76,19 @@ npm run check
         ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
         ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
-        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, expanding search demo
+        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, expanding search demo and its phone layout (portrait stage, 16px text, keyboard put away on search, 16px input on every touch screen), icon tabs demo
         ├── 404.spec.ts                       # Error page tests
         ├── accessibility.spec.ts             # Accessibility tests (axe-core)
+        ├── layout-shift.spec.ts              # Nothing moves on its own: copy buttons keep their width, ?filter= links are filtered before scripts load, the lightbox box is sized before its picture arrives and its arrows stay put between pictures
         └── mobile.spec.ts                    # Mobile/tablet viewport tests
 ```
 
 ## What's Tested
 
-### Unit Tests (178 tests)
+### Unit Tests (209 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
-- **Utility Functions** (36 tests): sortByDate, readTime, title extraction, the home project row order, experience years
+- **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
 - **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
 
 ### Build Validation Tests (18 tests)
@@ -94,8 +98,8 @@ npm run check
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 
-### E2E Tests (89 tests)
-- **Home Page** (15 tests): Navigation, content display, the Selected work row (new order per visit, projects kept apart), current-section marking
+### E2E Tests (278 tests)
+- **Home Page** (19 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
@@ -104,6 +108,7 @@ npm run check
 - **Logo** (7 tests): The mark on its tile beside the name, the same look on home and elsewhere, the h drawn on hover and keyboard focus, the intro on a full page load but not on in-site navigation, reduced motion, the mark standing in for the name on phones
 - **Contact dialog** (10 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
+- **Layout shift** (5 tests): Copy buttons, shared project filter links, lightbox picture size and arrows
 - **Mobile/Tablet** (11 tests): Responsive layout validation at 375px and 768px viewports, card border frame (single `::after` border, integer geometry)
 
 ## Testing Flow
@@ -150,7 +155,7 @@ This ensures type errors and unit test failures are caught before commits.
 
 ## Local Gotchas
 
-- **Preview server.** Astro 7's `astro preview` runs as a daemon and Playwright reuses it locally, so a stale or stray daemon serves old `dist/` or leaves nothing on 4321 (it may sit on 4322). After every build, run `npx astro preview stop` before `npx playwright test`; "webServer exited early" on a first run is the daemon starting, so re-run once. If your element is in `dist/*.html` but missing in the test DOM, the server is stale. The server on 4321 can also belong to another worktree, and Playwright reuses it without checking: confirm with `lsof -a -p $(lsof -tiTCP:4321 -sTCP:LISTEN) -d cwd` before trusting a red or green run.
+- **Preview server.** Astro 7's `astro preview` runs as a daemon and Playwright reuses it locally, so a stale or stray daemon serves old `dist/` or leaves nothing on 4321 (it may sit on 4322). After every build, run `npx astro preview stop` before `npx playwright test`; "webServer exited early" on a first run is the daemon starting, so re-run once. If your element is in `dist/*.html` but missing in the test DOM, the server is stale. The server on 4321 can also belong to another worktree, and Playwright reuses it without checking: confirm with `lsof -a -p $(lsof -tiTCP:4321 -sTCP:LISTEN) -d cwd` before trusting a red or green run. When it is another worktree's, leave it running and use a spare port: a temporary config at the repo root that spreads `playwright.config.ts` and overrides `use.baseURL` and `webServer` (`npx astro preview --port 4332`, `reuseExistingServer: true`), run with `--config`.
 - **Stale styles in the dev server.** After an edit, the dev server can keep serving a component's old `<style>` module, even though the page's HTML is new. If the layout doesn't change, `curl` the `?astro&type=style` URL. If it shows the old rules, restart the dev server.
 - **Markdown plugin edits** need a clean build, because the content layer caches rendered entries: `rm -rf .astro dist node_modules/.astro && npm run build`. The plugin's unit tests turn green while the built page still lags.
 - **Reading results.** Judge a run by its exit code or by grepping `passed|failed|flaky` (for `npm run check`, `^- [0-9]+ error`: its summary spreads over several lines, so `tail` can hide the error count), and check that the count went up after adding a test. Chain a push after tests with `&&`, never `;`.
@@ -160,6 +165,7 @@ This ensures type errors and unit test failures are caught before commits.
 - **Client-side navigation and page scripts.** After clicking a link, the router updates the URL before the new page's scripts run on `astro:page-load`. A test that exercises page scripts right after navigating waits for `html:not(.is-navigating)` first (BaseLayout drops the class in the same dispatch), as `heading-rail.spec.ts` does.
 - **The home page's project row moves.** Playwright won't click an element that never settles. Hover `.project-marquee` first (pointing at it stops the row), or start from the projects grid.
 - **Sandboxes without outside network.** The theme test that expects no console errors fails where the analytics host (`gc.zgo.at`) is blocked, on master too. Check the error is `ERR_TUNNEL_CONNECTION_FAILED` before chasing it.
+- **Server-only modules in page scripts.** `npm run check` passes when a page `<script>` imports a value from a module that uses `node:fs` or `astro:assets` (`src/utils/hero-pictures.ts`); it only fails in the browser console. Import types from such a module, and keep values a script shares with the server in a plain module (`src/utils/hero-swap.ts`).
 - **Vitest 5 `--reporter=json`** writes to `.vitest/json/output.json` instead of stdout; pass `--outputFile` to choose the path.
 
 ## When Tests Fail

@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -8,16 +7,17 @@ import CascadeAnimation from '../components/CascadeAnimation.astro';
 import Icon from '../components/Icon.astro';
 import ProjectRow from '../components/home/ProjectRow.astro';
 import LabMocks from '../components/home/LabMocks.astro';
+import HeroPill from '../components/home/HeroPill.astro';
 import { getTitleFromEntry } from '../utils/title';
 import { sortByDateDesc } from '../utils/sortByDate';
 import { personSchema } from '../utils/schemas';
 import { contact } from '../data/profile';
-import vuoroCover from '../content/images/vuoro-cover.jpg';
-import resokillCover from '../content/images/resokill-cover.png';
-import magazineCover from '../content/images/the-home-desk-cover.jpg';
+import { heroPictures } from '../utils/hero-pictures';
 
 const posts = sortByDateDesc(await getCollection('posts'));
 const projects = sortByDateDesc(await getCollection('projects'));
+// A section with nothing to show stays off the page
+const showcased = projects.filter((project) => project.data.showcase?.length);
 
 const schemas = [
   {
@@ -36,8 +36,9 @@ const elsewhere = [
   { label: 'RSS', href: '/rss.xml' },
 ];
 
-// The pictures between the words: an app, a game and a piece of writing.
-const heroPictureWidths = [598, 299];
+// The pictures between the words, picked and placed in /dev/hero-pictures.
+// The pills start on the first three; the script below swaps in the rest.
+const pictures = await heroPictures();
 ---
 
 <BaseLayout
@@ -48,10 +49,10 @@ const heroPictureWidths = [598, 299];
   <main id="main-content" class="main home">
     <div class="content">
       <section class="hero-section layout">
-        <h1 class="hero-title">
-          <span class="hero-line">Speaking <Image class="hero-picture" src={vuoroCover} alt="" widths={heroPictureWidths} sizes="(max-width: 600px) 114px, 299px" loading="eager" fetchpriority="high" /></span>
-          <span class="hero-line"><Image class="hero-picture" src={resokillCover} alt="" widths={heroPictureWidths} sizes="(max-width: 600px) 114px, 299px" loading="eager" /> all sides</span>
-          <span class="hero-line">of digital. <Image class="hero-picture" src={magazineCover} alt="" widths={heroPictureWidths} sizes="(max-width: 600px) 114px, 299px" loading="eager" /></span>
+        <h1 class="hero-title" data-hero-pictures={JSON.stringify(pictures)}>
+          <span class="hero-line">Speaking <HeroPill picture={pictures[0]} priority /></span>
+          <span class="hero-line"><HeroPill picture={pictures[1]} /> all sides</span>
+          <span class="hero-line">of digital. <HeroPill picture={pictures[2]} /></span>
         </h1>
 
         <div class="intro-row">
@@ -74,41 +75,45 @@ const heroPictureWidths = [598, 299];
         </div>
       </section>
 
-      <section class="section cascade-item projects-section" style="--i: 1" aria-labelledby="selected-work">
-        <div class="layout">
+      {showcased.length > 0 && (
+        <section class="section cascade-item projects-section" style="--i: 1" aria-labelledby="selected-work">
+          <div class="layout">
+            <div class="section-header">
+              <SectionHeading title="Selected work" id="selected-work" />
+              <a href="/projects" class="text-link">
+                View all<span class="visually-hidden"> projects</span>
+                <Icon name="arrow-right" />
+              </a>
+            </div>
+          </div>
+          <ProjectRow projects={showcased} />
+        </section>
+      )}
+
+      {posts.length > 0 && (
+        <section class="section cascade-item layout" style="--i: 2" aria-labelledby="latest-writing">
           <div class="section-header">
-            <SectionHeading title="Selected work" id="selected-work" />
-            <a href="/projects" class="text-link">
-              View all<span class="visually-hidden"> projects</span>
+            <SectionHeading title="Latest writing" id="latest-writing" />
+            <a href="/writing" class="text-link">
+              View all<span class="visually-hidden"> writing</span>
               <Icon name="arrow-right" />
             </a>
           </div>
-        </div>
-        <ProjectRow projects={projects} />
-      </section>
-
-      <section class="section cascade-item layout" style="--i: 2" aria-labelledby="latest-writing">
-        <div class="section-header">
-          <SectionHeading title="Latest writing" id="latest-writing" />
-          <a href="/writing" class="text-link">
-            View all<span class="visually-hidden"> writing</span>
-            <Icon name="arrow-right" />
-          </a>
-        </div>
-        <ul class="posts-list">
-          {posts.slice(0, 3).map((post) => (
-            <li>
-              <PostListItem
-                title={getTitleFromEntry(post)}
-                date={post.data.date}
-                href={`/writing/${post.id}`}
-                description={post.data.summary ?? post.data.description}
-                dateFormat="short"
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
+          <ul class="posts-list">
+            {posts.slice(0, 3).map((post) => (
+              <li>
+                <PostListItem
+                  title={getTitleFromEntry(post)}
+                  date={post.data.date}
+                  href={`/writing/${post.id}`}
+                  description={post.data.summary ?? post.data.description}
+                  dateFormat="short"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section class="section cascade-item layout" style="--i: 3" aria-labelledby="lab-heading">
         <div class="section-header">
@@ -192,15 +197,6 @@ const heroPictureWidths = [598, 299];
     line-height: 1.205;
     white-space: nowrap;
     color: var(--color-text);
-  }
-
-  .hero-title :global(.hero-picture) {
-    width: 2.17em;
-    height: 0.867em;
-    object-fit: cover;
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    flex-shrink: 0;
   }
 
   .intro-row {
@@ -390,3 +386,68 @@ const heroPictureWidths = [598, 299];
     }
   }
 </style>
+
+<script>
+  import { onPage } from '../utils/page-lifecycle';
+  import { HERO_PILL_SIZES, nextSwap, placementStyle } from '../utils/hero-swap';
+  import type { HeroPicture } from '../utils/hero-pictures';
+
+  // Every few seconds one hero pill swaps its picture: the new one pushes the
+  // old one out, from a random side. The first swap comes sooner, once the
+  // page's entrance has settled, so a visitor sees it before scrolling on.
+  const FIRST = 1000;
+  const INTERVAL = 2600;
+  const PUSH = { duration: 700, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' }; // --ease-in-out
+  const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
+  onPage(() => {
+    const title = document.querySelector<HTMLElement>('[data-hero-pictures]');
+    // The swap is decoration, so reduced motion leaves the pills as they are.
+    if (!title || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const pictures: HeroPicture[] = JSON.parse(title.dataset.heroPictures!);
+    const pills = [...title.querySelectorAll<HTMLElement>('.hero-pill')];
+    const shown = pills.map((_, i) => i);
+    let lastPill = -1;
+    let busy = false;
+
+    async function swap() {
+      const next = !busy && !document.hidden && nextSwap(shown, pictures.length, lastPill);
+      if (!next) return;
+      busy = true;
+
+      const picture = pictures[next.picture];
+      const incoming = document.createElement('span');
+      incoming.className = 'hero-pill-layer';
+      const img = new Image();
+      img.alt = '';
+      if (picture.srcset) {
+        img.sizes = HERO_PILL_SIZES;
+        img.srcset = picture.srcset;
+      }
+      img.src = picture.url;
+      img.style.cssText = placementStyle(picture);
+      incoming.append(img);
+      await img.decode().catch(() => {});
+
+      const pill = pills[next.pill];
+      const outgoing = pill.firstElementChild!;
+      const [x, y] = SIDES[Math.floor(Math.random() * SIDES.length)];
+      pill.append(incoming);
+      outgoing.animate({ transform: ['translate(0, 0)', `translate(${-x * 100}%, ${-y * 100}%)`] }, PUSH);
+      await incoming.animate({ transform: [`translate(${x * 100}%, ${y * 100}%)`, 'translate(0, 0)'] }, PUSH).finished;
+      outgoing.remove();
+
+      shown[next.pill] = next.picture;
+      lastPill = next.pill;
+      busy = false;
+    }
+
+    let timer = setTimeout(() => {
+      swap();
+      timer = setInterval(swap, INTERVAL);
+    }, FIRST);
+    // clearTimeout and clearInterval share one id pool, so either clears both.
+    return () => clearTimeout(timer);
+  });
+</script>
