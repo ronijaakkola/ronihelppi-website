@@ -47,7 +47,7 @@ npm run check
 │   ├── lab/
 │   │   ├── schema.test.ts                    # Lab metadata schema tests
 │   │   ├── index.test.ts                     # Lab registry (slug, sort, published, neighbours) tests
-│   │   ├── completeness.test.ts              # Every demo folder has its index.tsx; every published demo its preview.mp4 and poster.webp
+│   │   ├── completeness.test.ts              # Every demo folder has its index.tsx; every published demo its preview.mp4 and poster.webp, every demo with a phone layout its poster-phone.webp
 │   │   ├── expanding-search/machine.test.ts  # Search state machine (idle → expanding → loading → results)
 │   │   ├── expanding-search/mockSearch.test.ts # Fake result ranking
 │   │   └── dialkit-stub.test.ts              # Production DialKit stub tests
@@ -75,7 +75,7 @@ npm run check
         ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
         ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
-        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, expanding search demo
+        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, expanding search demo and its phone layout (portrait stage, 16px text, keyboard put away on search)
         ├── 404.spec.ts                       # Error page tests
         ├── accessibility.spec.ts             # Accessibility tests (axe-core)
         ├── layout-shift.spec.ts              # Nothing moves on its own: copy buttons keep their width, ?filter= links are filtered before scripts load, the lightbox box is sized before its picture arrives and its arrows stay put between pictures
@@ -84,7 +84,7 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (205 tests)
+### Unit Tests (207 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
 - **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
@@ -96,7 +96,7 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (252 tests)
+### E2E Tests (257 tests)
 - **Home Page** (19 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation

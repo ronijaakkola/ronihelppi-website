@@ -13,8 +13,17 @@ describe('every lab demo is complete', () => {
   });
 
   it.each(labEntries.map((e) => e.slug))('%s (published) has its preview clip and poster', (slug) => {
-    for (const file of Object.values(labPreviewFiles(slug))) {
+    const { video, poster } = labPreviewFiles(slug);
+    for (const file of [video, poster]) {
       expect(existsSync(file), `${file} (render it with npm run lab:record)`).toBe(true);
     }
   });
+
+  it.each(labEntries.filter((e) => e.meta.phoneAspectRatio).map((e) => e.slug))(
+    '%s (phone layout) has its phone poster',
+    (slug) => {
+      const { posterPhone } = labPreviewFiles(slug);
+      expect(existsSync(posterPhone), `${posterPhone} (render it with npm run lab:record -- ${slug} --phone-poster)`).toBe(true);
+    },
+  );
 });

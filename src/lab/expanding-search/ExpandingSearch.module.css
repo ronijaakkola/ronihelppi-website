@@ -26,6 +26,34 @@
   border-radius: 1.55em;
 }
 
+/* A portrait stage is a phone (meta.phoneAspectRatio). There the card is a
+   native-size control: 16px text, which is also the smallest an input can have
+   before iOS Safari zooms the page on focus, and nearly the stage's width. The
+   open card is about 20em tall, so this top edge centres it. */
+@container (max-aspect-ratio: 1 / 1) {
+  .search {
+    font-size: 16px;
+  }
+
+  .card {
+    top: max(1em, calc(50% - 10em));
+    width: calc(100% - 2em);
+  }
+
+  /* The button is 32px (2.4em of its own 13.33px font, which it does not
+     inherit); extend the hit area to 44px */
+  .go {
+    position: relative;
+  }
+  .go::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    /* the button centres its children; without this the box shrinks to nothing */
+    place-self: stretch;
+  }
+}
+
 .body {
   overflow: hidden;
 }

@@ -6,8 +6,8 @@ Small React prototypes shown at `/lab`. Each demo is one folder here.
 
 1. Create `src/lab/<slug>/` with:
    - `meta.ts` — default-exports the metadata (`title`, `date`, `published`,
-     optional `description` (shown under the demo), `tags`, `aspectRatio` like `"16 / 9"`, `requiresPointer`,
-     `post`). See `schema.ts`. The folder name is the slug.
+     optional `description` (shown under the demo), `tags`, `aspectRatio` like `"16 / 9"`,
+     `phoneAspectRatio`, `requiresPointer`, `post`). See `schema.ts`. The folder name is the slug.
    - `index.tsx` — default-exports the demo component. It renders inside
      `LabStage`, a `position: absolute; inset: 0` box (clipped by its shell) with a reset font
      and colour; position your content absolutely or fill it with a grid. The stage marks
@@ -32,7 +32,9 @@ Small React prototypes shown at `/lab`. Each demo is one folder here.
    `npm run lab:preview -- <slug> recording.mov`.
    Keep the exact command in the list below so the clip can be re-rendered
    after a visual change without guessing the timings.
-3. Set `published: true`. Unpublished demos are excluded from every page.
+3. If the demo is too small to use on a phone, give it a phone layout (see
+   "Phone layout" below).
+4. Set `published: true`. Unpublished demos are excluded from every page.
 
 `npm test` (`completeness.test.ts`) fails when a `meta.ts` has no `index.tsx`, or
 a published demo is missing `preview.mp4` or `poster.webp`, naming the slug and
@@ -50,6 +52,26 @@ React and the demo load after the stage's poster (`client:after-poster`,
 Pointing at or focusing a link to a demo downloads them early (`warm-demo.ts`,
 production builds only).
 
+## Phone layout
+
+A demo that scales down with the stage ends up too small to touch on a phone.
+Set `phoneAspectRatio` in `meta.ts` (portrait, e.g. `'4 / 5'`): viewports up to
+600px then get a stage of that shape, and nothing else changes. The demo's root
+uses `container-type: size` and switches layout in
+`@container (max-aspect-ratio: 1 / 1)`, so it follows the stage's shape, and the
+4:3 recording is untouched. In that layout use fixed sizes a thumb can hit: 16px
+text (iOS Safari zooms the page when a smaller input is focused) and 44px
+targets. See `expanding-search`.
+
+The page shows a poster of that layout on phones. Render it with
+`npm run lab:record -- <slug> --phone-poster` (writes `poster-phone.webp`) after
+any visual change to the idle state; `npm test` fails when it is missing.
+
+A text input also has the on-screen keyboard to deal with: it covers the lower
+half of the screen while the input has focus. Blur the input when the demo
+moves on to showing something, and do not refocus it by script on touch
+devices.
+
 ## Recording commands
 
 The clips in `public/lab/` were rendered with these commands (production build,
@@ -59,6 +81,7 @@ light ring there means the frame was baked into the media.
 
 - `npm run lab:record -- sliding-tabs "Albums@0.4,Places@1.2,Photos@2.0,People@2.8,Albums@3.6,Places@4.4,Photos@5.2" --duration 6.6 --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search "type:berry@0.5,key:ArrowDown@2.0,key:ArrowDown@2.4,key:ArrowDown@2.8,key:ArrowDown@3.1,key:ArrowUp@3.7,key:ArrowUp@4.1,key:Enter@4.6" --duration 5.4 --timers --width 480 --dpr 4`
+- `npm run lab:record -- expanding-search --phone-poster`
 
 ## Writing a description
 

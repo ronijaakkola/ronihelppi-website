@@ -69,7 +69,7 @@ describe('derived paths', () => {
   });
 
   it('derives preview assets from the slug', () => {
-    expect(labPreviewPaths('x')).toEqual({ video: '/lab/x/preview.mp4', poster: '/lab/x/poster.webp' });
+    expect(labPreviewPaths('x')).toEqual({ video: '/lab/x/preview.mp4', poster: '/lab/x/poster.webp', posterPhone: '/lab/x/poster-phone.webp' });
   });
 
   it('formats dates as month and year', () => {

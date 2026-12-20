@@ -139,7 +139,7 @@ test.describe('Lab preview to demo handoff', () => {
 
       // Before any JavaScript runs, the demo page already reserves the stage box with the poster in it.
       const html = await (await page.request.get(href)).text();
-      expect(html).toMatch(/<div[^>]*style="aspect-ratio: [^"]+"[^>]*data-lab-shell/);
+      expect(html).toMatch(/<div[^>]*style="--lab-ratio: [^"]+"[^>]*data-lab-shell/);
       expect(html).toContain(`src="${labPreviewPaths(slug).poster}"`);
 
       await card.click();
@@ -158,8 +158,8 @@ test.describe('Lab preview to demo handoff', () => {
       // It comes after the stage in the shell (no z-index), so until then it paints over the demo.
       expect(
         await poster.evaluate(
-          (img, stage) => !!(img.parentElement!.querySelector(stage)!.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
-          STAGE,
+          (img, [shell, stage]) => !!(img.closest(shell)!.querySelector(stage)!.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING),
+          [SHELL, STAGE] as const,
         ),
       ).toBe(true);
 
@@ -509,5 +509,72 @@ test.describe('Lab: expanding search', () => {
     await expect(stage(page).locator('[data-search-results] li').last()).toHaveCSS('opacity', '1');
     const results = await new AxeBuilder({ page }).include(STAGE).analyze();
     expect(results.violations).toEqual([]);
+  });
+});
+
+// A phone gets a taller stage (meta.phoneAspectRatio) and the demo lays itself out
+// for it: text at the size a native control has, the card nearly as wide as the stage.
+test.describe('Lab: expanding search on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const stage = (page: import('@playwright/test').Page) => page.locator(STAGE);
+  const card = (page: import('@playwright/test').Page) => page.locator('[data-search-card]');
+
+  test('the stage is portrait and its poster is the phone one, in the same proportions', async ({ page }) => {
+    await page.goto('/lab/expanding-search');
+    const shell = (await page.locator(SHELL).boundingBox())!;
+    expect(shell.height).toBeGreaterThan(shell.width);
+    const poster = await page.locator(`${SHELL} img`).evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return { src: new URL(img.currentSrc).pathname, ratio: img.naturalWidth / img.naturalHeight };
+    });
+    expect(poster.src).toBe(labPreviewPaths('expanding-search').posterPhone);
+    expect(Math.abs(poster.ratio - shell.width / shell.height)).toBeLessThan(0.02);
+  });
+
+  for (const width of [320, 375, 430]) {
+    test(`${width}px: text is 16px, the card spans the stage and stays inside it when open`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/lab/expanding-search');
+      const input = stage(page).getByRole('searchbox');
+      await page.locator(STAGE_READY).waitFor();
+      // Below 16px iOS Safari zooms the page when the input is focused.
+      expect(await input.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(16);
+
+      await input.fill('berry');
+      await input.press('Enter');
+      await expect(card(page)).toHaveAttribute('data-state', 'results', { timeout: 5000 });
+      await expect(stage(page).locator('[data-search-results] li')).toHaveCount(4);
+      const stageBox = (await stage(page).boundingBox())!;
+      const cardBox = (await card(page).boundingBox())!;
+      expect(stageBox.width - cardBox.width).toBeLessThanOrEqual(40);
+      expect(cardBox.y).toBeGreaterThanOrEqual(stageBox.y + 8);
+      expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(stageBox.y + stageBox.height - 8);
+      // The search button is a full-size tap target.
+      const go = await stage(page)
+        .getByRole('button', { name: 'Search', exact: true })
+        .evaluate((el) => {
+          const hit = getComputedStyle(el, '::before');
+          return { width: parseFloat(hit.width), height: parseFloat(hit.height) };
+        });
+      expect(go.width).toBeGreaterThanOrEqual(44);
+      expect(go.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  test('searching puts the keyboard away, and picking a result does not bring it back', async ({ page }) => {
+    await page.goto('/lab/expanding-search');
+    const input = stage(page).getByRole('searchbox');
+    await input.tap();
+    await expect(input).toBeFocused();
+    await input.fill('berry');
+    await input.press('Enter');
+    // An unfocused input is what closes the on-screen keyboard.
+    await expect(input).not.toBeFocused();
+    await expect(card(page)).toHaveAttribute('data-state', 'results', { timeout: 5000 });
+
+    await stage(page).locator('[data-search-results] button').first().tap();
+    await expect(card(page)).toHaveAttribute('data-state', 'idle');
+    await expect(input).toHaveValue('');
+    await expect(input).not.toBeFocused();
   });
 });
