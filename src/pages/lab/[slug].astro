@@ -153,14 +153,23 @@ const schemas = [
 
   .lab-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     margin-top: 20px !important;
   }
 
+  /* The title claims the width of its longest word, so Source drops to its own
+     line before a word would break (.main's overflow-wrap: anywhere would let
+     the title shrink to a letter). A word longer than the line still breaks.
+     Where min-content isn't a flex-basis, auto drops Source as soon as the
+     whole title no longer fits beside it. */
   .lab-title {
+    flex: 1 1 auto;
+    flex: 1 1 min-content;
     min-width: 0;
+    overflow-wrap: break-word;
   }
 
   /* The demos are dark-only, so the stage stays the dark surface in both

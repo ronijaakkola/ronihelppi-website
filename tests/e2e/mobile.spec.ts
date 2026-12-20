@@ -90,6 +90,32 @@ test.describe('Mobile Menu', () => {
   });
 });
 
+test.describe('Mobile Menu on a phone held sideways', () => {
+  // The links and the RSS button are taller than a landscape phone screen
+  test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
+
+  test('scrolls to reach the last link and the RSS button', async ({ page }) => {
+    await page.goto('/');
+    await page.click('#menu-button');
+    await expect(page.locator('#mobile-menu')).toHaveClass(/open/);
+
+    const rss = page.locator('.mobile-menu-rss');
+    await expect(rss).not.toBeInViewport();
+
+    await page.mouse.move(300, 250);
+    await page.mouse.wheel(0, 1000);
+
+    await expect(page.locator('.mobile-menu-link').last()).toBeInViewport();
+    await expect(rss).toBeInViewport();
+
+    // The links scroll under the bar, so the bar is painted in the menu's colour
+    const menuBg = await page.locator('#mobile-menu').evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect
+      .poll(() => page.locator('.nav-bar').evaluate((el) => getComputedStyle(el).backgroundColor))
+      .toBe(menuBg);
+  });
+});
+
 test.describe('Mobile Menu Accessibility', () => {
   test('has correct aria-expanded state', async ({ page }) => {
     await page.goto('/');

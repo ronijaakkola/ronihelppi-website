@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { splitWords } from './helpers/split-words';
 
 test.describe('Home Page', () => {
   test('should load successfully', async ({ page }) => {
@@ -248,3 +249,24 @@ test.describe('Home Page', () => {
     });
   });
 });
+
+// As phones: no scrollbar, so the page gets the whole width
+for (const width of [320, 360, 375]) {
+  test.describe(`Home Lab card on a ${width}px phone`, () => {
+    test.use({ viewport: { width, height: 700 }, isMobile: true, hasTouch: true });
+
+    test('the mock tabs keep each label on one line, inside the card', async ({ page }) => {
+      await page.goto('/');
+      const tabs = page.locator('.mock-tabs');
+      await tabs.scrollIntoViewIfNeeded();
+
+      expect(await tabs.evaluate(splitWords)).toEqual([]);
+
+      // Bounding boxes include the tilt and scale, so this is the pill as drawn
+      const pill = (await tabs.boundingBox())!;
+      const card = (await page.locator('.lab-stage').boundingBox())!;
+      expect(pill.x).toBeGreaterThanOrEqual(card.x);
+      expect(pill.x + pill.width).toBeLessThanOrEqual(card.x + card.width);
+    });
+  });
+}
