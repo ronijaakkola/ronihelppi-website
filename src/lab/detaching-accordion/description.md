@@ -1,0 +1,1 @@
+A joined accordion list where the open section visually separates from its neighbours. This pattern is often too much for accordions with simple content, but I have found that it works really well for content that has multiple steps, where each section has complex content like form elements. Visual detaching makes it very clear where the content starts and ends.
