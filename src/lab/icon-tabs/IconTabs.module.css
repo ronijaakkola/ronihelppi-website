@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap');
+
+/* The row's padding and the gap between tabs are both 4px; IconTabs.tsx works
+   out the tab widths and the pill from the same number (GAP). */
+.row {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  width: min(368px, 100% - 32px);
+  padding: 4px;
+  border-radius: 999px;
+  background: #1c1c1e;
+  font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+}
+
+.pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 999px;
+  background: #f4f4f4;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+
+/* No hover or focus tint here: Motion animates both (whileHover skips touch
+   pointers), and a focused tab is always the active one, which has no tint. */
+.tab {
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The active tab takes what the others leave, growing or shrinking from its own
+   animated width. Animated on their own, the widths miss the row's total: by a
+   64th of a pixel on most frames, which is drawn as a whole pixel where the row
+   sits on a half pixel, and by a few pixels when a second switch starts before
+   the first has ended. */
+.tab[aria-selected='true'] {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* 28px tall visually; the hit area is extended to 44px for touch. */
+.tab::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
+.tab:focus-visible {
+  outline: 2px solid #f4f4f4;
+  outline-offset: 2px;
+}
+
+.icon {
+  display: flex;
+  flex: none;
+}
+
+.label {
+  display: block;
+  overflow: hidden;
+}
+
+/* The gap to the icon is padding inside the collapsing box, so a collapsed
+   label takes no room. */
+.labelText {
+  display: inline-block;
+  padding-left: 6px;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #f4f4f4;
+  color: #111;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}

@@ -1,0 +1,110 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap');
+
+/* A step darker than the stage (#1f1f1f), under a hairline across its full width. */
+.bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 4px 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  background: #191919;
+  color: #8e8e93;
+  font: 500 13px/20px 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* A recording shows the demo alone (scripts/lab-record.mjs sets the attribute on the shell). */
+:global([data-lab-capture]) .bar {
+  display: none;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Drawn here, so it looks the same in every browser: a 2px track, filled up to
+   a 14px thumb. The input is 44px tall so the thumb is easy to hit on touch. */
+.slider input {
+  --thumb: 14px;
+  --track: rgb(255 255 255 / 0.16);
+  --fill: #f4f4f4;
+  --ring-gap: #191919;
+  appearance: none;
+  width: 120px;
+  height: 44px;
+  margin: 0;
+  background: none;
+  outline: none;
+  cursor: pointer;
+}
+
+/* The thumb's centre travels from half a thumb in to half a thumb short of the end. */
+.slider input::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    to right,
+    var(--fill) calc(var(--thumb) / 2 + var(--value) * (100% - var(--thumb))),
+    var(--track) 0
+  );
+}
+
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc(1px - var(--thumb) / 2);
+  border-radius: 50%;
+  background: var(--fill);
+}
+
+.slider input::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--track);
+}
+
+.slider input::-moz-range-progress {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--fill);
+}
+
+.slider input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+}
+
+/* The ring goes round the thumb, in the bar's colour and then the thumb's. */
+.slider input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--ring-gap), 0 0 0 4px var(--fill);
+}
+
+.slider input:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--ring-gap), 0 0 0 4px var(--fill);
+}
+
+/* Forced colors (Windows High Contrast) drop the backgrounds and shadows the slider
+   is drawn with, so it opts out and takes the system's colours itself. */
+@media (forced-colors: active) {
+  .slider input {
+    forced-color-adjust: none;
+    --track: GrayText;
+    --fill: CanvasText;
+    --ring-gap: Canvas;
+  }
+}
+
+.slider output {
+  min-width: 1ch;
+  color: #f4f4f4;
+  font-variant-numeric: tabular-nums;
+}

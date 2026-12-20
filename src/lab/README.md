@@ -14,6 +14,10 @@ Small React prototypes shown at `/lab`. Each demo is one folder here.
      itself `data-ready="true"` once the demo has mounted (`stage-contract.mjs`); the
      tests and the recorder wait on that, so a new demo needs no test changes to be detected.
    - `styles.module.css` — CSS Modules keep each demo's styles to itself.
+   - Controls of the demo itself (a slider that sets how many tabs it has) go in
+     `<LabControls>` (`LabControls.tsx`): a bar along the bottom of the stage. Its
+     `<LabSlider>` is a labelled range drawn the same in every browser. The bar lies over the stage,
+     so centre the demo in the whole stage, and recordings leave it out.
    - `description.md` (optional) — a long-form write-up rendered under the
      stage, after the short `description` and the "Read the post" link. See
      "Writing a description" below.
@@ -46,6 +50,19 @@ Animations: `motion/react` for anything `lab:record` captures. The recorder
 only steps `requestAnimationFrame`, so CSS transitions run on the wall clock and
 finish in a couple of frames of the clip. Each demo is its own lazy chunk, so
 Motion is only downloaded by demos that import it.
+
+Keep a `whileHover` prop on an element for as long as it is mounted. When the prop
+goes to `undefined` while the pointer is over the element (a tab that becomes
+active on click), Motion leaves the hover values on it after the pointer leaves.
+Give the state that should not react a target equal to its resting values
+(`icon-tabs/IconTabs.tsx`).
+
+When animated sizes must add up to a fixed total (tabs trading width in a flex
+row), animate all but one and let that one take what is left (`flex: 1 1` on the
+active tab in `icon-tabs/IconTabs.module.css`). Animated on their own they miss
+the total: Chromium drops what is finer than a 64th of a pixel from each value,
+and a change that starts mid-move puts three sizes on two clocks. The siblings
+after them then shift, by a whole drawn pixel where the row sits on a half pixel.
 
 React and the demo load after the stage's poster (`client:after-poster`,
 `after-poster-directive.ts`), because the poster is the page's largest paint.
@@ -83,6 +100,7 @@ before the CSS: sample the poster's outer pixels with `sharp(...).raw()`. A
 light ring there means the frame was baked into the media.
 
 - `npm run lab:record -- sliding-tabs "Albums@0.4,Places@1.2,Photos@2.0,People@2.8,Albums@3.6,Places@4.4,Photos@5.2" --duration 6.6 --width 480 --dpr 4`
+- `npm run lab:record -- icon-tabs "Calendar@0.5,Notes@1.3,Photos@2.1,Music@2.9,Inbox@3.7" --duration 4.6 --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search "type:berry@0.5,key:ArrowDown@2.0,key:ArrowDown@2.4,key:ArrowDown@2.8,key:ArrowDown@3.1,key:ArrowUp@3.7,key:ArrowUp@4.1,key:Enter@4.6" --duration 5.4 --timers --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search --phone-poster`
 

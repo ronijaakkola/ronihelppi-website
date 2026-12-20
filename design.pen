@@ -171916,6 +171916,925 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "FBgmh",
+      "name": "Lab demo controls",
+      "children": [
+        {
+          "type": "frame",
+          "id": "PJ0S4",
+          "x": 0,
+          "y": -150,
+          "name": "Demo with controls label",
+          "width": 880,
+          "layout": "vertical",
+          "gap": 6,
+          "children": [
+            {
+              "type": "text",
+              "id": "b04tE",
+              "name": "Title",
+              "fill": "#7A7A7A",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "600",
+              "lineHeight": 1.3,
+              "content": "Demo with controls"
+            },
+            {
+              "type": "text",
+              "id": "w5pG6",
+              "name": "Note",
+              "width": "fill_container",
+              "fill": "#7A7A7A",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "normal",
+              "lineHeight": 1.5,
+              "content": "A demo's own controls sit in a bar along the bottom of the stage, under a hairline. The bar lies over the stage, so the demo stays centred in the whole stage. The stage is the same in the dark and light themes.",
+              "textGrowth": "fixed-width"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "wrvqA",
+          "x": 0,
+          "y": 0,
+          "name": "Icon tabs stage",
+          "width": 880,
+          "height": 660,
+          "fill": "#1f1f1f",
+          "cornerRadius": 28,
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "rectangle",
+              "id": "nXJae",
+              "x": 256,
+              "y": 312,
+              "name": "Tab row",
+              "width": 368,
+              "height": 36,
+              "fill": "#1c1c1e",
+              "cornerRadius": 18
+            },
+            {
+              "type": "rectangle",
+              "id": "J0LhMl",
+              "x": 260,
+              "y": 316,
+              "name": "Active pill",
+              "width": 120,
+              "height": 28,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000004D",
+                "offset": {
+                  "x": 0,
+                  "y": 1
+                },
+                "blur": 2
+              },
+              "fill": "#f4f4f4",
+              "cornerRadius": 14
+            },
+            {
+              "type": "path",
+              "id": "vEmbP",
+              "x": 290,
+              "y": 322,
+              "name": "Inbox icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#111111",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M5.5 2.5h5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z m-3 7h2.5c0.4 0 0.7 0.3 0.8 0.7a2.3 2.3 0 0 0 4.4 0c0.1-0.4 0.4-0.7 0.8-0.7h2.5",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "path",
+              "id": "wImrH",
+              "x": 404,
+              "y": 322,
+              "name": "Calendar icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#8e8e93",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M5.5 3.5h5a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z m-3 3h11m-8-4.5v2m5-2v2m-5 6.5h3",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "path",
+              "id": "THGoU",
+              "x": 464,
+              "y": 322,
+              "name": "Notes icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#8e8e93",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M8.5 2.5h-2a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3v-4l-4-4z m0 0v2.5a1.5 1.5 0 0 0 1.5 1.5h2.5m-6.5 4h4",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "path",
+              "id": "J2jak",
+              "x": 524,
+              "y": 322,
+              "name": "Photos icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#8e8e93",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M5.5 2.5h5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z m-1 3a1 1 0 1 0 2 0 1 1 0 1 0-2 0z m-2 5c1-1.3 2.2-2 3.5-2 2.6 0 4 2.8 5.5 4.7m-1.9-3.6c0.6-0.7 1.3-1.1 2.1-1.1 0.7 0 1.3 0.3 1.8 0.8",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "path",
+              "id": "cKykF",
+              "x": 584,
+              "y": 322,
+              "name": "Music icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#8e8e93",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M6.5 11.5v-6.2c0-0.7 0.5-1.3 1.2-1.5l3.9-1c1-0.2 1.9 0.5 1.9 1.5v6.2m-11 1a2 2 0 1 0 4 0 2 2 0 1 0-4 0z m7-1a2 2 0 1 0 4 0 2 2 0 1 0-4 0z",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "id": "Z2uMb",
+              "x": 312,
+              "y": 320,
+              "name": "Active tab label",
+              "fill": "#111111",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "500",
+              "letterSpacing": -0.14,
+              "lineHeight": 1.4285714285714286,
+              "content": "Inbox"
+            },
+            {
+              "type": "frame",
+              "id": "a1VtK",
+              "x": 0,
+              "y": 607,
+              "name": "Controls bar",
+              "width": 880,
+              "height": 53,
+              "fill": "#191919",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "h7Qah9",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Divider",
+                  "width": 880,
+                  "height": 1,
+                  "fill": "#FFFFFF14"
+                },
+                {
+                  "type": "text",
+                  "id": "mXRLQ",
+                  "x": 349.085,
+                  "y": 17,
+                  "name": "Slider label",
+                  "fill": "#8e8e93",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "letterSpacing": -0.13,
+                  "lineHeight": 1.5384615384615385,
+                  "content": "Tabs"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "ky3rf",
+                  "x": 390.525,
+                  "y": 26,
+                  "name": "Track",
+                  "width": 120,
+                  "height": 2,
+                  "fill": "#FFFFFF29",
+                  "cornerRadius": 1
+                },
+                {
+                  "type": "rectangle",
+                  "id": "uCHNK",
+                  "x": 390.525,
+                  "y": 26,
+                  "name": "Track fill",
+                  "width": 77.66666666666663,
+                  "height": 2,
+                  "fill": "#f4f4f4",
+                  "cornerRadius": 1
+                },
+                {
+                  "type": "ellipse",
+                  "id": "HZphp",
+                  "x": 461.1916666666666,
+                  "y": 20,
+                  "name": "Thumb",
+                  "width": 14,
+                  "height": 14,
+                  "fill": "#f4f4f4"
+                },
+                {
+                  "type": "text",
+                  "id": "zCTpu",
+                  "x": 522.525,
+                  "y": 17,
+                  "name": "Slider value",
+                  "fill": "#f4f4f4",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "letterSpacing": -0.13,
+                  "lineHeight": 1.5384615384615385,
+                  "content": "5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "L5XUe",
+          "x": 1000,
+          "y": -150,
+          "name": "Demo with controls · Mobile label",
+          "width": 880,
+          "layout": "vertical",
+          "gap": 6,
+          "children": [
+            {
+              "type": "text",
+              "id": "RwoKw",
+              "name": "Title",
+              "fill": "#7A7A7A",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "600",
+              "lineHeight": 1.3,
+              "content": "Demo with controls · Mobile"
+            },
+            {
+              "type": "text",
+              "id": "Ewkhb",
+              "name": "Note",
+              "width": "fill_container",
+              "fill": "#7A7A7A",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "normal",
+              "lineHeight": 1.5,
+              "content": "The same bar on a 375px screen. The slider keeps its 44px height for touch.",
+              "textGrowth": "fixed-width"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "GhWUh",
+          "x": 1000,
+          "y": 0,
+          "name": "Icon tabs stage · Mobile",
+          "width": 320,
+          "height": 240,
+          "fill": "#1f1f1f",
+          "cornerRadius": 24,
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "rectangle",
+              "id": "eB0Oi",
+              "x": 16,
+              "y": 102,
+              "name": "Tab row",
+              "width": 288,
+              "height": 36,
+              "fill": "#1c1c1e",
+              "cornerRadius": 18
+            },
+            {
+              "type": "rectangle",
+              "id": "IU1tR",
+              "x": 20,
+              "y": 106,
+              "name": "Active pill",
+              "width": 104,
+              "height": 28,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000004D",
+                "offset": {
+                  "x": 0,
+                  "y": 1
+                },
+                "blur": 2
+              },
+              "fill": "#f4f4f4",
+              "cornerRadius": 14
+            },
+            {
+              "type": "path",
+              "id": "s5cYdO",
+              "x": 42,
+              "y": 112,
+              "name": "Inbox icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#111111",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M5.5 2.5h5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z m-3 7h2.5c0.4 0 0.7 0.3 0.8 0.7a2.3 2.3 0 0 0 4.4 0c0.1-0.4 0.4-0.7 0.8-0.7h2.5",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "path",
+              "id": "JETiJ",
+              "x": 140,
+              "y": 112,
+              "name": "Calendar icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#8e8e93",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M5.5 3.5h5a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z m-3 3h11m-8-4.5v2m5-2v2m-5 6.5h3",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "path",
+              "id": "D4cqq",
+              "x": 184,
+              "y": 112,
+              "name": "Notes icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#8e8e93",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M8.5 2.5h-2a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3v-4l-4-4z m0 0v2.5a1.5 1.5 0 0 0 1.5 1.5h2.5m-6.5 4h4",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "path",
+              "id": "Er4cG",
+              "x": 228,
+              "y": 112,
+              "name": "Photos icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#8e8e93",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M5.5 2.5h5a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z m-1 3a1 1 0 1 0 2 0 1 1 0 1 0-2 0z m-2 5c1-1.3 2.2-2 3.5-2 2.6 0 4 2.8 5.5 4.7m-1.9-3.6c0.6-0.7 1.3-1.1 2.1-1.1 0.7 0 1.3 0.3 1.8 0.8",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "path",
+              "id": "N3SSsM",
+              "x": 272,
+              "y": 112,
+              "name": "Music icon",
+              "width": 16,
+              "height": 16,
+              "stroke": "#8e8e93",
+              "strokeWidth": 1,
+              "strokeLinecap": "round",
+              "strokeLinejoin": "round",
+              "geometry": "M6.5 11.5v-6.2c0-0.7 0.5-1.3 1.2-1.5l3.9-1c1-0.2 1.9 0.5 1.9 1.5v6.2m-11 1a2 2 0 1 0 4 0 2 2 0 1 0-4 0z m7-1a2 2 0 1 0 4 0 2 2 0 1 0-4 0z",
+              "viewBox": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            {
+              "type": "text",
+              "id": "sDdJJ",
+              "x": 64,
+              "y": 110,
+              "name": "Active tab label",
+              "fill": "#111111",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "500",
+              "letterSpacing": -0.14,
+              "lineHeight": 1.4285714285714286,
+              "content": "Inbox"
+            },
+            {
+              "type": "frame",
+              "id": "h7WQj",
+              "x": 0,
+              "y": 187,
+              "name": "Controls bar",
+              "width": 320,
+              "height": 53,
+              "fill": "#191919",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "ynNXE",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Divider",
+                  "width": 320,
+                  "height": 1,
+                  "fill": "#FFFFFF14"
+                },
+                {
+                  "type": "text",
+                  "id": "REPES",
+                  "x": 69.085,
+                  "y": 17,
+                  "name": "Slider label",
+                  "fill": "#8e8e93",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "letterSpacing": -0.13,
+                  "lineHeight": 1.5384615384615385,
+                  "content": "Tabs"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "CKMs5",
+                  "x": 110.52499999999999,
+                  "y": 26,
+                  "name": "Track",
+                  "width": 120,
+                  "height": 2,
+                  "fill": "#FFFFFF29",
+                  "cornerRadius": 1
+                },
+                {
+                  "type": "rectangle",
+                  "id": "Hpq6k",
+                  "x": 110.52499999999999,
+                  "y": 26,
+                  "name": "Track fill",
+                  "width": 77.66666666666667,
+                  "height": 2,
+                  "fill": "#f4f4f4",
+                  "cornerRadius": 1
+                },
+                {
+                  "type": "ellipse",
+                  "id": "vZPoX",
+                  "x": 181.19166666666666,
+                  "y": 20,
+                  "name": "Thumb",
+                  "width": 14,
+                  "height": 14,
+                  "fill": "#f4f4f4"
+                },
+                {
+                  "type": "text",
+                  "id": "Fox2H",
+                  "x": 242.52499999999998,
+                  "y": 17,
+                  "name": "Slider value",
+                  "fill": "#f4f4f4",
+                  "fontFamily": "Inter",
+                  "fontSize": 13,
+                  "fontWeight": "500",
+                  "letterSpacing": -0.13,
+                  "lineHeight": 1.5384615384615385,
+                  "content": "5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "RySSj",
+          "x": 0,
+          "y": 770,
+          "name": "Slider states label",
+          "width": 880,
+          "layout": "vertical",
+          "gap": 6,
+          "children": [
+            {
+              "type": "text",
+              "id": "Y5K1Fl",
+              "name": "Title",
+              "fill": "#7A7A7A",
+              "fontFamily": "Inter",
+              "fontSize": 28,
+              "fontWeight": "600",
+              "lineHeight": 1.3,
+              "content": "Slider states"
+            },
+            {
+              "type": "text",
+              "id": "R3rrb",
+              "name": "Note",
+              "width": "fill_container",
+              "fill": "#7A7A7A",
+              "fontFamily": "Inter",
+              "fontSize": 18,
+              "fontWeight": "normal",
+              "lineHeight": 1.5,
+              "content": "A 2px track filled up to a 14px thumb. Keyboard focus puts a ring round the thumb.",
+              "textGrowth": "fixed-width"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "z7hQHd",
+          "x": 0,
+          "y": 880,
+          "name": "Slider states",
+          "width": 880,
+          "height": 150,
+          "fill": "#191919",
+          "cornerRadius": 28,
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "text",
+              "id": "Xmxpr",
+              "x": 32,
+              "y": 44,
+              "name": "Slider label",
+              "fill": "#8e8e93",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "letterSpacing": -0.13,
+              "lineHeight": 1.5384615384615385,
+              "content": "Tabs"
+            },
+            {
+              "type": "rectangle",
+              "id": "AH1gD",
+              "x": 73.44,
+              "y": 53,
+              "name": "Track",
+              "width": 120,
+              "height": 2,
+              "fill": "#FFFFFF29",
+              "cornerRadius": 1
+            },
+            {
+              "type": "ellipse",
+              "id": "RHbXx",
+              "x": 73.44,
+              "y": 47,
+              "name": "Thumb",
+              "width": 14,
+              "height": 14,
+              "fill": "#f4f4f4"
+            },
+            {
+              "type": "text",
+              "id": "ISovd",
+              "x": 205.44,
+              "y": 44,
+              "name": "Slider value",
+              "fill": "#f4f4f4",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "letterSpacing": -0.13,
+              "lineHeight": 1.5384615384615385,
+              "content": "3"
+            },
+            {
+              "type": "text",
+              "id": "nDUzX",
+              "x": 32,
+              "y": 94,
+              "name": "Lowest caption",
+              "fill": "#8e8e93",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "lineHeight": 1.5384615384615385,
+              "content": "Lowest"
+            },
+            {
+              "type": "text",
+              "id": "r9NioP",
+              "x": 244,
+              "y": 44,
+              "name": "Slider label",
+              "fill": "#8e8e93",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "letterSpacing": -0.13,
+              "lineHeight": 1.5384615384615385,
+              "content": "Tabs"
+            },
+            {
+              "type": "rectangle",
+              "id": "VYLu1",
+              "x": 285.44,
+              "y": 53,
+              "name": "Track",
+              "width": 120,
+              "height": 2,
+              "fill": "#FFFFFF29",
+              "cornerRadius": 1
+            },
+            {
+              "type": "rectangle",
+              "id": "QGmka",
+              "x": 285.44,
+              "y": 53,
+              "name": "Track fill",
+              "width": 77.66666666666669,
+              "height": 2,
+              "fill": "#f4f4f4",
+              "cornerRadius": 1
+            },
+            {
+              "type": "ellipse",
+              "id": "nzgXK",
+              "x": 356.1066666666667,
+              "y": 47,
+              "name": "Thumb",
+              "width": 14,
+              "height": 14,
+              "fill": "#f4f4f4"
+            },
+            {
+              "type": "text",
+              "id": "WjM6F",
+              "x": 417.44,
+              "y": 44,
+              "name": "Slider value",
+              "fill": "#f4f4f4",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "letterSpacing": -0.13,
+              "lineHeight": 1.5384615384615385,
+              "content": "5"
+            },
+            {
+              "type": "text",
+              "id": "y54hIp",
+              "x": 244,
+              "y": 94,
+              "name": "In between caption",
+              "fill": "#8e8e93",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "lineHeight": 1.5384615384615385,
+              "content": "In between"
+            },
+            {
+              "type": "text",
+              "id": "oxTHL",
+              "x": 456,
+              "y": 44,
+              "name": "Slider label",
+              "fill": "#8e8e93",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "letterSpacing": -0.13,
+              "lineHeight": 1.5384615384615385,
+              "content": "Tabs"
+            },
+            {
+              "type": "rectangle",
+              "id": "bJjE3",
+              "x": 497.44,
+              "y": 53,
+              "name": "Track",
+              "width": 120,
+              "height": 2,
+              "fill": "#FFFFFF29",
+              "cornerRadius": 1
+            },
+            {
+              "type": "rectangle",
+              "id": "ITAUw",
+              "x": 497.44,
+              "y": 53,
+              "name": "Track fill",
+              "width": 113.00000000000006,
+              "height": 2,
+              "fill": "#f4f4f4",
+              "cornerRadius": 1
+            },
+            {
+              "type": "ellipse",
+              "id": "a8PgsO",
+              "x": 603.44,
+              "y": 47,
+              "name": "Thumb",
+              "width": 14,
+              "height": 14,
+              "fill": "#f4f4f4"
+            },
+            {
+              "type": "text",
+              "id": "V0J8Pu",
+              "x": 629.44,
+              "y": 44,
+              "name": "Slider value",
+              "fill": "#f4f4f4",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "letterSpacing": -0.13,
+              "lineHeight": 1.5384615384615385,
+              "content": "6"
+            },
+            {
+              "type": "text",
+              "id": "m8jsRP",
+              "x": 456,
+              "y": 94,
+              "name": "Highest caption",
+              "fill": "#8e8e93",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "lineHeight": 1.5384615384615385,
+              "content": "Highest"
+            },
+            {
+              "type": "text",
+              "id": "oS86E",
+              "x": 668,
+              "y": 44,
+              "name": "Slider label",
+              "fill": "#8e8e93",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "letterSpacing": -0.13,
+              "lineHeight": 1.5384615384615385,
+              "content": "Tabs"
+            },
+            {
+              "type": "rectangle",
+              "id": "Ei8yi",
+              "x": 709.44,
+              "y": 53,
+              "name": "Track",
+              "width": 120,
+              "height": 2,
+              "fill": "#FFFFFF29",
+              "cornerRadius": 1
+            },
+            {
+              "type": "rectangle",
+              "id": "nT9K5",
+              "x": 709.44,
+              "y": 53,
+              "name": "Track fill",
+              "width": 77.66666666666663,
+              "height": 2,
+              "fill": "#f4f4f4",
+              "cornerRadius": 1
+            },
+            {
+              "type": "ellipse",
+              "id": "bqSNG",
+              "x": 776.1066666666667,
+              "y": 43,
+              "name": "Focus ring",
+              "width": 22,
+              "height": 22,
+              "fill": "#f4f4f4"
+            },
+            {
+              "type": "ellipse",
+              "id": "qWUal",
+              "x": 778.1066666666667,
+              "y": 45,
+              "name": "Focus ring gap",
+              "width": 18,
+              "height": 18,
+              "fill": "#191919"
+            },
+            {
+              "type": "ellipse",
+              "id": "yb2G6",
+              "x": 780.1066666666667,
+              "y": 47,
+              "name": "Thumb",
+              "width": 14,
+              "height": 14,
+              "fill": "#f4f4f4"
+            },
+            {
+              "type": "text",
+              "id": "Ll6rB",
+              "x": 841.44,
+              "y": 44,
+              "name": "Slider value",
+              "fill": "#f4f4f4",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "letterSpacing": -0.13,
+              "lineHeight": 1.5384615384615385,
+              "content": "5"
+            },
+            {
+              "type": "text",
+              "id": "QvEqM",
+              "x": 668,
+              "y": 94,
+              "name": "Keyboard focus caption",
+              "fill": "#8e8e93",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "lineHeight": 1.5384615384615385,
+              "content": "Keyboard focus"
+            }
+          ]
+        }
+      ]
     }
   ],
   "themes": {
