@@ -71,7 +71,7 @@ npm run check
     └── e2e/
         ├── home.spec.ts                      # Home page E2E tests
         ├── about.spec.ts                     # About page E2E tests
-        ├── writing.spec.ts                    # Writing pages E2E tests (incl. Copy post binds once per page)
+        ├── writing.spec.ts                    # Writing pages E2E tests (incl. Copy post binds once per page, copy button motion)
         ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
         ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
@@ -96,10 +96,10 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (271 tests)
+### E2E Tests (276 tests)
 - **Home Page** (19 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
-- **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
+- **Post Pages** (16 tests): Post rendering, dates, markdown, back navigation, the copy buttons' swap to "Copied" (icon morph, label from above, fade only under reduced motion, a second click restarts the two seconds)
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
 - **404 Page** (9 tests): Error page display and navigation
 - **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll, the solid strip iOS Safari reads to colour the status bar area
