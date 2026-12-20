@@ -17,7 +17,32 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
        the flow. -->
   <div class="nav-bar">
     <div class="nav">
-      <a href="/" class="logo" aria-label="Roni Helppi, home">Roni Helppi</a>
+      <a href="/" class="logo" aria-label="Roni Helppi, home">
+        <!-- An r whose line carries on into an h. The r is one stroke, up
+             the stem and over the shoulder. Stem at x 32, arch centre
+             (50, 62) radius 18, leg at x 68; every path has pathLength 1 so
+             the drawing is a dash offset from 1 to 0. -->
+        <span class="logo-tile">
+          <svg class="logo-mark" viewBox="26 6 48 84" aria-hidden="true">
+            <path class="mark-quiet" pathLength="1" d="M32 62 L32 12" />
+            <path class="mark-quiet" pathLength="1" d="M61.57 48.21 A18 18 0 0 1 68 62 L68 84" />
+            <path class="mark-grow" pathLength="1" d="M32 62 L32 12" />
+            <path class="mark-grow" pathLength="1" d="M61.57 48.21 A18 18 0 0 1 68 62 L68 84" />
+            <path class="mark-r" pathLength="1" d="M32 84 L32 62 A18 18 0 0 1 61.57 48.21" />
+          </svg>
+        </span>
+        <span class="logo-name">Roni Helppi</span>
+      </a>
+      <!-- The drawing plays when a page is loaded in full, not on navigation
+           within the site, and has to be armed before first paint. The
+           router did not re-run this script on navigation when tested; the
+           flag keeps that true if it ever does. -->
+      <script is:inline>
+        if (!window.__logoDrawn) {
+          window.__logoDrawn = true;
+          document.currentScript.previousElementSibling.classList.add('logo-intro');
+        }
+      </script>
 
       <nav class="nav-links" aria-label="Main">
         {navItems.map(({ href, label }) => (
@@ -151,6 +176,9 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
 
   .logo {
     justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
     font-family: var(--font-display);
     font-size: var(--text-display-small);
     font-weight: 500;
@@ -158,20 +186,105 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
-    padding-block: 8px;
-    /* Away from home the logo steps back; it is the way home, not a title */
-    color: var(--color-text-muted);
-    transition: color 150ms ease;
-  }
-
-  .logo[aria-current='page'],
-  .logo:hover,
-  .logo:focus-visible {
+    /* With the 38px tile, a 44px target */
+    padding-block: 3px;
+    /* The same on every page: the logo does not mark the current section */
     color: var(--color-text);
   }
 
   .logo:focus-visible {
     border-radius: var(--radius-sm);
+  }
+
+  /* The mark on its tile: the r in the accent colour, the rest of the h quiet
+     beside it. Pointing at the logo draws the r's colour on up the ascender
+     and over the arch. */
+  .logo-tile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background-color: var(--color-surface-raised);
+  }
+
+  .logo-mark {
+    width: auto;
+    height: 22px;
+    overflow: visible;
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .logo-mark path {
+    /* A gap longer than the path, so a hidden path shows no round cap */
+    stroke-dasharray: 1 3;
+    stroke-dashoffset: 0;
+  }
+
+  .mark-quiet {
+    stroke: var(--color-logo-quiet);
+  }
+
+  .mark-r,
+  .mark-grow {
+    stroke: var(--color-accent-line);
+  }
+
+  .logo-mark .mark-grow {
+    stroke-dashoffset: 1.02;
+    transition: stroke-dashoffset 280ms var(--ease-in-out);
+  }
+
+  @media (hover: hover) {
+    .logo:hover .mark-grow {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 420ms var(--ease-out);
+    }
+  }
+
+  .logo:focus-visible .mark-grow {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 420ms var(--ease-out);
+  }
+
+  /* On a full page load: the r is written in one stroke; after a pause the
+     quiet ends carry on from where it stopped. */
+  .logo-intro .mark-r {
+    animation: mark-draw 620ms var(--ease-in-out) backwards;
+  }
+
+  .logo-intro .mark-quiet {
+    animation: mark-draw 450ms var(--ease-out) 870ms backwards;
+  }
+
+  @keyframes mark-draw {
+    from {
+      stroke-dashoffset: 1.02;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-intro .mark-r,
+    .logo-intro .mark-quiet {
+      animation: none;
+    }
+
+    .logo-mark .mark-grow,
+    .logo:hover .mark-grow,
+    .logo:focus-visible .mark-grow {
+      stroke-dashoffset: 0;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .logo:hover .mark-grow,
+    .logo:focus-visible .mark-grow {
+      opacity: 1;
+    }
   }
 
   /* ---- Nav pills ------------------------------------------------------ */
@@ -606,7 +719,17 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     }
   }
 
+  /* On phones the mark stands in for the name */
   @media (max-width: 600px) {
+    .logo-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     .edge-top::before {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
