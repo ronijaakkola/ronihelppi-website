@@ -26,6 +26,8 @@
   --color-on-accent: #0b1f0a;
   --color-accent-line: #86e57f;
   --color-accent-text: #86e57f;
+  /* The part of the logo's h that is not the r */
+  --color-logo-quiet: #6e6d6a;
   --color-scrim: rgba(0, 0, 0, 0.6);
   --color-grabber: rgba(255, 255, 255, 0.25);
 
@@ -170,6 +172,7 @@
   --color-on-accent: #0b1f0a;
   --color-accent-line: #23802d;
   --color-accent-text: #1d6e27;
+  --color-logo-quiet: #b9b3a8;
   --color-scrim: rgba(28, 27, 24, 0.35);
   --color-grabber: rgba(28, 27, 24, 0.4);
 

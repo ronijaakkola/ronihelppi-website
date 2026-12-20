@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { STAGE, STAGE_READY, SHELL, SHELL_READY, CAPTURE_ATTRIBUTE } from '../../src/lab/stage-contract.mjs';
 import { labPreviewPaths } from '../../src/lab/preview-assets.mjs';
+import { splitWords } from './helpers/split-words';
 
 test.describe('Lab', () => {
   test('nav links to the lab and marks it current', async ({ page }) => {
@@ -120,6 +121,43 @@ test.describe('Lab', () => {
     expect(scripts.length).toBeGreaterThan(0);
     // DialKit's panel registers this storage key prefix and renders these class names.
     expect(scripts.some((s) => /dialkit:|dialkit-panel|DialRoot/.test(s))).toBe(false);
+  });
+});
+
+// As phones: no scrollbar, so the page gets the whole width
+for (const width of [320, 375]) {
+  test.describe(`Lab demo title on a ${width}px phone`, () => {
+    test.use({ viewport: { width, height: 700 }, isMobile: true, hasTouch: true });
+
+    test('no title word breaks across lines, and the title row stays on screen', async ({ page }) => {
+      await page.goto('/lab');
+      const hrefs = await page.locator('.lab-card').evaluateAll((cards) => cards.map((c) => c.getAttribute('href')!));
+      expect(hrefs.length).toBeGreaterThan(0);
+
+      for (const href of hrefs) {
+        await page.goto(href);
+        const title = page.locator('.lab-title');
+        expect(await title.evaluate(splitWords), href).toEqual([]);
+        for (const el of [title, page.locator('.lab-header .meta-link')]) {
+          const box = (await el.boundingBox())!;
+          expect(box.x + box.width, href).toBeLessThanOrEqual(width);
+        }
+      }
+    });
+  });
+}
+
+test.describe('Lab demo title on a 320px phone with a long word', () => {
+  test.use({ viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true });
+
+  test('a single word longer than the screen breaks instead of widening the page', async ({ page }) => {
+    await page.goto('/lab');
+    await page.goto((await page.locator('.lab-card').first().getAttribute('href'))!);
+    await page.locator('.lab-title').evaluate((h) => { h.textContent = 'Supercalifragilisticexpialidocious'; });
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const box = (await page.locator('.lab-title').boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
   });
 });
 

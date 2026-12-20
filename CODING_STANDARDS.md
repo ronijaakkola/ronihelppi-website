@@ -65,7 +65,7 @@ A pull quote repeats body text, so it is raw `<aside class="pull-quote" aria-hid
 **Why:** a blockquote pull quote is read aloud twice.
 
 ### Dimmed text uses a colour token, not opacity
-Text that steps back (an inactive logo, a muted label) takes `--color-text-muted` or another palette token, never `opacity`. Each token is checked for contrast in both themes; an opacity is not.
+Text that steps back (a muted label, a caption) takes `--color-text-muted` or another palette token, never `opacity`. Each token is checked for contrast in both themes; an opacity is not.
 **Why:** the logo at 60% opacity passed in dark but fell to 4.39:1 on the light background, and only axe caught it.
 
 ## CSS and layout
@@ -81,6 +81,10 @@ A global rule on a bare element plus a pseudo-class (`a:focus-visible`) that set
 ### A pattern fix covers every occurrence
 When a diff fixes a CSS pattern (clipping, borders, stagger delays), `src/` is searched for the same pattern and every copy is fixed in the same change.
 **Why:** `overflow: hidden` clipping focus outlines was fixed on some pages and the user found it on three more; #109 and #110 fixed article borders and left the cards broken.
+
+### Text in a flex row keeps its words whole
+`.main` sets `overflow-wrap: anywhere`, which lets a flex item shrink to one letter's width. A flex row holding text either wraps before a word would break (`flex-wrap` with the text item at `flex-basis: min-content`) or keeps a short label on one line (`white-space: nowrap`). Check new rows at 320px and 360px as a phone.
+**Why:** the Lab title read "Expandin / g search" beside its Source button, and the home Lab card's tabs read "Phot / os", on phones down to 360px wide (viewport audit, Dec 2026).
 
 ### Media cards draw their border with `.card-frame`
 An element that clips media (`overflow: hidden` + `border-radius` over an image or video) has no `border` of its own. It takes the `card-frame` class, whose `::after` paints the hairline above the media.
