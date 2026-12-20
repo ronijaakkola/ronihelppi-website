@@ -7,6 +7,7 @@ import { contactMethods } from '../data/profile';
      by the Contact button, the menu's Contact link, About's Contact me button
      and the C key. A card in the middle of the screen; a sheet from the bottom
      on phones, which a drag down on its handle or heading dismisses. The
+     close button and the scrim play a short exit; Escape closes at once. The
      trigger links keep href="/contact", so without JavaScript they open the
      page. -->
 <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
@@ -222,6 +223,29 @@ import { contactMethods } from '../data/profile';
     }
   }
 
+  /* Exit, on the close button and the scrim: shorter than the entrance, the
+     same way back, on a gentler curve so the
+     movement is seen before it is gone. Escape closes at once, as does reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-dialog[open].is-closing .contact-dialog-panel {
+      animation: contact-card-out 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    .contact-dialog[open].is-closing::backdrop {
+      animation: contact-scrim-out 180ms ease forwards;
+    }
+
+    @media (max-width: 600px) {
+      .contact-dialog[open].is-closing .contact-dialog-panel {
+        animation: contact-sheet-out 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      }
+
+      .contact-dialog[open].is-closing::backdrop {
+        animation-duration: 260ms;
+      }
+    }
+  }
+
   @keyframes contact-card-in {
     from {
       opacity: 0;
@@ -237,6 +261,25 @@ import { contactMethods } from '../data/profile';
 
   @keyframes contact-scrim-in {
     from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes contact-card-out {
+    to {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
+  @keyframes contact-sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes contact-scrim-out {
+    to {
       opacity: 0;
     }
   }
@@ -354,7 +397,7 @@ import { contactMethods } from '../data/profile';
     drag = null;
     closing = false;
     if (!d) return;
-    d.classList.remove('is-dragging', 'is-settling');
+    d.classList.remove('is-dragging', 'is-settling', 'is-closing');
     d.style.removeProperty('--contact-scrim');
     d.querySelector<HTMLElement>('.contact-dialog-panel')?.style.removeProperty('transform');
   }
@@ -418,8 +461,23 @@ import { contactMethods } from '../data/profile';
     const d = dialog();
     if (e.propertyName !== 'transform' || !d?.classList.contains('is-settling')) return;
     if (!(e.target as HTMLElement).classList.contains('contact-dialog-panel')) return;
+    // A close tapped while the sheet settles back: the exit owns it now
+    if (d.classList.contains('is-closing')) return;
     if (closing) d.close();
     else resetSheet();
+  });
+
+  // The close button and the scrim: the card or sheet leaves first, then the
+  // dialog closes. Escape and reduced motion close it at once.
+  function dismiss() {
+    const d = dialog();
+    if (!d?.open || d.classList.contains('is-closing')) return;
+    if (reducedMotion.matches) d.close();
+    else d.classList.add('is-closing');
+  }
+
+  document.addEventListener('animationend', (e) => {
+    if (e.animationName === 'contact-card-out' || e.animationName === 'contact-sheet-out') dialog()?.close();
   });
 
   function onClose() {
@@ -445,8 +503,11 @@ import { contactMethods } from '../data/profile';
 
     const d = dialog();
     if (!d?.open) return;
-    // The close button, or a click on the scrim outside the panel
-    if (target?.closest('[data-contact-close]') || target === d) d.close();
+    // The close button, or a click on the scrim outside the panel. Enter or
+    // Space on the button (detail 0) is a keyboard action: no exit animation.
+    if (!target?.closest('[data-contact-close]') && target !== d) return;
+    if (e.detail) dismiss();
+    else d.close();
   }, true);
 
   document.addEventListener('keydown', (e) => {

@@ -93,9 +93,10 @@ test.describe('Contact dialog', () => {
     await page.locator('.contact-button').click();
     await expect(dialog(page)).toBeVisible();
     await expect.poll(entrances).toContain('contact-card-in');
-    await page.evaluate(() => { (window as unknown as { __entrances: string[] }).__entrances.length = 0; });
     await page.locator('[data-contact-close]').click();
     await expect(dialog(page)).toBeHidden();
+    // Cleared once closed: the close button's exit is an animation too
+    await page.evaluate(() => { (window as unknown as { __entrances: string[] }).__entrances.length = 0; });
 
     await page.locator('body').click({ position: { x: 5, y: 300 } });
     await page.keyboard.press('c');
@@ -111,6 +112,66 @@ test.describe('Contact dialog', () => {
     await expect(dialog(page)).toBeVisible();
     await page.mouse.click(10, 10);
     await expect(dialog(page)).toBeHidden();
+  });
+
+  // The exit is over within 260ms, so animationstart is recorded in the page.
+  async function recordAnimations(page: import('@playwright/test').Page) {
+    await page.evaluate(() => {
+      const w = window as unknown as { __started: string[] };
+      w.__started = [];
+      document.getElementById('contact-dialog')!.addEventListener('animationstart', (e) => w.__started.push(e.animationName));
+    });
+    return () => page.evaluate(() => (window as unknown as { __started: string[] }).__started);
+  }
+
+  test('the close button and the scrim play the exit before it closes; Escape closes at once', async ({ page }) => {
+    await page.goto('/');
+    const started = await recordAnimations(page);
+    const opener = page.locator('.contact-button');
+
+    await opener.click();
+    await expect(dialog(page)).toBeVisible();
+    await page.locator('[data-contact-close]').click();
+    await expect.poll(started).toContain('contact-card-out');
+    expect(await started()).toContain('contact-scrim-out');
+    await expect(dialog(page)).toBeHidden();
+    await expect(dialog(page)).not.toHaveClass(/is-closing/);
+
+    await opener.click();
+    await expect(dialog(page)).toBeVisible();
+    await page.evaluate(() => { (window as unknown as { __started: string[] }).__started.length = 0; });
+    await page.mouse.click(10, 10);
+    await expect.poll(started).toContain('contact-card-out');
+    await expect(dialog(page)).toBeHidden();
+
+    await opener.click();
+    await expect(dialog(page)).toBeVisible();
+    await expect.poll(started).toContain('contact-card-in');
+    await page.evaluate(() => { (window as unknown as { __started: string[] }).__started.length = 0; });
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    expect(await started()).toEqual([]);
+
+    // Enter on the close button is a keyboard action too
+    await opener.click();
+    await expect(dialog(page)).toBeVisible();
+    await expect.poll(started).toContain('contact-card-in');
+    await page.evaluate(() => { (window as unknown as { __started: string[] }).__started.length = 0; });
+    await page.locator('[data-contact-close]').focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog(page)).toBeHidden();
+    expect(await started()).toEqual([]);
+  });
+
+  test('with reduced motion the close button closes it at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const started = await recordAnimations(page);
+    await page.locator('.contact-button').click();
+    await expect(dialog(page)).toBeVisible();
+    await page.locator('[data-contact-close]').click();
+    await expect(dialog(page)).toBeHidden();
+    expect(await started()).toEqual([]);
   });
 
   test.describe('on a phone', () => {
@@ -189,6 +250,15 @@ test.describe('Contact dialog', () => {
 
       await page.locator('[data-contact-close]').click();
       await expect(dialog(page)).toBeHidden();
+    });
+
+    test('the close button slides the sheet off the bottom edge before it closes', async ({ page }) => {
+      await openSheet(page);
+      const started = await recordAnimations(page);
+      await page.locator('[data-contact-close]').click();
+      await expect.poll(started).toContain('contact-sheet-out');
+      await expect(dialog(page)).toBeHidden();
+      await expect(page.locator('#menu-button')).toBeFocused();
     });
 
     test('a quick flick down closes the sheet', async ({ page }) => {
