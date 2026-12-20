@@ -76,7 +76,7 @@ npm run check
         ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
         ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
-        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, expanding search demo and its phone layout (portrait stage, 16px text, keyboard put away on search, 16px input on every touch screen), icon tabs demo
+        ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, demo titles keeping words whole on narrow phones (a word longer than the line still breaks), expanding search demo and its phone layout (portrait stage, 16px text, keyboard put away on search, 16px input on every touch screen), icon tabs demo
         ├── 404.spec.ts                       # Error page tests
         ├── accessibility.spec.ts             # Accessibility tests (axe-core)
         ├── layout-shift.spec.ts              # Nothing moves on its own: copy buttons keep their width, ?filter= links are filtered before scripts load, the lightbox box is sized before its picture arrives and its arrows stay put between pictures
@@ -98,8 +98,8 @@ npm run check
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 
-### E2E Tests (279 tests)
-- **Home Page** (19 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
+### E2E Tests (285 tests)
+- **Home Page** (23 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), the Lab card's tabs keeping each label on one line on 320–375px phones, current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
