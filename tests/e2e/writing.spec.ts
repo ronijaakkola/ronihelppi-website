@@ -190,6 +190,123 @@ test.describe('Copy post text', () => {
   });
 });
 
+test.describe('Copy button motion', () => {
+  const POST = '/writing/a-practical-guide-to-writing-your-own-obsidian-skills/';
+
+  type Frame = {
+    copyOpacity: number;
+    checkOpacity: number;
+    checkScale: number;
+    checkBlur: number;
+    labelText: string;
+    labelY: number;
+    labelBlur: number;
+  };
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = () => Promise.resolve();
+    });
+  });
+
+  // Click the button and read both icons and the label on every frame until
+  // the swap has settled. `icons` names the two icon boxes: elements for
+  // "Copy post", pseudo-elements for a code block's button.
+  async function clickAndSample(
+    page: import('@playwright/test').Page,
+    selector: string,
+    icons: { copy: string; check: string; pseudo: boolean },
+  ): Promise<Frame[]> {
+    return page.evaluate(
+      ({ selector, icons }) =>
+        new Promise<Frame[]>((resolve) => {
+          const btn = document.querySelector<HTMLButtonElement>(selector)!;
+          const label = btn.querySelector<HTMLElement>('.copy-label')!;
+          const styleOf = (name: string) =>
+            icons.pseudo ? getComputedStyle(btn, name) : getComputedStyle(btn.querySelector(name)!);
+          const matrix = (transform: string) =>
+            transform === 'none' ? [1, 0, 0, 1, 0, 0] : transform.slice(7, -1).split(',').map(Number);
+          const blur = (filter: string) => Number(/blur\(([\d.]+)px\)/.exec(filter)?.[1] ?? 0);
+
+          const frames: Frame[] = [];
+          const start = performance.now();
+          const read = () => {
+            const check = styleOf(icons.check);
+            const labelStyle = getComputedStyle(label);
+            frames.push({
+              copyOpacity: Number(styleOf(icons.copy).opacity),
+              checkOpacity: Number(check.opacity),
+              checkScale: matrix(check.transform)[0],
+              checkBlur: blur(check.filter),
+              labelText: label.textContent ?? '',
+              labelY: matrix(labelStyle.transform)[5],
+              labelBlur: blur(labelStyle.filter),
+            });
+            if (performance.now() - start < 700) requestAnimationFrame(read);
+            else resolve(frames);
+          };
+          btn.click();
+          requestAnimationFrame(read);
+        }),
+      { selector, icons },
+    );
+  }
+
+  const buttons = [
+    {
+      name: '"Copy post"',
+      selector: '.copy-markdown-btn',
+      icons: { copy: '.copy-icon', check: '.copied-icon', pseudo: false },
+    },
+    {
+      name: 'a code block\'s "Copy"',
+      selector: '.code-copy-btn',
+      icons: { copy: '::before', check: '::after', pseudo: true },
+    },
+  ];
+
+  for (const { name, selector, icons } of buttons) {
+    test(`${name} morphs its icon and drops the new label in from above`, async ({ page }) => {
+      await page.goto(POST);
+      const frames = await clickAndSample(page, selector, icons);
+      const last = frames[frames.length - 1];
+
+      // The icons cross over: for a while both show, the check small and blurred
+      expect(frames.some((f) => f.copyOpacity > 0 && f.copyOpacity < 1 && f.checkOpacity > 0 && f.checkOpacity < 1)).toBe(true);
+      expect(frames.some((f) => f.checkScale < 1 && f.checkBlur > 0)).toBe(true);
+      expect(last).toMatchObject({ copyOpacity: 0, checkOpacity: 1, checkScale: 1, checkBlur: 0 });
+
+      // "Copied" arrives from above and comes to rest
+      expect(frames.some((f) => f.labelText === 'Copied' && f.labelY < 0 && f.labelBlur > 0)).toBe(true);
+      expect(last).toMatchObject({ labelText: 'Copied', labelY: 0, labelBlur: 0 });
+    });
+
+    test(`${name} only fades under reduced motion`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(POST);
+      const frames = await clickAndSample(page, selector, icons);
+      const last = frames[frames.length - 1];
+
+      expect(frames.every((f) => f.checkScale === 1 && f.checkBlur === 0 && f.labelY === 0 && f.labelBlur === 0)).toBe(true);
+      expect(last).toMatchObject({ copyOpacity: 0, checkOpacity: 1, labelText: 'Copied' });
+    });
+  }
+
+  test('a second click restarts the two seconds of "Copied"', async ({ page }) => {
+    await page.goto(POST);
+    const btn = page.locator('.copy-markdown-btn');
+    await btn.click();
+    await page.waitForTimeout(1500);
+    await btn.click();
+    // Past the first click's two seconds, inside the second's
+    await page.waitForTimeout(1000);
+    await expect(btn).toHaveClass(/is-copied/);
+    await expect(btn).toContainText('Copied');
+    await expect(btn).not.toHaveClass(/is-copied/, { timeout: 2000 });
+    await expect(btn).toContainText('Copy post');
+  });
+});
+
 test.describe('Inline video embeds', () => {
   const POST = '/writing/every-monday-my-agent-ships-me-a-magazine/';
   // In document order.

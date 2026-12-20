@@ -112,8 +112,10 @@ const schemas = [
             </div>
             <button class="button copy-markdown-btn" data-title={title} type="button">
               <span class="copy-label" data-idle="Copy post" data-done="Copied">Copy post</span>
-              <Icon name="copy" class="copy-icon" />
-              <Icon name="check" class="copied-icon" />
+              <span class="copy-icons">
+                <Icon name="copy" class="copy-icon" />
+                <Icon name="check" class="copied-icon" />
+              </span>
             </button>
           </div>
         </div>
@@ -241,22 +243,38 @@ const schemas = [
     text-decoration-color: var(--color-accent-line);
   }
 
-  /* Copy post: the standard button; "Copied" with a check once done */
-  .copy-markdown-btn {
-    transition: background-color 150ms ease, transform 150ms var(--ease-out), filter 100ms ease;
+  /* Copy post: the standard button; "Copied" with a check once done. The two
+     icons share one box: one fades out as the other fades in, small and
+     blurred at the far end, so the icon reads as changing shape. */
+  .copy-icons {
+    display: grid;
   }
 
-  .copy-markdown-btn :global(.copied-icon),
+  .copy-icons :global(svg) {
+    grid-area: 1 / 1;
+    transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out), filter 250ms var(--ease-out);
+  }
+
+  .copy-icons :global(.copied-icon),
   .copy-markdown-btn.is-copied :global(.copy-icon) {
-    display: none;
+    opacity: 0;
   }
 
   .copy-markdown-btn.is-copied :global(.copied-icon) {
-    display: block;
+    opacity: 1;
   }
 
-  .copy-markdown-btn.label-swapping {
-    filter: blur(2px);
+  @media (prefers-reduced-motion: no-preference) {
+    .copy-icons :global(.copied-icon),
+    .copy-markdown-btn.is-copied :global(.copy-icon) {
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .copy-markdown-btn.is-copied :global(.copied-icon) {
+      transform: none;
+      filter: none;
+    }
   }
 
   .hero-image-container {
@@ -431,24 +449,45 @@ const schemas = [
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Morph a button label through a brief blur instead of snapping the text.
-  // The swap happens at peak blur so the eye reads one element changing state.
-  // Only the label text changes (the icons stay); `copied` shows the check.
-  function swapLabel(btn: HTMLButtonElement, text: string, copied = false) {
-    const label = btn.querySelector('.copy-label') ?? btn;
-    const apply = () => {
-      label.textContent = text;
-      btn.classList.toggle('is-copied', copied);
-    };
-    if (reducedMotion.matches) {
-      apply();
+  // Change a copy button's label: the old text drops away, the new one comes
+  // in from above. A newer change cancels the one in flight.
+  async function swapLabel(btn: HTMLButtonElement, text: string) {
+    const label = btn.querySelector<HTMLElement>('.copy-label');
+    if (!label) return;
+    const still = reducedMotion.matches;
+    const shown = still ? { opacity: 1 } : { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' };
+    const hidden = (y: number) =>
+      still ? { opacity: 0 } : { opacity: 0, transform: `translateY(${y}px)`, filter: 'blur(2px)' };
+
+    label.getAnimations().forEach((animation) => animation.cancel());
+    const leave = label.animate([shown, hidden(4)], { duration: 80, easing: 'ease', fill: 'forwards' });
+    try {
+      await leave.finished;
+    } catch {
       return;
     }
-    btn.classList.add('label-swapping');
-    setTimeout(() => {
-      apply();
-      btn.classList.remove('label-swapping');
-    }, 100);
+    label.textContent = text;
+    label.animate([hidden(-8), shown], { duration: 200, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' });
+    leave.cancel();
+  }
+
+  // Show "Copied" and the check for two seconds; another click starts the two
+  // seconds again.
+  const reverts = new WeakMap<HTMLButtonElement, number>();
+
+  function showCopied(btn: HTMLButtonElement, idleText: string) {
+    window.clearTimeout(reverts.get(btn));
+    if (!btn.classList.contains('is-copied')) {
+      btn.classList.add('is-copied');
+      swapLabel(btn, 'Copied');
+    }
+    reverts.set(
+      btn,
+      window.setTimeout(() => {
+        btn.classList.remove('is-copied');
+        swapLabel(btn, idleText);
+      }, 2000),
+    );
   }
 
   function initCopyMarkdown() {
@@ -462,10 +501,7 @@ const schemas = [
 
       try {
         await navigator.clipboard.writeText(markdown);
-        swapLabel(btn, 'Copied', true);
-        setTimeout(() => {
-          swapLabel(btn, 'Copy post');
-        }, 2000);
+        showCopied(btn, 'Copy post');
       } catch {
         // Clipboard API not available (e.g. non-HTTPS) — silently ignore
       }
@@ -482,10 +518,7 @@ const schemas = [
 
         try {
           await navigator.clipboard.writeText(pre.textContent ?? '');
-          swapLabel(btn, 'Copied', true);
-          setTimeout(() => {
-            swapLabel(btn, 'Copy');
-          }, 2000);
+          showCopied(btn, 'Copy');
         } catch {
           // Clipboard API unavailable — silently ignore
         }
