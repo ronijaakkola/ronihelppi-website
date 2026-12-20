@@ -32,6 +32,26 @@ An `input`, `textarea` or `select` computes to at least 16px wherever the pointe
 A result list or option set supports Up/Down, Home/End and Escape behind one tab stop. Keyboard position comes from the focused item, never from hover state. A `type="search"` input that must keep its value calls `preventDefault` on Escape, because Chrome clears it natively.
 **Why:** expanding search shipped Tab-only, then started arrow navigation from the hovered row (#125).
 
+### Key handlers leave modified keys to the browser
+A handler that takes over arrows, Home or End returns early when Alt, Ctrl, Meta or Shift is held, before `preventDefault`.
+**Why:** the icon tabs' arrow handler cancelled Alt+Left (back) and switched tab instead (code review, Dec 2026).
+
+### Keyboard-mode state is cleared by the pointer too
+A flag that follows `:focus-visible` (to skip animation, show a ring or a tooltip) is also cleared on `pointerdown`, not only on focus and blur. Safari does not move focus to a button on click, so no focus event arrives.
+**Why:** after one arrow-key switch, the icon tabs would have stayed instant for every later click in Safari (code review, Dec 2026).
+
+### A "nothing changed" check over a list compares its length
+A state update skipped because every item of the old list equals the new one also checks that the lists are the same length. `prev.every((v, i) => v === next[i])` is true when `next` has grown.
+**Why:** the icon tabs kept their old label measurements when the slider added a sixth tab, so that tab never showed its label (Dec 2026).
+
+### A clamped selection is compared with the stored one
+When a stored index is clamped for display (the list got shorter), a "this one is already selected" early return compares with the stored index, not the clamped one.
+**Why:** with the icon tabs' sixth tab selected and then taken away, clicking the tab that took over stored nothing, so the sixth came back selected when the slider went up again (code review, Dec 2026).
+
+### Hand-drawn controls stay visible in forced colors
+A control drawn only with backgrounds and `box-shadow` (a custom range, a ring after `outline: none`) has a `@media (forced-colors: active)` rule that draws it with system colours.
+**Why:** the Lab slider's track, thumb and focus ring all vanished in Windows High Contrast (code review, Dec 2026).
+
 ### Keyboard actions skip the animation
 A shortcut or arrow-key handler changes state at once; the fade or slide stays on the pointer path. Check that a handler shared by a button and a key does not animate for both.
 **Why:** the lightbox arrow keys ran the 150ms-out, 300ms-in crossfade the buttons use, so each keypress waited through a fade before the next image showed (motion review, Dec 2026).
