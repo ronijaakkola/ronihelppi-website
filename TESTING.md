@@ -96,14 +96,14 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (271 tests)
+### E2E Tests (274 tests)
 - **Home Page** (19 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
 - **404 Page** (9 tests): Error page display and navigation
 - **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll, the solid strip iOS Safari reads to colour the status bar area
-- **Contact dialog** (10 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
+- **Contact dialog** (16 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the exit animation on the close button and the scrim (none on Escape or under reduced motion); the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
 - **Layout shift** (5 tests): Copy buttons, shared project filter links, lightbox picture size and arrows
 - **Mobile/Tablet** (11 tests): Responsive layout validation at 375px and 768px viewports, card border frame (single `::after` border, integer geometry)
