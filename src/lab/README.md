@@ -109,4 +109,4 @@ light ring there means the frame was baked into the media.
 - `npm run lab:record -- icon-tabs "Calendar@0.5,Notes@1.3,Photos@2.1,Music@2.9,Inbox@3.7" --duration 4.6 --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search "type:berry@0.5,key:ArrowDown@2.0,key:ArrowDown@2.4,key:ArrowDown@2.8,key:ArrowDown@3.1,key:ArrowUp@3.7,key:ArrowUp@4.1,key:Enter@4.6" --duration 5.4 --timers --width 480 --dpr 4`
 - `npm run lab:record -- detaching-accordion "Where to stay@0.5,Coming back@1.7,Coming back@2.9,Getting there@3.7,Getting there@4.9" --duration 5.8 --width 480 --dpr 4`
-- `npm run lab:record -- listening-pill "Dictate@0.5,Dictate@4.3,Dictate@5.6~2.2" --duration 8.8 --timers --width 480 --dpr 4`
+- `npm run lab:record -- listening-pill "Dictate@0.5,Dictate@4.3" --duration 5.6 --timers --width 480 --dpr 4`
