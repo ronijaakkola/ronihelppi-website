@@ -1,0 +1,125 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
+
+/* Type scales with the stage, but a row never drops under the 44px tap
+   target, so the row and body heights are variables the frame can add up.
+   Whole pixels, and even for a row, so that borders and centred text all round
+   to the screen's grid in the same frame. */
+.frame {
+  --row: round(max(44px, 3.4em), 2px);
+  --body: round(4.4em, 1px);
+  width: min(26em, 88%);
+  height: calc(var(--rows) * var(--row) + 2 * var(--gap) + var(--body));
+  font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+  font-size: clamp(11px, 2.4cqw, 14px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #f4f4f4;
+}
+
+.section {
+  position: relative;
+  background: #1c1c1e;
+  /* A body shorter than the corner radius must not poke out of the corners */
+  overflow: clip;
+}
+
+/* The border is drawn over the section, not around its content, so the clip
+   above leaves the button its full row to be tapped on. */
+.section::before,
+.section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #2c2c2e;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Joined sections share the upper one's bottom line. The lower one's top line
+   fades with the gap: overlapping the two by a pixel instead would land as a
+   snap at the very end of the close. */
+.section::before {
+  opacity: var(--top-line);
+}
+
+.section::after {
+  border-top: 0;
+}
+
+.heading {
+  margin: 0;
+  font: inherit;
+  /* Passes the section's animated corners on to the button */
+  border-radius: inherit;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  width: 100%;
+  height: var(--row);
+  /* The 1px is the border drawn over the row */
+  padding: 0 calc(1.1em + 1px);
+  border: 0;
+  /* Follows the section's corners as they animate */
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The body continues below the heading, so its lower corners stay square for
+   as long as the body is there: it outlives `aria-expanded` while it closes. */
+.section:has(.body) .head {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .head:hover {
+    background: #232325;
+  }
+}
+
+.head:focus-visible {
+  background: #232325;
+  outline: 2px solid #f4f4f4;
+  /* Inside the border drawn over the row */
+  outline-offset: -3px;
+}
+
+/* Even, like the row it is centred in */
+.title {
+  line-height: 20px;
+}
+
+.chevron {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  color: #8e8e93;
+}
+
+/* Motion animates this box's height; the text keeps its own height, so it is
+   revealed from the top instead of being squeezed. */
+.body {
+  overflow: hidden;
+}
+
+.text {
+  box-sizing: border-box;
+  height: var(--body);
+  margin: 0;
+  padding: 0.8em calc(1.1em + 1px);
+  border-top: 1px solid #2c2c2e;
+  color: #8e8e93;
+  line-height: 1.4;
+  overflow: hidden;
+}

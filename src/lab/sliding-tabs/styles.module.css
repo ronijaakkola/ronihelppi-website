@@ -4,5 +4,8 @@
   /* The tabs size themselves to the stage, not the viewport */
   container-type: inline-size;
   display: grid;
+  /* One column as wide as the stage. An auto column would size to its
+     content and centre the demo in that instead. */
+  grid-template-columns: 100%;
   place-items: center;
 }
