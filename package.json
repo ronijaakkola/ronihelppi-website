@@ -14,7 +14,8 @@
     "check": "astro check",
     "prepare": "husky",
     "lab:preview": "node scripts/lab-preview.mjs",
-    "lab:record": "node scripts/lab-record.mjs"
+    "lab:record": "node scripts/lab-record.mjs",
+    "favicons": "node scripts/favicons.mjs"
   },
   "overrides": {
     "yaml-language-server": {

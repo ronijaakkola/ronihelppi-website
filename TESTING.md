@@ -72,6 +72,7 @@ npm run check
         ├── home.spec.ts                      # Home page E2E tests
         ├── about.spec.ts                     # About page E2E tests
         ├── writing.spec.ts                    # Writing pages E2E tests (incl. Copy post binds once per page)
+        ├── logo.spec.ts                      # Header logo: mark and name, same look on every page, drawing on hover and focus, intro on a full load only, reduced motion, phone
         ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
         ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
@@ -90,19 +91,21 @@ npm run check
 - **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
 - **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
 
-### Build Validation Tests (16 tests)
+### Build Validation Tests (18 tests)
 - HTML structure and file generation
 - Dynamic route generation for posts, projects and Lab demos (including that a demo's `post` names a built post)
 - Image path validation
 - DOCTYPE and tag closure validation
+- Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 
-### E2E Tests (271 tests)
+### E2E Tests (278 tests)
 - **Home Page** (19 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
 - **404 Page** (9 tests): Error page display and navigation
 - **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll, the solid strip iOS Safari reads to colour the status bar area
+- **Logo** (7 tests): The mark on its tile beside the name, the same look on home and elsewhere, the h drawn on hover and keyboard focus, the intro on a full page load but not on in-site navigation, reduced motion, the mark standing in for the name on phones
 - **Contact dialog** (10 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
 - **Layout shift** (5 tests): Copy buttons, shared project filter links, lightbox picture size and arrows
