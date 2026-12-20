@@ -33,8 +33,10 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
         </span>
         <span class="logo-name">Roni Helppi</span>
       </a>
-      <!-- The drawing plays on the first page of a visit only, and has to be
-           armed before first paint. -->
+      <!-- The drawing plays when a page is loaded in full, not on navigation
+           within the site, and has to be armed before first paint. The
+           router did not re-run this script on navigation when tested; the
+           flag keeps that true if it ever does. -->
       <script is:inline>
         if (!window.__logoDrawn) {
           window.__logoDrawn = true;
@@ -184,6 +186,8 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
+    /* With the 38px tile, a 44px target */
+    padding-block: 3px;
     /* The same on every page: the logo does not mark the current section */
     color: var(--color-text);
   }
@@ -196,7 +200,6 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
      beside it. Pointing at the logo draws the r's colour on up the ascender
      and over the arch. */
   .logo-tile {
-    --mark-quiet: #6e6d6a;
     display: grid;
     place-items: center;
     flex-shrink: 0;
@@ -204,10 +207,6 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     height: 38px;
     border-radius: 11px;
     background-color: var(--color-surface-raised);
-  }
-
-  :global(:root[data-theme='light']) .logo-tile {
-    --mark-quiet: #b9b3a8;
   }
 
   .logo-mark {
@@ -227,7 +226,7 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
   }
 
   .mark-quiet {
-    stroke: var(--mark-quiet);
+    stroke: var(--color-logo-quiet);
   }
 
   .mark-r,
@@ -252,7 +251,7 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
     transition: stroke-dashoffset 420ms var(--ease-out);
   }
 
-  /* First page of a visit: the r is written in one stroke; after a pause the
+  /* On a full page load: the r is written in one stroke; after a pause the
      quiet ends carry on from where it stopped. */
   .logo-intro .mark-r {
     animation: mark-draw 620ms var(--ease-in-out) backwards;

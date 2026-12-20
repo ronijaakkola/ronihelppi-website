@@ -326,6 +326,17 @@ describe('Build Output Validation', () => {
       const faviconPath = join(distPath, 'favicon.svg');
       await expect(access(faviconPath)).resolves.not.toThrow();
     });
+
+    it('the favicon recolours itself for a dark browser', async () => {
+      const favicon = await readFile(join(distPath, 'favicon.svg'), 'utf-8');
+      expect(favicon).toContain('@media (prefers-color-scheme: dark)');
+    });
+
+    it('the fallback and touch icons exist', async () => {
+      for (const file of ['favicon.ico', 'apple-touch-icon.png']) {
+        await expect(access(join(distPath, file))).resolves.not.toThrow();
+      }
+    });
   });
 
   describe('Agent-friendly outputs', () => {

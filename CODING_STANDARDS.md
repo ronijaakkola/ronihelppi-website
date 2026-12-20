@@ -37,7 +37,7 @@ A pull quote repeats body text, so it is raw `<aside class="pull-quote" aria-hid
 **Why:** a blockquote pull quote is read aloud twice.
 
 ### Dimmed text uses a colour token, not opacity
-Text that steps back (an inactive logo, a muted label) takes `--color-text-muted` or another palette token, never `opacity`. Each token is checked for contrast in both themes; an opacity is not.
+Text that steps back (a muted label, a caption) takes `--color-text-muted` or another palette token, never `opacity`. Each token is checked for contrast in both themes; an opacity is not.
 **Why:** the logo at 60% opacity passed in dark but fell to 4.39:1 on the light background, and only axe caught it.
 
 ## CSS and layout
