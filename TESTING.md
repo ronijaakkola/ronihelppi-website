@@ -98,7 +98,7 @@ npm run check
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 
-### E2E Tests (290 tests)
+### E2E Tests (293 tests)
 - **Home Page** (23 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), the Lab card's tabs keeping each label on one line on 320–375px phones, current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (16 tests): Post rendering, dates, markdown, back navigation, the copy buttons' swap to "Copied" (icon morph, label from above, fade only under reduced motion, a second click restarts the two seconds)
@@ -106,7 +106,7 @@ npm run check
 - **404 Page** (9 tests): Error page display and navigation
 - **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll, the solid strip iOS Safari reads to colour the status bar area
 - **Logo** (7 tests): The mark on its tile beside the name, the same look on home and elsewhere, the h drawn on hover and keyboard focus, the intro on a full page load but not on in-site navigation, reduced motion, the mark standing in for the name on phones
-- **Contact dialog** (10 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
+- **Contact dialog** (16 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the exit animation on the close button and the scrim (none on Escape or under reduced motion); the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
 - **Layout shift** (5 tests): Copy buttons, shared project filter links, lightbox picture size and arrows
 - **Mobile/Tablet** (27 tests): Responsive layout validation at 375px and 768px viewports, the mobile menu scrolling to its last links on a phone held sideways (667×375), card border frame (single `::after` border, integer geometry)
