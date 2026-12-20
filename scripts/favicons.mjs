@@ -21,11 +21,11 @@ const LIGHT = { r: '#23802d', ends: '#8f8a80' };
 const DARK = { r: '#86e57f', ends: '#8b8a86', tile: '#161616' };
 
 const BREAK = '61.57 48.21';
-const ENDS = `M32 44 L32 12 M${BREAK} A18 18 0 0 1 68 62 L68 84`;
-const R = `M32 44 L32 84 M32 62 A18 18 0 0 1 ${BREAK}`;
+const ENDS = `M32 62 L32 12 M${BREAK} A18 18 0 0 1 68 62 L68 84`;
+const R = `M32 84 L32 62 A18 18 0 0 1 ${BREAK}`;
 // The mark's box with a 14 wide line is 50 x 86, centred on (50, 48)
 const placed = (scale) => `translate(50 50) scale(${scale}) translate(-50 -48)`;
-const open = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-width="14">';
+const open = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="14">';
 
 const adaptive = `${open}
 <style>

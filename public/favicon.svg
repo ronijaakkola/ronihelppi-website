@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-width="14">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="14">
 <style>
   .ends { stroke: #8f8a80; }
   .r { stroke: #23802d; }
@@ -8,7 +8,7 @@
   }
 </style>
 <g transform="translate(50 50) scale(1.08) translate(-50 -48)">
-  <path class="ends" d="M32 44 L32 12 M61.57 48.21 A18 18 0 0 1 68 62 L68 84"/>
-  <path class="r" d="M32 44 L32 84 M32 62 A18 18 0 0 1 61.57 48.21"/>
+  <path class="ends" d="M32 62 L32 12 M61.57 48.21 A18 18 0 0 1 68 62 L68 84"/>
+  <path class="r" d="M32 84 L32 62 A18 18 0 0 1 61.57 48.21"/>
 </g>
 </svg>
