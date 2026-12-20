@@ -96,7 +96,7 @@ npm run check
 - Image path validation
 - DOCTYPE and tag closure validation
 
-### E2E Tests (271 tests)
+### E2E Tests (272 tests)
 - **Home Page** (19 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (11 tests): Post rendering, dates, markdown, back navigation
@@ -106,7 +106,7 @@ npm run check
 - **Contact dialog** (10 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
 - **Layout shift** (5 tests): Copy buttons, shared project filter links, lightbox picture size and arrows
-- **Mobile/Tablet** (11 tests): Responsive layout validation at 375px and 768px viewports, card border frame (single `::after` border, integer geometry)
+- **Mobile/Tablet** (27 tests): Responsive layout validation at 375px and 768px viewports, the mobile menu scrolling to its last links on a phone held sideways (667×375), card border frame (single `::after` border, integer geometry)
 
 ## Testing Flow
 

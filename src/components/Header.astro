@@ -458,6 +458,9 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
       calc(40px + env(safe-area-inset-bottom, 0px));
     opacity: 0;
     visibility: hidden;
+    /* The page under it is locked, so on a phone held sideways the menu
+       scrolls itself to reach its last links */
+    overflow-y: auto;
     overscroll-behavior: contain;
     /* Closing (destination state) is quicker than opening */
     transition: opacity 0.2s var(--ease-out), visibility 0.2s var(--ease-out);
@@ -541,6 +544,21 @@ const menuItems = [{ href: '/', label: 'Home' }, ...navItems, { href: '/contact'
   .header.menu-open .nav-bar,
   .header.menu-closing .nav-bar {
     z-index: 60;
+  }
+
+  /* The menu scrolls under the bar on short screens, so the bar takes the
+     menu's colour and fades with it (0.3s in, 0.2s out, as .mobile-menu) */
+  .header.menu-open .nav-bar {
+    background-color: var(--color-bg);
+    transition:
+      transform 250ms var(--ease-out),
+      background-color 0.3s var(--ease-out);
+  }
+
+  .header.menu-closing .nav-bar {
+    transition:
+      transform 250ms var(--ease-out),
+      background-color 0.2s var(--ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {
