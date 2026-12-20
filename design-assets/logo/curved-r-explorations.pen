@@ -1,0 +1,3108 @@
+{
+  "version": "2.28",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "Page 1",
+      "children": [
+        {
+          "type": "frame",
+          "id": "YSNx8",
+          "x": 0,
+          "y": 0,
+          "name": "Curved r",
+          "width": 1800,
+          "height": 1050,
+          "fill": "#efeae0",
+          "layout": "none",
+          "children": [
+            {
+              "type": "text",
+              "id": "SNrJ1",
+              "x": 64,
+              "y": 56,
+              "name": "Board title",
+              "fill": "#1c1b18",
+              "fontFamily": "Inter",
+              "fontSize": 34,
+              "fontWeight": "600",
+              "letterSpacing": -0.6,
+              "content": "The r as a curve"
+            },
+            {
+              "type": "text",
+              "id": "Yuvjw",
+              "x": 64,
+              "y": 104,
+              "name": "Board intro",
+              "width": 1000,
+              "fill": "#625e56",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "normal",
+              "lineHeight": 1.5,
+              "content": "What happens when the r loses its straight upright. Each card: the mark on its tile in light and dark, the green part on its own (does it still say r?), and the logo at header size.",
+              "textGrowth": "fixed-width"
+            },
+            {
+              "type": "frame",
+              "id": "d3dQed",
+              "x": 64,
+              "y": 170,
+              "name": "01 As it is",
+              "width": 536,
+              "height": 392,
+              "stroke": "#1c1b181f",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#f7f3eb",
+              "cornerRadius": 20,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ou7eb",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "height": 58,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FsfiA",
+                      "name": "Variant name",
+                      "fill": "#1c1b18",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "01  As it is"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tz79v",
+                      "name": "Variant note",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "A straight stem with the shoulder branching off it. Two strokes, the way a typeface builds an r.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "h5w2A",
+                  "name": "Large tiles",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FCsvY",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "az88b",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "o6PcWw",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "orb3i",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0-32m29.57 36.21a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "xx9N2",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0 40m0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XVHmS",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "h7PEQ",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "J0i5Ps",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "havyP",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0-32m29.57 36.21a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "p1fHqG",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0 40m0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bb9eU",
+                      "name": "r alone",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mo9b5",
+                          "name": "Tile, r alone",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TMlOj",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "OyZyf",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0 40m0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "X4txOp",
+                  "name": "Captions",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "njJCp",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "light",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "AHk3e",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "dark",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FxvJd",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "the r on its own",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gboSj",
+                  "name": "Header size",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "grJlY",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "V5GN3",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "fgC07",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "vF4i6",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0-32m29.57 36.21a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "T2ZLOu",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0 40m0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "louaX",
+                          "name": "Name",
+                          "fill": "#1c1b18",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Im0QA",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "M6p2Rb",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "gO4wj",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "KVadR",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0-32m29.57 36.21a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "cMTge",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 44l0 40m0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ntbIN",
+                          "name": "Name",
+                          "fill": "#f5f4f0",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "YDMnH",
+              "x": 632,
+              "y": 170,
+              "name": "02 Hook",
+              "width": 536,
+              "height": 392,
+              "stroke": "#1c1b181f",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#f7f3eb",
+              "cornerRadius": 20,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ePbzU",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "height": 58,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "DaU3S",
+                      "name": "Variant name",
+                      "fill": "#1c1b18",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "02  Hook"
+                    },
+                    {
+                      "type": "text",
+                      "id": "e7XPs",
+                      "name": "Variant note",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "The stem stops where the curve begins, so the r is one stroke: up and over. The ascender takes over the top of the stem.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cEBsk",
+                  "name": "Large tiles",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bh70z",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "e2iSMc",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Q6ORiA",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "chBku",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62l0-50m29.57 36.21a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "f7LU8",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 84l0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u7fax",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "l8uDh",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ufr6O",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "d9gQUm",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62l0-50m29.57 36.21a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "T9G4Dj",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 84l0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "REmo9",
+                      "name": "r alone",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "l2J4Qp",
+                          "name": "Tile, r alone",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "nfstf",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "Y2pGW",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 84l0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "H5HdfF",
+                  "name": "Captions",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tpht0",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "light",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sYFrh",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "dark",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "TkTSe",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "the r on its own",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "reg6R",
+                  "name": "Header size",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "TiGH5",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "UFYfP",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iLGo0",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "LdhpF",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62l0-50m29.57 36.21a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "VA4sk",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 84l0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "o2oZTm",
+                          "name": "Name",
+                          "fill": "#1c1b18",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N7KB2",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "f2PLU",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "M9hziK",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "hRDbG",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62l0-50m29.57 36.21a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "SDwgb",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 84l0-22a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "UotFF",
+                          "name": "Name",
+                          "fill": "#f5f4f0",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "KqCnS",
+              "x": 1200,
+              "y": 170,
+              "name": "03 Curve only",
+              "width": 536,
+              "height": 392,
+              "stroke": "#1c1b181f",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#f7f3eb",
+              "cornerRadius": 20,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Zfb2L",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "height": 58,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kXBjs",
+                      "name": "Variant name",
+                      "fill": "#1c1b18",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "03  Curve only"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fLA83",
+                      "name": "Variant note",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "No stem in the r at all. The whole upright is quiet and only the shoulder is green.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z4Bww",
+                  "name": "Large tiles",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "nDZJl",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "SmptG",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "JUzOO",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "fhQUb",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "xQLJc",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 12l0 72m29.57-35.79a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J6GGV",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "soebi",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "WODVz",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "S9cXp",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "tY1Rx",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 12l0 72m29.57-35.79a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wtJkt",
+                      "name": "r alone",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "P8GOuH",
+                          "name": "Tile, r alone",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "mt6VJ",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "Npoxk",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fi3qQ",
+                  "name": "Captions",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wr3PQ",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "light",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "w0QRM",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "dark",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "PHWwy",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "the r on its own",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "XRdja",
+                  "name": "Header size",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GsRq4",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "zwapa",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "i6xKb",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "fhkIY",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "Wpw5W",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 12l0 72m29.57-35.79a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "r3lVjq",
+                          "name": "Name",
+                          "fill": "#1c1b18",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HFqji",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KhQcB",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tz0sU",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "iTacS",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 62a18 18 0 0 1 29.57-13.79",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "ZuScX",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M32 12l0 72m29.57-35.79a18 18 0 0 1 6.43 13.79l0 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "s6rCtZ",
+                          "name": "Name",
+                          "fill": "#f5f4f0",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "w1wmHr",
+              "x": 64,
+              "y": 594,
+              "name": "04 Bowed",
+              "width": 536,
+              "height": 392,
+              "stroke": "#1c1b181f",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#f7f3eb",
+              "cornerRadius": 20,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "bN1DO",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "height": 58,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "AqKQZ",
+                      "name": "Variant name",
+                      "fill": "#1c1b18",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "04  Bowed"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ccLf7",
+                      "name": "Variant note",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Nothing is ruler-straight: the upright bows slightly and the leg kicks in at the foot, like a letter written quickly.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "A4Dk4S",
+                  "name": "Large tiles",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RJ3Kv",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "UxIeN",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "W2Rw6",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "YKQkM",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M35 12q-3.02 16.38-3.8 32.01m30.37 4.2a18 18 0 0 1 6.43 13.79q0.6 12-1 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "qTWkI",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M31.2 44.01q-1.04 20.64 1.8 39.99m-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O44n4N",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "p5yco",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "L8jeEL",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "EZ0zN",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M35 12q-3.02 16.38-3.8 32.01m30.37 4.2a18 18 0 0 1 6.43 13.79q0.6 12-1 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "xcBCl",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M31.2 44.01q-1.04 20.64 1.8 39.99m-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V5hnvs",
+                      "name": "r alone",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "pDoTp",
+                          "name": "Tile, r alone",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "SnM13",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "q1pOFY",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M31.2 44.01q-1.04 20.64 1.8 39.99m-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "R0KXxY",
+                  "name": "Captions",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LcMNX",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "light",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "S2nPY",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "dark",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "MVc82",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "the r on its own",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e7mPCd",
+                  "name": "Header size",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "heOr8",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "umZ2x",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "DKJRI",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "fcbgZ",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M35 12q-3.02 16.38-3.8 32.01m30.37 4.2a18 18 0 0 1 6.43 13.79q0.6 12-1 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "c9bVx",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M31.2 44.01q-1.04 20.64 1.8 39.99m-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "qHqK5",
+                          "name": "Name",
+                          "fill": "#1c1b18",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "po48l",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "r1WmM",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "L8H816",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "HjWSq",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M35 12q-3.02 16.38-3.8 32.01m30.37 4.2a18 18 0 0 1 6.43 13.79q0.6 12-1 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "Y9UEc",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M31.2 44.01q-1.04 20.64 1.8 39.99m-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "jElGE",
+                          "name": "Name",
+                          "fill": "#f5f4f0",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "GQd3C",
+              "x": 632,
+              "y": 594,
+              "name": "05 Bowed hook",
+              "width": 536,
+              "height": 392,
+              "stroke": "#1c1b181f",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#f7f3eb",
+              "cornerRadius": 20,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ntuZH",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "height": 58,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ooJkq",
+                      "name": "Variant name",
+                      "fill": "#1c1b18",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "05  Bowed hook"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tpvF0",
+                      "name": "Variant note",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Both ideas together: a bowed upright, and the r as a single hooked stroke.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tJuIw",
+                  "name": "Large tiles",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vKiWQ",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Y7Pmk",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "i0qTKa",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "AB6UZ",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M35 12q-4.77 25.92-3.97 49.97m30.54-13.76a18 18 0 0 1 6.43 13.79q0.6 12-1 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "rwMaf",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M33 84q-1.59-10.81-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S1pnLa",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "e7qR4G",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "wdo4Q",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "LLhIu",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M35 12q-4.77 25.92-3.97 49.97m30.54-13.76a18 18 0 0 1 6.43 13.79q0.6 12-1 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "XgQOt",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M33 84q-1.59-10.81-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EgPhc",
+                      "name": "r alone",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "PF7hH",
+                          "name": "Tile, r alone",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "SQg0n",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "hi1po",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M33 84q-1.59-10.81-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DDwmy",
+                  "name": "Captions",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sKCB6",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "light",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "MYTAA",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "dark",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "d4KGmt",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "the r on its own",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wJzGy",
+                  "name": "Header size",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "NwHqw",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mCpJC",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "J8VQ0z",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "uET2s",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M35 12q-4.77 25.92-3.97 49.97m30.54-13.76a18 18 0 0 1 6.43 13.79q0.6 12-1 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "S6po6",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M33 84q-1.59-10.81-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "GIQMP",
+                          "name": "Name",
+                          "fill": "#1c1b18",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kDtZN",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "e0TIw",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bPXQ3",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "o4XwjZ",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M35 12q-4.77 25.92-3.97 49.97m30.54-13.76a18 18 0 0 1 6.43 13.79q0.6 12-1 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "ajXXr",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M33 84q-1.59-10.81-1.97-22.03c0-9.97 7.97-17.97 18.97-17.97a18 18 0 0 1 11.57 4.21",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "I9vhs",
+                          "name": "Name",
+                          "fill": "#f5f4f0",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "j4XosX",
+              "x": 1200,
+              "y": 594,
+              "name": "06 Leaning hook",
+              "width": 536,
+              "height": 392,
+              "stroke": "#1c1b181f",
+              "strokeWidth": 1,
+              "strokeAlignment": "inner",
+              "fill": "#f7f3eb",
+              "cornerRadius": 20,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nzy0y",
+                  "name": "Heading",
+                  "width": "fill_container",
+                  "height": 58,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wrvXM",
+                      "name": "Variant name",
+                      "fill": "#1c1b18",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "06  Leaning hook"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Vhrjo",
+                      "name": "Variant note",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11.5,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "The hook with a 9° lean. The slant alone makes it read as handwriting.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YqMCL",
+                  "name": "Large tiles",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "iBIZ1",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "yr2Ty",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "x5vFRX",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "QXO1i",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M28.1 62l7.92-50m24.49 36.89c2.97 3.28 4.41 7.94 3.59 13.11l-3.49 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "RO5d2",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M24.61 84l3.49-22c1.57-9.94 10.91-18 20.85-18 4.77 0 8.82 1.86 11.56 4.89",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ac4Yb",
+                      "name": "On page",
+                      "width": "fill_container",
+                      "height": 168,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jfLHo",
+                          "name": "Tile",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "WSc4U",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "VRXeC",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M28.1 62l7.92-50m24.49 36.89c2.97 3.28 4.41 7.94 3.59 13.11l-3.49 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "A1aUn",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M24.61 84l3.49-22c1.57-9.94 10.91-18 20.85-18 4.77 0 8.82 1.86 11.56 4.89",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DPxS1",
+                      "name": "r alone",
+                      "width": "fill_container",
+                      "height": 168,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "RBYMf",
+                          "name": "Tile, r alone",
+                          "width": 116,
+                          "height": 116,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 33.64,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "addSi",
+                              "name": "Mark",
+                              "width": 41.65,
+                              "height": 67.28,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "rjEsS",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 41.65,
+                                  "height": 67.28,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 8.01,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M24.61 84l3.49-22c1.57-9.94 10.91-18 20.85-18 4.77 0 8.82 1.86 11.56 4.89",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i5bBWx",
+                  "name": "Captions",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "D6aQu",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "light",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gCB1P",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "dark",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "MGmib",
+                      "name": "Label",
+                      "width": "fill_container",
+                      "fill": "#625e56",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "the r on its own",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "LaqoP",
+                  "name": "Header size",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ynNsT",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "stroke": "#1c1b181f",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "#f7f3eb",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "pfxvi",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#e5dfd2",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "e7Bp1v",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "OpgtX",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#b9b3a8",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M28.1 62l7.92-50m24.49 36.89c2.97 3.28 4.41 7.94 3.59 13.11l-3.49 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "ZceR4",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#23802d",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M24.61 84l3.49-22c1.57-9.94 10.91-18 20.85-18 4.77 0 8.82 1.86 11.56 4.89",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "nq6NR",
+                          "name": "Name",
+                          "fill": "#1c1b18",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RrxNN",
+                      "name": "Header logo",
+                      "width": "fill_container",
+                      "height": 62,
+                      "fill": "#161616",
+                      "cornerRadius": 14,
+                      "gap": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "o5hik",
+                          "name": "Tile",
+                          "width": 38,
+                          "height": 38,
+                          "fill": "#2a2a2a",
+                          "cornerRadius": 11.02,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "es7Ve",
+                              "name": "Mark",
+                              "width": 13.64,
+                              "height": 22.04,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "s59Wl",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "h ends",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#6e6d6a",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M28.1 62l7.92-50m24.49 36.89c2.97 3.28 4.41 7.94 3.59 13.11l-3.49 22",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "cLAFO",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "r",
+                                  "width": 13.64,
+                                  "height": 22.04,
+                                  "stroke": "#86e57f",
+                                  "strokeWidth": 2.62,
+                                  "strokeLinecap": "round",
+                                  "strokeLinejoin": "round",
+                                  "geometry": "M24.61 84l3.49-22c1.57-9.94 10.91-18 20.85-18 4.77 0 8.82 1.86 11.56 4.89",
+                                  "viewBox": [
+                                    24,
+                                    6,
+                                    52,
+                                    84
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "mJmlZ",
+                          "name": "Name",
+                          "fill": "#f5f4f0",
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "500",
+                          "letterSpacing": -0.3,
+                          "content": "Roni Helppi"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fileToken": "628800b6-eed0-473f-a785-5445847aa4cf"
+}
