@@ -24,6 +24,10 @@ Hover effects that move, scale or would stick after a tap sit inside `@media (ho
 A dialog or menu that moves focus on open or close calls `focusByScript()` (`src/utils/focus-by-script.ts`), not `.focus()`, so the ring shows only when the keyboard was the last input.
 **Why:** iOS Safari ringed About's Contact me button after the contact sheet was closed by touch.
 
+### Text inputs are 16px or more on touch screens
+An `input`, `textarea` or `select` computes to at least 16px wherever the pointer is coarse, at every viewport and stage size, not only on phones. iOS Safari zooms the page when a smaller one is focused. A control that scales with its container pins the size under `@media (pointer: coarse)`.
+**Why:** expanding search scaled its input to 9px on phones; the phone layout fixed that and left tablets and phones on their side at 14px, and the user asked for zoom on focus never to happen (#162).
+
 ### Lists you pick from work with the arrow keys
 A result list or option set supports Up/Down, Home/End and Escape behind one tab stop. Keyboard position comes from the focused item, never from hover state. A `type="search"` input that must keep its value calls `preventDefault` on Escape, because Chrome clears it natively.
 **Why:** expanding search shipped Tab-only, then started arrow navigation from the hovered row (#125).

@@ -1,5 +1,6 @@
 .root {
   position: absolute;
   inset: 0;
-  container-type: inline-size;
+  /* size, not inline-size: the phone layout keys off the stage's shape */
+  container-type: size;
 }

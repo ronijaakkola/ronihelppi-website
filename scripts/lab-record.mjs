@@ -20,6 +20,10 @@
 // clock, for demos that simulate latency with a timer. Frames are stitched with
 // ffmpeg and then handed to lab-preview.mjs for the final assets.
 //
+// A demo with `phoneAspectRatio` in its meta also needs the poster of its phone
+// layout: `npm run lab:record -- <slug> --phone-poster` screenshots the idle
+// stage on a 390px viewport and writes public/lab/<slug>/poster-phone.webp.
+//
 // Run against a production build (`npm run build && npm run preview`) so the
 // DialKit panel isn't in frame.
 import { chromium } from '@playwright/test';
@@ -27,7 +31,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import sharp from 'sharp';
 import { STAGE, STAGE_READY, SHELL, CAPTURE_ATTRIBUTE } from '../src/lab/stage-contract.mjs';
+import { labPreviewFiles } from '../src/lab/preview-assets.mjs';
 
 const args = process.argv.slice(2);
 const fail = (msg) => {
@@ -43,13 +49,14 @@ const flag = (name, def) => {
 };
 const [slug, stepsArg] = args.filter((a, i) => !a.startsWith('--') && (i === 0 || !args[i - 1].startsWith('--')));
 if (!slug) {
-  console.error('Usage: npm run lab:record -- <slug> "<Button>@<s>,<Button>@<s>" [--dpr 2] [--fps 60] [--duration 6] [--width 1200] [--base url]');
+  console.error('Usage: npm run lab:record -- <slug> "<Button>@<s>,<Button>@<s>" [--dpr 2] [--fps 60] [--duration 6] [--width 1200] [--base url]\n       npm run lab:record -- <slug> --phone-poster');
   process.exit(1);
 }
-const dpr = Number(flag('dpr', 2));
+const phonePoster = args.includes('--phone-poster');
+const dpr = Number(flag('dpr', phonePoster ? 3 : 2));
 const fps = Number(flag('fps', 60));
 const duration = Number(flag('duration', 6));
-const width = Number(flag('width', 1200));
+const width = Number(flag('width', phonePoster ? 390 : 1200));
 if ([dpr, fps, duration, width].some((n) => !Number.isFinite(n) || n <= 0)) fail('--dpr, --fps, --duration and --width must be positive numbers');
 const base = flag('base', 'http://localhost:4321');
 const virtualTimers = args.includes('--timers');
@@ -103,6 +110,15 @@ await page.waitForFunction(() => document.fonts.status === 'loaded', null, { pol
 await page.waitForFunction((ready) => document.querySelector(ready) !== null, STAGE_READY, { polling: 100 });
 await page.waitForTimeout(300);
 await stage.scrollIntoViewIfNeeded();
+
+if (phonePoster) {
+  const { posterPhone } = labPreviewFiles(slug);
+  await sharp(await stage.screenshot()).webp({ quality: 80 }).toFile(posterPhone);
+  await browser.close();
+  rmSync(framesDir, { recursive: true, force: true });
+  console.log(`Wrote ${posterPhone}`);
+  process.exit(0);
+}
 
 // Installed only now, after hydration, so nothing the page needed while
 // loading waited on a clock that was not ticking yet.
