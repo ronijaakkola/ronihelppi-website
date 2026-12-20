@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="14">
 <style>
-  .ends { stroke: #8f8a80; }
+  .ends { stroke: #b9b3a8; }
   .r { stroke: #23802d; }
   @media (prefers-color-scheme: dark) {
     .ends { stroke: #8b8a86; }

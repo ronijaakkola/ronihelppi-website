@@ -10,14 +10,15 @@
 //   apple-touch-icon.png  180 px, dark tile to the edge (iOS rounds it itself)
 //   favicon-512.png       512 px, dark rounded tile
 //
-// The mark is the header's, drawn heavier (14 instead of 10) and with stronger
-// quiet ends so both colours survive at 16 px. Stem at x 32, arch centre (50, 62)
+// The mark is the header's, drawn heavier (14 instead of 10) so it survives at
+// 16 px. The light scheme uses the header's colours; the dark scheme's quiet
+// ends are lighter than the header's, which would vanish on a dark tab bar. Stem at x 32, arch centre (50, 62)
 // radius 18, leg at x 68.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
-const LIGHT = { r: '#23802d', ends: '#8f8a80' };
+const LIGHT = { r: '#23802d', ends: '#b9b3a8' };
 const DARK = { r: '#86e57f', ends: '#8b8a86', tile: '#161616' };
 
 const BREAK = '61.57 48.21';
