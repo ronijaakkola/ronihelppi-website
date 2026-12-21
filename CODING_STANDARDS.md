@@ -167,8 +167,20 @@ A `.tsx` file that exports a React component exports nothing else; helpers live 
 ## Lab demos
 
 ### Recorded demos run on a clock the recorder steps
-`lab:record` steps `requestAnimationFrame` and CSS transitions, and keeps Motion from handing animations to the browser. A demo that calls `element.animate()` itself can't be recorded. `setTimeout` runs on the wall clock and records wrong unless the clip is made with `--timers`.
-**Why:** CSS transitions finished in two frames of the expanding-search clip (#125), and the recorder did not step the product options highlight until a review caught it (Dec 2026).
+`lab:record` steps `requestAnimationFrame` and CSS transitions, and keeps Motion from handing animations to the browser (it removes `Element.prototype.animate`); a script that steps the clock to measure a demo does the same. A demo that calls `element.animate()` itself can't be recorded. `setTimeout` runs on the wall clock and records wrong unless the clip is made with `--timers`.
+**Why:** CSS transitions finished in two frames of the expanding-search clip (#125). The listening pill's fades did the same until the recorder took `animate` away, and the recorder did not step the product options highlight until a review caught it (Dec 2026).
+
+### Styles follow the element that is leaving, not the state flag
+A style that must hold while an `AnimatePresence` child is still on screen is keyed to that child being there (`:has()`), not to `aria-expanded` or another flag that flips at once. Step the exit frame by frame with the pointer resting on the control.
+**Why:** the detaching accordion's heading rounded its lower corners above a body that was still closing, and the hover fill showed it in the clip (motion review, Dec 2026).
+
+### Layout motion ends on whole pixels, with nothing left to land
+Borders and text are painted on whole screen pixels, so a moving row gets a whole-pixel height and its text an offset to match, and joined boxes draw their seam once (fade one line) instead of animating to a `-1px` margin. Check the last frames of the close by reading painted pixels, not `getBoundingClientRect()`.
+**Why:** the detaching accordion's seam sat doubled for 200ms, then dropped a pixel on the last frame and took the text below with it; the user spotted it (Dec 2026).
+
+### Smoothing in a frame loop uses the frame's delta
+A value eased toward a target each frame takes its share from the `delta` that `useAnimationFrame` passes, not a fixed fraction per frame.
+**Why:** the listening pill's level moved by 35% a frame, twice as fast on a 120Hz screen as in its 60fps clip (motion review, Dec 2026).
 
 ### Shell decoration stays out of the capture
 Any new decoration on `[data-lab-shell]` is also switched off under `[data-lab-capture]` in the shell's own stylesheet in `src/pages/lab/[slug].astro`. The recorder only sets the attribute and knows nothing about the shell's internals.

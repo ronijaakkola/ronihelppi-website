@@ -50,6 +50,8 @@ npm run check
 │   │   ├── completeness.test.ts              # Every demo folder has its index.tsx; every published demo its preview.mp4 and poster.webp, every demo with a phone layout its poster-phone.webp
 │   │   ├── expanding-search/machine.test.ts  # Search state machine (idle → expanding → loading → results)
 │   │   ├── expanding-search/mockSearch.test.ts # Fake result ranking
+│   │   ├── listening-pill/machine.test.ts    # Mic tap-or-hold state machine (tap toggles, a hold listens until release)
+│   │   ├── listening-pill/fakeVoice.test.ts  # Scripted voice: words heard and loudness over time, smoothing that ignores the frame rate
 │   │   └── dialkit-stub.test.ts              # Production DialKit stub tests
 │   ├── utils/
 │   │   ├── remark-obsidian-images.test.ts    # Remark plugin tests
@@ -85,7 +87,7 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (212 tests)
+### Unit Tests (228 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
 - **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years

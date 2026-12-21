@@ -13,6 +13,10 @@ Small React prototypes shown at `/lab`. Each demo is one folder here.
      and colour; position your content absolutely or fill it with a grid. The stage marks
      itself `data-ready="true"` once the demo has mounted (`stage-contract.mjs`); the
      tests and the recorder wait on that, so a new demo needs no test changes to be detected.
+     A root that centres with `display: grid; place-items: center` also needs
+     `grid-template-columns: 100%`: an auto column sizes to the longest unwrapped line of
+     text, and the demo is then centred in that column and drifts off the stage. Headings
+     inside a demo start at `h2`, as the page already has the `h1`.
    - `styles.module.css` — CSS Modules keep each demo's styles to itself.
    - Controls of the demo itself (a slider that sets how many tabs it has) go in
      `<LabControls>` (`LabControls.tsx`): a bar along the bottom of the stage. Its
@@ -48,9 +52,11 @@ entry that was not built. The preview paths come from `preview-assets.mjs`;
 the pages, scripts and tests all read them from there.
 
 Animations: `motion/react`, or CSS transitions for simple colour and opacity
-changes. `lab:record` steps `requestAnimationFrame` and CSS transitions, and keeps
-Motion on its frame loop, so both record at their real speed; `setTimeout` needs
-`--timers`. Each demo is its own lazy chunk, so Motion is only downloaded by demos that import it.
+changes. `lab:record` steps `requestAnimationFrame` and CSS transitions, so both
+record at their real speed; `setTimeout` needs `--timers`. Motion would also run
+`opacity` and `filter` as browser animations on the wall clock, so the recorder
+deletes `Element.prototype.animate` and Motion falls back to the frame loop. Each
+demo is its own lazy chunk, so Motion is only downloaded by demos that import it.
 
 Keep a `whileHover` prop on an element for as long as it is mounted. When the prop
 goes to `undefined` while the pointer is over the element (a tab that becomes
@@ -104,6 +110,8 @@ light ring there means the frame was baked into the media.
 - `npm run lab:record -- icon-tabs "Calendar@0.5,Notes@1.3,Photos@2.1,Music@2.9,Inbox@3.7" --duration 4.6 --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search "type:berry@0.5,key:ArrowDown@2.0,key:ArrowDown@2.4,key:ArrowDown@2.8,key:ArrowDown@3.1,key:ArrowUp@3.7,key:ArrowUp@4.1,key:Enter@4.6" --duration 5.4 --timers --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search --phone-poster`
+- `npm run lab:record -- detaching-accordion "Where to stay@0.5,Coming back@1.7,Coming back@2.9,Getting there@3.7,Getting there@4.9" --duration 5.8 --width 480 --dpr 4`
+- `npm run lab:record -- listening-pill "Dictate@0.5,Dictate@4.3" --duration 5.6 --timers --width 480 --dpr 4`
 - `npm run lab:record -- product-options "Cooled@1.2,Drive@2.0,Geared@2.8,+@3.6,+@4.0,+@4.4,−@5.2,−@5.5,−@5.8,Standard@6.5" --duration 7.4 --width 1200 --dpr 2`
 - `npm run lab:record -- product-options --phone-poster`
 

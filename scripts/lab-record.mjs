@@ -82,6 +82,11 @@ const page = await browser.newPage({ viewport: { width, height: 900 }, deviceSca
 // Virtual clock. Installed before any page script runs so Motion's frameloop
 // picks up the mocked requestAnimationFrame at import time.
 await page.addInitScript(() => {
+  // Motion hands opacity and filter to the browser's own animations, which run
+  // on the wall clock, with a start time from the mocked clock that the browser
+  // reads as long past, so they end at once. Without `animate` it runs them on
+  // the frame loop too.
+  delete Element.prototype.animate;
   let now = 0;
   const queue = [];
   performance.now = () => now;
@@ -95,10 +100,6 @@ await page.addInitScript(() => {
     const cbs = queue.splice(0);
     for (const cb of cbs) cb(now);
   };
-  // Motion hands some animations to the browser with a start time from the mocked
-  // clock, which the browser reads as long past, so they end at once. Without this
-  // method it runs them on its frame loop instead.
-  delete Element.prototype.animate;
   // Takes over each CSS transition or animation as it appears: its first frame
   // shows the start, and every later one moves it on by a frame.
   const held = new WeakSet();
