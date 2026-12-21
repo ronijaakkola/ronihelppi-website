@@ -18,6 +18,8 @@ interface Props {
   schemas?: Record<string, unknown>[];
   /** Site-root-relative path to a plain-markdown twin of this page, if any. */
   mdPath?: string;
+  /** Keeps the page out of search results. */
+  noindex?: boolean;
 }
 
 const DEFAULT_DESCRIPTION = 'Senior designer & engineer at Reaktor, speaking all sides of digital. Portfolio and writings on design, technology, and creative work.';
@@ -31,6 +33,7 @@ const {
   publishedTime,
   schemas = [],
   mdPath,
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -214,6 +217,7 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
     <link rel="alternate" type="text/plain" title="LLM content" href="/llms.txt" />
     {mdPath && <link rel="alternate" type="text/markdown" title="Markdown source" href={mdPath} />}
     <link rel="canonical" href={canonicalURL} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <meta name="author" content="Roni Helppi" />
 

@@ -1,0 +1,110 @@
+/* The card these sit in is dark in both themes, and sets --ink, --quiet, --line and --accent. */
+
+.segments {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px;
+}
+
+/* A thin bar with a tall place to press */
+.segment {
+  flex: 1;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.segment::before {
+  content: '';
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background-color 200ms ease;
+}
+
+.segment[aria-current]::before {
+  background: var(--accent);
+}
+
+.swipe {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  /* A sideways swipe changes step; an upright one still scrolls the page */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+.caption {
+  flex: 1;
+  /* Room for a note on two lines */
+  min-height: 5.6em;
+  margin: 0;
+  text-align: center;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: arrive 250ms ease-out;
+}
+
+.text > span:last-child {
+  color: var(--quiet);
+}
+
+.number {
+  color: var(--accent);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arrow:hover {
+    color: var(--ink);
+  }
+
+  .segment:not([aria-current]):hover::before {
+    background: var(--quiet);
+  }
+}
+
+.arrow:focus-visible {
+  color: var(--ink);
+}
+
+.segment:not([aria-current]):focus-visible::before {
+  background: var(--quiet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text {
+    animation: none;
+  }
+}

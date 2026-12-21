@@ -7,6 +7,38 @@ import { parse, type DefaultTreeAdapterTypes } from 'parse5';
 import sharp from 'sharp';
 import { OG_SIZE } from '../../src/og/path';
 
+/** The content of the first <meta> whose `attr` equals `value`. */
+function metaContent(html: string, attr: string, value: string): string | undefined {
+  const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
+    if ('attrs' in node && node.tagName === 'meta' && node.attrs.some((a) => a.name === attr && a.value === value)) {
+      return node.attrs.find((a) => a.name === 'content')?.value;
+    }
+    if (!('childNodes' in node)) return undefined;
+    for (const child of node.childNodes) {
+      const found = walk(child);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  return walk(parse(html));
+}
+
+/** The text of the page's <title>. */
+function titleText(html: string): string | undefined {
+  const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
+    if ('tagName' in node && node.tagName === 'title') {
+      return node.childNodes.map((c) => ('value' in c ? c.value : '')).join('');
+    }
+    if (!('childNodes' in node)) return undefined;
+    for (const child of node.childNodes) {
+      const found = walk(child);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  return walk(parse(html));
+}
+
 describe('Build Output Validation', () => {
   const distPath = join(process.cwd(), 'dist');
 
@@ -484,38 +516,6 @@ describe('Build Output Validation', () => {
   });
 
   describe('Link previews', () => {
-    /** The content of the first <meta> whose `attr` equals `value`. */
-    function metaContent(html: string, attr: string, value: string): string | undefined {
-      const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
-        if ('attrs' in node && node.tagName === 'meta' && node.attrs.some((a) => a.name === attr && a.value === value)) {
-          return node.attrs.find((a) => a.name === 'content')?.value;
-        }
-        if (!('childNodes' in node)) return undefined;
-        for (const child of node.childNodes) {
-          const found = walk(child);
-          if (found !== undefined) return found;
-        }
-        return undefined;
-      };
-      return walk(parse(html));
-    }
-
-    /** The text of the page's <title>. */
-    function titleText(html: string): string | undefined {
-      const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
-        if ('tagName' in node && node.tagName === 'title') {
-          return node.childNodes.map((c) => ('value' in c ? c.value : '')).join('');
-        }
-        if (!('childNodes' in node)) return undefined;
-        for (const child of node.childNodes) {
-          const found = walk(child);
-          if (found !== undefined) return found;
-        }
-        return undefined;
-      };
-      return walk(parse(html));
-    }
-
     it.each([
       ['index.html', 'Roni Helppi', 'Roni Helppi'],
       ['about/index.html', 'About', 'About | Roni Helppi'],
@@ -585,6 +585,36 @@ describe('Build Output Validation', () => {
       }
 
       expect(content).toContain('Sitemap: https://ronihelppi.com/sitemap-index.xml');
+    });
+  });
+
+  describe('Hidden pages', () => {
+    it('builds the 3D SVG prototype, kept out of search results and the sitemap', async () => {
+      const page = await readFile(join(distPath, 'hidden/prototypes/3d-svg-prototype/index.html'), 'utf-8');
+      expect(metaContent(page, 'name', 'robots')).toBe('noindex');
+      expect(titleText(page)).toBe('3D SVG | Roni Helppi');
+      // A page that is listed has no such tag
+      expect(metaContent(await readFile(join(distPath, 'about/index.html'), 'utf-8'), 'name', 'robots')).toBeUndefined();
+
+      const sitemap = await readFile(join(distPath, 'sitemap-0.xml'), 'utf-8');
+      expect(sitemap).toContain('https://ronihelppi.com/about/');
+      expect(sitemap).not.toContain('/hidden/');
+    });
+
+    it('no other page links to a hidden page', async () => {
+      const linked: string[] = [];
+      const walk = async (dir: string) => {
+        for (const entry of await readdir(dir, { withFileTypes: true })) {
+          const fullPath = join(dir, entry.name);
+          if (entry.isDirectory()) {
+            if (fullPath !== join(distPath, 'hidden')) await walk(fullPath);
+          } else if (/\.(html|xml|txt|md)$/.test(entry.name) && (await readFile(fullPath, 'utf-8')).includes('/hidden/')) {
+            linked.push(fullPath);
+          }
+        }
+      };
+      await walk(distPath);
+      expect(linked).toEqual([]);
     });
   });
 

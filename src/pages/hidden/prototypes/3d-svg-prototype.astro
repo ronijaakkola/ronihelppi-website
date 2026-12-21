@@ -1,0 +1,28 @@
+---
+// A hidden page: nothing links here, and it is kept out of search results and the sitemap.
+// A prototype of the product options motor drawn in SVG at any turn.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Turntable from '../../../prototypes/3d-svg/Turntable';
+---
+
+<BaseLayout title="3D SVG" description="A prototype: an isometric SVG drawing of a motor that turns, with a step for each part." noindex>
+  <main id="main-content" class="main">
+    <div class="layout">
+      <h1 class="title">3D SVG</h1>
+      <Turntable client:only="react" />
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .main {
+    padding-top: 16px;
+  }
+
+  /* Small, so the stage and its controls fit a phone without scrolling */
+  .title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+  }
+</style>
