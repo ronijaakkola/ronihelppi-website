@@ -151,14 +151,18 @@ function draw(width: number) {
   const drive = k.rising({ x: 40, y: -16, z: 78, w: 50, d: 32, h: 18, r: 3 });
   const gearbox = k.slab({ x: LEN, y: -29, z: 0, w: 42, d: 58, h: 84, r: 6 });
   const output = barrel(LEN + 42, LEN + 68, 8);
-  // The parts that make the outline of one unit, by the level that adds them
-  const outline = [
-    [...feet.flatMap((f) => [f.left, f.right, f.top]), housing.side, housing.cap, shaft.side, shaft.cap],
-    [cowl.side],
-    [drive.left, drive.right, drive.top],
-    [gearbox.left, gearbox.right, gearbox.top, output.side, output.cap],
-  ];
-  const extents = outline.map((_, level) => bounds(outline.slice(0, level + 1).flat()));
+  // The outline of one unit with every option on. The drawing is centred on it at
+  // every level, so options fill in around a motor that stays put.
+  const extent = bounds([
+    ...feet.flatMap((f) => [f.left, f.right, f.top]),
+    ...[housing, shaft, cowl, output].flatMap((b) => [b.side, b.cap]),
+    drive.left,
+    drive.right,
+    drive.top,
+    gearbox.left,
+    gearbox.right,
+    gearbox.top,
+  ]);
 
   return {
     frame,
@@ -198,9 +202,9 @@ function draw(width: number) {
     fromFront: k.shift(36, 0, 0),
     above: k.shift(0, 0, DROP),
     place,
-    /** Puts what is drawn, `count` units at `level`, in the middle of the frame. */
-    centre: (level: number, count: number) => {
-      const { left, right, top, bottom } = extents[level];
+    /** Puts `count` fully optioned units in the middle of the frame. Only the count moves them. */
+    centre: (count: number) => {
+      const { left, right, top, bottom } = extent;
       const last = place(count - 1);
       return { x: (frame.width - left - right - last.x) / 2, y: (frame.height - top - bottom - last.y) / 2 };
     },
@@ -275,7 +279,7 @@ interface Props {
 
 function Motor({ level, qty, width, zoom = false }: Props) {
   const g = useMemo(() => draw(width), [width]);
-  const centre = g.centre(level, qty);
+  const centre = g.centre(qty);
   const scale = zoom ? g.zoom(qty) : 1;
 
   return (

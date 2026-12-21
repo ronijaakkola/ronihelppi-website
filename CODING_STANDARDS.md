@@ -178,6 +178,10 @@ A style that must hold while an `AnimatePresence` child is still on screen is ke
 Borders and text are painted on whole screen pixels, so a moving row gets a whole-pixel height and its text an offset to match, and joined boxes draw their seam once (fade one line) instead of animating to a `-1px` margin. Check the last frames of the close by reading painted pixels, not `getBoundingClientRect()`.
 **Why:** the detaching accordion's seam sat doubled for 200ms, then dropped a pixel on the last frame and took the text below with it; the user spotted it (Dec 2026).
 
+### A drawing moves only for the change it shows
+A drawing that gains parts as options are picked is placed by the extent of its largest form, so adding a part fills in around it. Re-centring belongs to the change that alters its size or count, not to every option.
+**Why:** the product options motor re-centred on its own outline and slid about 11px each time a model was picked; the user wanted it to move only when the quantity changes (user report, Dec 2026).
+
 ### Smoothing in a frame loop uses the frame's delta
 A value eased toward a target each frame takes its share from the `delta` that `useAnimationFrame` passes, not a fixed fraction per frame.
 **Why:** the listening pill's level moved by 35% a frame, twice as fast on a 120Hz screen as in its 60fps clip (motion review, Dec 2026).
