@@ -956,6 +956,28 @@ test.describe('Lab: product options', () => {
     expect(hit).toBe(true);
   });
 
+  test('the drawing stays put when the model changes, and moves when the quantity does', async ({ page }) => {
+    await open(page);
+    // Where the first motor is drawn on screen, after every transform above it
+    const place = () =>
+      page.locator(`${STAGE} svg > g > g > g`).first().evaluate((unit) => {
+        const { e, f } = (unit as SVGGraphicsElement).getScreenCTM()!;
+        return { x: e, y: f };
+      });
+    const start = await place();
+    for (const i of [1, 2, 3, 0]) {
+      await rows(page).nth(i).click();
+      await page.waitForTimeout(700);
+      const now = await place();
+      expect(now.x, `model ${i}`).toBeCloseTo(start.x, 0);
+      expect(now.y, `model ${i}`).toBeCloseTo(start.y, 0);
+    }
+    await page.getByRole('button', { name: 'One more', exact: true }).click();
+    await page.waitForTimeout(700);
+    const moved = await place();
+    expect(Math.hypot(moved.x - start.x, moved.y - start.y)).toBeGreaterThan(5);
+  });
+
   test('the count is read out as one number while it rolls', async ({ page }) => {
     await open(page);
     await sample(page);
