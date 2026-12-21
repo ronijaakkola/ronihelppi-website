@@ -39,6 +39,21 @@ function titleText(html: string): string | undefined {
   return walk(parse(html));
 }
 
+/** The ids and class names used anywhere on the page. */
+function idsAndClasses(html: string): Set<string> {
+  const names = new Set<string>();
+  const walk = (node: DefaultTreeAdapterTypes.Node) => {
+    if ('attrs' in node) {
+      for (const { name, value } of node.attrs) {
+        if (name === 'id' || name === 'class') value.split(/\s+/).forEach((v) => names.add(v));
+      }
+    }
+    if ('childNodes' in node) node.childNodes.forEach(walk);
+  };
+  walk(parse(html));
+  return names;
+}
+
 describe('Build Output Validation', () => {
   const distPath = join(process.cwd(), 'dist');
 
@@ -599,6 +614,17 @@ describe('Build Output Validation', () => {
       const sitemap = await readFile(join(distPath, 'sitemap-0.xml'), 'utf-8');
       expect(sitemap).toContain('https://ronihelppi.com/about/');
       expect(sitemap).not.toContain('/hidden/');
+    });
+
+    it('leaves the site header, footer, menu and contact dialog off the 3D SVG prototype', async () => {
+      const siteParts = ['header', 'mobile-menu', 'site-footer', 'contact-dialog', 'skip-link'];
+      const found = async (path: string) => {
+        const names = idsAndClasses(await readFile(join(distPath, path), 'utf-8'));
+        return siteParts.filter((part) => names.has(part));
+      };
+      expect(await found('hidden/prototypes/3d-svg-prototype/index.html')).toEqual([]);
+      // The names still match something on a listed page
+      expect(await found('about/index.html')).toEqual(siteParts);
     });
 
     it('no other page links to a hidden page', async () => {

@@ -97,7 +97,7 @@ npm run check
 - **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
 - **Social thumbnails** (7 tests): the card is a 1200×630 PNG, draws the title and the section, steps the title size down for long titles and keeps its padding clear
 
-### Build Validation Tests (54 tests)
+### Build Validation Tests (55 tests)
 - HTML structure and file generation
 - Dynamic route generation for posts, projects and Lab demos (including that a demo's `post` names a built post)
 - Image path validation
@@ -105,7 +105,7 @@ npm run check
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 - Titles: each kind of page is shared under its own name (`og:title`, `twitter:title`) and titled `<name> | Roni Helppi` in the browser
 - Social thumbnails: every post, project and Lab demo page names its own generated card in `og:image` and `twitter:image`, and that PNG was built at 1200×630
-- Hidden pages (`src/pages/hidden/`): built, marked `noindex`, left out of the sitemap, and linked from no other page
+- Hidden pages (`src/pages/hidden/`): built, marked `noindex`, left out of the sitemap, without the site header and footer, and linked from no other page
 
 ### E2E Tests (305 tests)
 - **Home Page** (23 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), the Lab card's tabs keeping each label on one line on 320–375px phones, current-section marking
