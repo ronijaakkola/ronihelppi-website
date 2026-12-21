@@ -60,11 +60,14 @@ npm run check
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
 │   │   ├── title.test.ts                     # Title extraction tests
+│   │   ├── page-title.test.ts                # Browser title: page name, then the site name; home is the site name alone
 │   │   ├── hero-swap.test.ts                 # Hero pill swap: which pill changes next, and to which picture
 │   │   ├── showcase.test.ts                  # Selected work row: curated pictures only, orders that keep a project's pictures apart
 │   │   └── page-lifecycle.test.ts            # onPage: once per page, teardown before next
 │   ├── data/
 │   │   └── years.test.ts                     # About page experience years from date ranges
+│   ├── og/
+│   │   └── card.test.ts                      # Social thumbnails: path, title size steps, PNG size, padding kept clear for long titles
 │   └── content/
 │       └── authoring.test.ts                 # Content authoring checks: relative hero paths, one slug per file (schemas are validated by the build)
 └── tests/
@@ -87,18 +90,21 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (228 tests)
+### Unit Tests (237 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
 - **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
 - **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
+- **Social thumbnails** (7 tests): the card is a 1200×630 PNG, draws the title and the section, steps the title size down for long titles and keeps its padding clear
 
-### Build Validation Tests (18 tests)
+### Build Validation Tests (52 tests)
 - HTML structure and file generation
 - Dynamic route generation for posts, projects and Lab demos (including that a demo's `post` names a built post)
 - Image path validation
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
+- Titles: each kind of page is shared under its own name (`og:title`, `twitter:title`) and titled `<name> | Roni Helppi` in the browser
+- Social thumbnails: every post, project and Lab demo page names its own generated card in `og:image` and `twitter:image`, and that PNG was built at 1200×630
 
 ### E2E Tests (305 tests)
 - **Home Page** (23 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), the Lab card's tabs keeping each label on one line on 320–375px phones, current-section marking
@@ -170,6 +176,7 @@ This ensures type errors and unit test failures are caught before commits.
 - **The home page's project row moves.** Playwright won't click an element that never settles. Hover `.project-marquee` first (pointing at it stops the row), or start from the projects grid.
 - **Sandboxes without outside network.** The theme test that expects no console errors fails where the analytics host (`gc.zgo.at`) is blocked, on master too. Check the error is `ERR_TUNNEL_CONNECTION_FAILED` before chasing it.
 - **Server-only modules in page scripts.** `npm run check` passes when a page `<script>` imports a value from a module that uses `node:fs` or `astro:assets` (`src/utils/hero-pictures.ts`); it only fails in the browser console. Import types from such a module, and keep values a script shares with the server in a plain module (`src/utils/hero-swap.ts`).
+- **`sharp().extract().stats()` measures the whole image.** `stats()` reads the input, not the pipeline, so cut the region to a buffer first and take the stats of that (`src/og/card.test.ts`).
 - **Vitest 5 `--reporter=json`** writes to `.vitest/json/output.json` instead of stdout; pass `--outputFile` to choose the path.
 
 ## When Tests Fail

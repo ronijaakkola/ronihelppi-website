@@ -3,6 +3,9 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { labEntries } from '../../src/lab';
 import { labPreviewPaths } from '../../src/lab/preview-assets.mjs';
+import { parse, type DefaultTreeAdapterTypes } from 'parse5';
+import sharp from 'sharp';
+import { OG_SIZE } from '../../src/og/path';
 
 describe('Build Output Validation', () => {
   const distPath = join(process.cwd(), 'dist');
@@ -477,6 +480,82 @@ describe('Build Output Validation', () => {
       const llmsFullPath = join(distPath, 'llms-full.txt');
       const llmsFullContent = await readFile(llmsFullPath, 'utf-8');
       expect(llmsFullContent).toContain(`Summary: ${expectedDescription}`);
+    });
+  });
+
+  describe('Link previews', () => {
+    /** The content of the first <meta> whose `attr` equals `value`. */
+    function metaContent(html: string, attr: string, value: string): string | undefined {
+      const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
+        if ('attrs' in node && node.tagName === 'meta' && node.attrs.some((a) => a.name === attr && a.value === value)) {
+          return node.attrs.find((a) => a.name === 'content')?.value;
+        }
+        if (!('childNodes' in node)) return undefined;
+        for (const child of node.childNodes) {
+          const found = walk(child);
+          if (found !== undefined) return found;
+        }
+        return undefined;
+      };
+      return walk(parse(html));
+    }
+
+    /** The text of the page's <title>. */
+    function titleText(html: string): string | undefined {
+      const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
+        if ('tagName' in node && node.tagName === 'title') {
+          return node.childNodes.map((c) => ('value' in c ? c.value : '')).join('');
+        }
+        if (!('childNodes' in node)) return undefined;
+        for (const child of node.childNodes) {
+          const found = walk(child);
+          if (found !== undefined) return found;
+        }
+        return undefined;
+      };
+      return walk(parse(html));
+    }
+
+    it.each([
+      ['index.html', 'Roni Helppi', 'Roni Helppi'],
+      ['about/index.html', 'About', 'About | Roni Helppi'],
+      ['contact/index.html', 'Contact', 'Contact | Roni Helppi'],
+      ['writing/index.html', 'Writing', 'Writing | Roni Helppi'],
+      ['projects/index.html', 'Projects', 'Projects | Roni Helppi'],
+      ['lab/index.html', 'Lab', 'Lab | Roni Helppi'],
+      ['404.html', 'Page Not Found', 'Page Not Found | Roni Helppi'],
+      ['projects/vuoro/index.html', 'Vuoro', 'Vuoro | Roni Helppi'],
+      ['lab/sliding-tabs/index.html', 'Sliding tabs', 'Sliding tabs | Roni Helppi'],
+      [
+        'writing/a-practical-guide-to-writing-your-own-obsidian-skills/index.html',
+        'A practical guide to writing your own Obsidian skills',
+        'A practical guide to writing your own Obsidian skills | Roni Helppi',
+      ],
+    ])('%s is shared as the page name alone and titled with the site name after it', async (file, shared, tab) => {
+      const html = await readFile(join(distPath, file), 'utf-8');
+      expect(metaContent(html, 'property', 'og:title')).toBe(shared);
+      expect(metaContent(html, 'name', 'twitter:title')).toBe(shared);
+      expect(metaContent(html, 'property', 'og:site_name')).toBe('Roni Helppi');
+      expect(titleText(html)).toBe(tab);
+    });
+
+    it.each(['writing', 'projects', 'lab'])('every %s page points og:image at its own generated card', async (section) => {
+      const sectionPath = join(distPath, section);
+      const entries = await readdir(sectionPath, { withFileTypes: true });
+      const slugs = entries.filter((e) => e.isDirectory()).map((e) => e.name);
+      expect(slugs.length).toBeGreaterThan(0);
+      for (const slug of slugs) {
+        const html = await readFile(join(sectionPath, slug, 'index.html'), 'utf-8');
+        const expected = `https://ronihelppi.com/og/${section}/${slug}.png`;
+        expect(metaContent(html, 'property', 'og:image')).toBe(expected);
+        expect(metaContent(html, 'name', 'twitter:image')).toBe(expected);
+        expect(metaContent(html, 'name', 'twitter:card')).toBe('summary_large_image');
+        expect(metaContent(html, 'property', 'og:image:width')).toBe(String(OG_SIZE.width));
+        expect(metaContent(html, 'property', 'og:image:height')).toBe(String(OG_SIZE.height));
+        const meta = await sharp(join(distPath, 'og', section, `${slug}.png`)).metadata();
+        expect(meta.format).toBe('png');
+        expect({ width: meta.width, height: meta.height }).toEqual(OG_SIZE);
+      }
     });
   });
 
