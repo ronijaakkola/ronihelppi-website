@@ -73,7 +73,7 @@ npm run check
         ├── about.spec.ts                     # About page E2E tests
         ├── writing.spec.ts                    # Writing pages E2E tests (incl. Copy post binds once per page, copy button motion)
         ├── logo.spec.ts                      # Header logo: mark and name, same look on every page, drawing on hover and focus, intro on a full load only, reduced motion, phone
-        ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, status bar tint strip on touch screens
+        ├── navigation.spec.ts                # Current-section nav pill, back links, nav shrink and screen edges on scroll, a link followed mid-scroll opening the new page at its top, status bar tint strip on touch screens
         ├── contact-dialog.spec.ts            # Contact dialog: button, C key, scrim click, bottom sheet on phones and its drag handle
         ├── projects.spec.ts                   # Project pages E2E tests
         ├── lab.spec.ts                       # Lab list, demo pages, markdown write-up, preview video, preview→demo handoff, stage capture mode, React waiting for the poster, demo code fetched on hover/focus, DialKit absence, demo titles keeping words whole on narrow phones (a word longer than the line still breaks), expanding search demo and its phone layout (portrait stage, 16px text, keyboard put away on search, 16px input on every touch screen), icon tabs demo, product options demo (motion by pointer but not by key, presses through the highlight, one number read out, fits every stage size)
@@ -98,13 +98,13 @@ npm run check
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 
-### E2E Tests (304 tests)
+### E2E Tests (305 tests)
 - **Home Page** (23 tests): Navigation, content display, the hero pills (three different pictures, one swaps at a time, the first soon after load, none under reduced motion), the Selected work row (new order per visit, projects kept apart), the Lab card's tabs keeping each label on one line on 320–375px phones, current-section marking
 - **About Page** (12 tests): Content sections, responsive table layout
 - **Post Pages** (16 tests): Post rendering, dates, markdown, back navigation, the copy buttons' swap to "Copied" (icon morph, label from above, fade only under reduced motion, a second click restarts the two seconds)
 - **Project Pages** (15 tests): Project rendering, images, tags, team info
 - **404 Page** (9 tests): Error page display and navigation
-- **Navigation** (4 tests): Current-section pill across pages, back links, nav shrink on scroll, the solid strip iOS Safari reads to colour the status bar area
+- **Navigation** (5 tests): Current-section pill across pages, back links, nav shrink on scroll, a link followed mid-scroll opening the new page at its top with the nav shown, the solid strip iOS Safari reads to colour the status bar area
 - **Logo** (7 tests): The mark on its tile beside the name, the same look on home and elsewhere, the h drawn on hover and keyboard focus, the intro on a full page load but not on in-site navigation, reduced motion, the mark standing in for the name on phones
 - **Contact dialog** (16 tests): Opening from the button, About's Contact me button, the C key and the mobile menu; closing and focus return; the exit animation on the close button and the scrim (none on Escape or under reduced motion); the phone sheet's drag handle (drag or flick down to close, by mouse and by touch; a short drag settles back)
 - **Accessibility** (8 tests): WCAG compliance via axe-core on all pages
@@ -164,6 +164,7 @@ This ensures type errors and unit test failures are caught before commits.
 - **Measure motion in headless Playwright.** A background Chrome tab is hidden, so transitions finish instantly there.
 - **Roughness reported from a phone.** Before tuning anything, measure the gaps between animation frames on that phone, with a plain CSS-animated box as the control. The product options highlight got three fixes before its frames were measured: the phone drew the plain box at 24 fps too, while the simulator and Mac showed 60.
 - **Client-side navigation and page scripts.** After clicking a link, the router updates the URL before the new page's scripts run on `astro:page-load`. A test that exercises page scripts right after navigating waits for `html:not(.is-navigating)` first (BaseLayout drops the class in the same dispatch), as `heading-rail.spec.ts` does.
+- **Smooth scroll across a navigation.** `html` scrolls smoothly, and Playwright's own scroll into view before a click starts a smooth scroll too. A click that lands mid-scroll used to carry the scroll into the next page (BaseLayout now stops it on `astro:before-preparation`). Locally the page is fetched before the scroll ends, so it hid in a full run and showed up only in CI. To reproduce, start a smooth scroll and follow a link before it ends, as `navigation.spec.ts` does.
 - **The home page's project row moves.** Playwright won't click an element that never settles. Hover `.project-marquee` first (pointing at it stops the row), or start from the projects grid.
 - **Sandboxes without outside network.** The theme test that expects no console errors fails where the analytics host (`gc.zgo.at`) is blocked, on master too. Check the error is `ERR_TUNNEL_CONNECTION_FAILED` before chasing it.
 - **Server-only modules in page scripts.** `npm run check` passes when a page `<script>` imports a value from a module that uses `node:fs` or `astro:assets` (`src/utils/hero-pictures.ts`); it only fails in the browser console. Import types from such a module, and keep values a script shares with the server in a plain module (`src/utils/hero-swap.ts`).

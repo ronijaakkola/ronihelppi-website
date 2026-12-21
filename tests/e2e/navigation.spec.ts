@@ -239,6 +239,40 @@ test('page navigations are a plain fade: besides the page, only the header has i
   expect(await named()).toEqual(['root', 'header']);
 });
 
+test('a link followed mid-scroll opens the new page at its top, with the nav shown', async ({ page }) => {
+  // Served at once, as from the prefetch cache: the swap then lands while the
+  // old page's smooth scroll is still running
+  const post = await page.request.get('/writing/a-practical-guide-to-writing-your-own-obsidian-skills');
+  const body = await post.text();
+  await page.route('**/writing/**', (route) => route.fulfill({ body, contentType: 'text/html' }));
+
+  await page.goto('/');
+  await page.evaluate(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    return new Promise<void>((resolve) => setTimeout(() => {
+      document.querySelector<HTMLAnchorElement>('a[href^="/writing/"]')!.click();
+      resolve();
+    }, 150));
+  });
+  await page.waitForURL(/\/writing\/.+/);
+  await page.locator('html:not(.is-navigating)').waitFor({ state: 'attached' });
+
+  // The furthest the new page scrolls over the next 40 frames
+  const furthest = await page.evaluate(() => new Promise<number>((resolve) => {
+    let max = 0;
+    let frames = 0;
+    const read = () => {
+      max = Math.max(max, window.scrollY);
+      if (++frames < 40) requestAnimationFrame(read);
+      else resolve(max);
+    };
+    read();
+  }));
+  expect(furthest).toBe(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-nav-hidden', '');
+  await expect(page.locator('.logo')).toBeInViewport();
+});
+
 // iOS 26 Safari fills the area under its floating toolbar with the colour of
 // any fixed element at the bottom edge, which turns the glass bar into a solid
 // band. Touch screens get no bottom fade, so the page runs under the toolbar.
