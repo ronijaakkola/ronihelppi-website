@@ -7,18 +7,18 @@
 // recording at --width 480 (a ~440px stage) shows the demo at the size it has
 // on the card; pair it with --dpr 4 to keep the clip sharp.
 //
-// Each step is "<button text>@<seconds>": the first button in the stage whose
-// text matches is clicked at that time. Append "~<seconds>" to hold the press
+// Each step is "<button text>@<seconds>": the first button or label in the stage
+// whose text matches is clicked at that time. Append "~<seconds>" to hold the press
 // that long instead of clicking (e.g. "Press me@0.6~0.25"), so whileTap-style
 // press animations have time to play. Two prefixes cover other input:
 // "type:<text>@<s>" fills the stage's search box with <text> and presses Enter,
 // "hover:<text>@<s>" moves the pointer onto the first button containing <text>,
 // "key:<Key>@<s>" presses a key (Playwright names, e.g. ArrowDown, Enter).
 // The page's requestAnimationFrame and performance.now are replaced with a
-// manual clock, so Motion advances exactly one frame per screenshot no matter
-// how slow the capture is. Pass --timers to also drive setTimeout from that
-// clock, for demos that simulate latency with a timer. Frames are stitched with
-// ffmpeg and then handed to lab-preview.mjs for the final assets.
+// manual clock that CSS transitions and Motion both follow, so everything
+// advances exactly one frame per screenshot no matter how slow the capture is.
+// Pass --timers to also drive setTimeout from that clock, for demos that
+// simulate latency with a timer. Frames are stitched with ffmpeg and then handed to lab-preview.mjs for the final assets.
 //
 // A demo with `phoneAspectRatio` in its meta also needs the poster of its phone
 // layout: `npm run lab:record -- <slug> --phone-poster` screenshots the idle
@@ -83,7 +83,9 @@ const page = await browser.newPage({ viewport: { width, height: 900 }, deviceSca
 // picks up the mocked requestAnimationFrame at import time.
 await page.addInitScript(() => {
   // Motion hands opacity and filter to the browser's own animations, which run
-  // on the wall clock. Without `animate` it runs them on the frame loop too.
+  // on the wall clock, with a start time from the mocked clock that the browser
+  // reads as long past, so they end at once. Without `animate` it runs them on
+  // the frame loop too.
   delete Element.prototype.animate;
   let now = 0;
   const queue = [];
@@ -98,6 +100,22 @@ await page.addInitScript(() => {
     const cbs = queue.splice(0);
     for (const cb of cbs) cb(now);
   };
+  // Takes over each CSS transition or animation as it appears: its first frame
+  // shows the start, and every later one moves it on by a frame.
+  const held = new WeakSet();
+  window.__stepAnimations = (ms) => {
+    for (const animation of document.getAnimations()) {
+      if (!held.has(animation)) {
+        held.add(animation);
+        animation.pause();
+        animation.currentTime = 0;
+        continue;
+      }
+      const time = animation.currentTime + ms;
+      if (time >= animation.effect.getComputedTiming().endTime) animation.finish();
+      else animation.currentTime = time;
+    }
+  };
 });
 
 await page.goto(`${base}/lab/${slug}`);
@@ -106,7 +124,14 @@ await stage.waitFor();
 // The shell's hairline and rounded corners paint over the stage's box, and the
 // Lab list draws its own frame around the clip: a second border a pixel inside
 // the first. Capture mode makes the shell a bare rectangle.
-await page.locator(SHELL).evaluate((el, attribute) => el.setAttribute(attribute, ''), CAPTURE_ATTRIBUTE);
+// Pinned to the window's corner, above the page: in its place a tall stage reaches
+// under the fade along the screen's bottom edge, and one that starts on a half
+// pixel takes a sliver of the page into the clip.
+await page.locator(SHELL).evaluate((el, attribute) => {
+  const { width, height } = el.getBoundingClientRect();
+  el.setAttribute(attribute, '');
+  Object.assign(el.style, { position: 'fixed', inset: '0 auto auto 0', zIndex: '9999', width: `${Math.round(width)}px`, height: `${Math.round(height)}px` });
+}, CAPTURE_ATTRIBUTE);
 // Let the lazy demo chunk and fonts arrive (real time, unaffected by the clock).
 // Poll on a timer: Playwright's default rAF polling would never fire here.
 await page.waitForFunction(() => document.fonts.status === 'loaded', null, { polling: 100 });
@@ -181,7 +206,7 @@ for (let i = 0; i < total; i++) {
       await stage.locator('button', { hasText: step.text.slice(6) }).first().hover();
       continue;
     }
-    const button = stage.locator('button', { hasText: step.text }).first();
+    const button = stage.locator('button, label', { hasText: step.text }).first();
     if (step.hold > 0) {
       const b = await button.boundingBox();
       await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
@@ -192,6 +217,8 @@ for (let i = 0; i < total; i++) {
     }
   }
   await page.evaluate((ms) => window.__step(ms), frameMs);
+  // A call of its own, so React has committed what the frame changed
+  await page.evaluate((ms) => window.__stepAnimations(ms), frameMs);
   await stage.screenshot({ path: join(framesDir, `frame_${String(i).padStart(5, '0')}.png`) });
   if (i % fps === 0) process.stdout.write(`\r${t.toFixed(0)}s / ${duration}s`);
 }

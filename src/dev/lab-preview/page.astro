@@ -1,0 +1,48 @@
+---
+// Dev-only page (see ./integration.ts): a Lab demo in the same shell as
+// pages/lab/[slug].astro, without the poster, so unpublished demos can be seen.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LabStage from '../../lab/LabStage';
+import { labSlugs } from '../../lab';
+import { labMetaSchema, type LabMetaInput } from '../../lab/schema';
+
+export function getStaticPaths() {
+  return labSlugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const metas = import.meta.glob<{ default: LabMetaInput }>('../../lab/*/meta.ts', { eager: true });
+const meta = labMetaSchema.parse(metas[`../../lab/${slug}/meta.ts`].default);
+---
+
+<BaseLayout title={`${meta.title} (dev)`}>
+  <main id="main-content" class="main">
+    <div class="layout">
+      <h1 class="page-title">{meta.title}</h1>
+      <div class="lab-shell card-frame" style={`--lab-ratio: ${meta.aspectRatio}${meta.phoneAspectRatio ? `; --lab-ratio-phone: ${meta.phoneAspectRatio}` : ''}`} data-lab-shell>
+        <LabStage client:only="react" slug={slug} />
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .main {
+    padding-top: 40px;
+  }
+
+  .lab-shell {
+    width: 100%;
+    margin-top: 32px;
+    aspect-ratio: var(--lab-ratio);
+    border-radius: var(--radius-card);
+    background: #1f1f1f;
+  }
+
+  @media (max-width: 600px) {
+    .lab-shell {
+      aspect-ratio: var(--lab-ratio-phone, var(--lab-ratio));
+      border-radius: 24px;
+    }
+  }
+</style>

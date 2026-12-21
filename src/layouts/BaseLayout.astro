@@ -167,6 +167,10 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
         // (history back/forward) stays instant.
         document.addEventListener('astro:before-preparation', function () {
           document.documentElement.classList.add('is-navigating');
+          // Stop a smooth scroll still under way. Left running, it carries on
+          // in the new page after the swap: the page opens part way down with
+          // the nav slid away. Stopping it later, at the swap, is too late.
+          window.scrollTo({ left: window.scrollX, top: window.scrollY, behavior: 'instant' });
         });
         document.addEventListener('astro:page-load', function () {
           document.documentElement.classList.remove('is-navigating');

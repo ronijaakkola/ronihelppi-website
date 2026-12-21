@@ -1,0 +1,72 @@
+/* Face tones are set by hand for the dark stage so tops stay lightest. */
+.iso {
+  --base-top: #3d3d3d;
+  --base-left: #323232;
+  --base-right: #292929;
+  --base-edge: #909090;
+  --iso-accent: #86e57f;
+  --iso-top: var(--base-top);
+  --iso-left: var(--base-left);
+  --iso-right: var(--base-right);
+  --iso-edge: var(--base-edge);
+  --iso-etch: #626262;
+  display: block;
+  flex: none;
+  /* A stage smaller than the drawing scales it down */
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+  overflow: visible;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.accent {
+  --iso-top: color-mix(in oklab, var(--base-top), var(--iso-accent) 10%);
+  --iso-left: color-mix(in oklab, var(--base-left), var(--iso-accent) 16%);
+  --iso-right: color-mix(in oklab, var(--base-right), var(--iso-accent) 24%);
+  --iso-edge: var(--iso-accent);
+  --iso-etch: color-mix(in oklab, var(--base-left), var(--iso-accent) 60%);
+}
+
+.iso path {
+  transition: fill 300ms ease, stroke 300ms ease;
+}
+
+.top {
+  fill: var(--iso-top);
+  stroke: var(--iso-edge);
+}
+
+.left {
+  fill: var(--iso-left);
+}
+
+.right {
+  fill: var(--iso-right);
+}
+
+.edges {
+  fill: none;
+  stroke: var(--iso-edge);
+}
+
+/* Flat detail: recessed, so it takes the darker face tone */
+.flat {
+  fill: var(--iso-right);
+  stroke: var(--iso-edge);
+}
+
+.etch {
+  fill: none;
+  stroke: var(--iso-etch);
+}
+
+:global([data-instant]) .iso path {
+  transition: none;
+}
+
+.light {
+  fill: var(--iso-edge);
+}

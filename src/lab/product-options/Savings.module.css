@@ -1,0 +1,13 @@
+.savings {
+  height: 1lh;
+  margin: 0;
+  color: #86e57f;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.text {
+  display: inline-block;
+}

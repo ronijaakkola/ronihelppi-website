@@ -28,7 +28,7 @@ Small React prototypes shown at `/lab`. Each demo is one folder here.
 2. Render the preview. Build and start the preview server
    (`npm run build && npm run preview`), then:
    `npm run lab:record -- <slug> "Balances@0.5,Billing@1.3" --duration 4`
-   Steps are `<button text>@<seconds>`; add `~<seconds>` to hold a press
+   Steps are `<button or label text>@<seconds>`; add `~<seconds>` to hold a press
    (`"Press me@0.5~0.3"`), `type:<text>@<s>` to fill the stage's search box
    and press Enter, `hover:<text>@<s>` to hover a button, `key:<Key>@<s>` to
    press a key (e.g. `key:ArrowDown`). Demos that fake
@@ -40,9 +40,10 @@ Small React prototypes shown at `/lab`. Each demo is one folder here.
    `npm run lab:preview -- <slug> recording.mov`.
    Keep the exact command in the list below so the clip can be re-rendered
    after a visual change without guessing the timings.
-3. If the demo is too small to use on a phone, give it a phone layout (see
+3. To see it before it is published, open `/dev/lab/<slug>` on the dev server.
+4. If the demo is too small to use on a phone, give it a phone layout (see
    "Phone layout" below).
-4. Set `published: true`. Unpublished demos are excluded from every page.
+5. Set `published: true`. Unpublished demos are excluded from every page.
 
 `npm test` (`completeness.test.ts`) fails when a `meta.ts` has no `index.tsx`, or
 a published demo is missing `preview.mp4` or `poster.webp`, naming the slug and
@@ -50,12 +51,12 @@ the missing file. `npm run test:build` also fails when `post` names a writing
 entry that was not built. The preview paths come from `preview-assets.mjs`;
 the pages, scripts and tests all read them from there.
 
-Animations: `motion/react` for anything `lab:record` captures. The recorder
-only steps `requestAnimationFrame`, so CSS transitions run on the wall clock and
-finish in a couple of frames of the clip. Motion would also run `opacity` and
-`filter` as browser animations on the wall clock, so the recorder deletes
-`Element.prototype.animate` and Motion falls back to the frame loop. Each demo
-is its own lazy chunk, so Motion is only downloaded by demos that import it.
+Animations: `motion/react`, or CSS transitions for simple colour and opacity
+changes. `lab:record` steps `requestAnimationFrame` and CSS transitions, so both
+record at their real speed; `setTimeout` needs `--timers`. Motion would also run
+`opacity` and `filter` as browser animations on the wall clock, so the recorder
+deletes `Element.prototype.animate` and Motion falls back to the frame loop. Each
+demo is its own lazy chunk, so Motion is only downloaded by demos that import it.
 
 Keep a `whileHover` prop on an element for as long as it is mounted. When the prop
 goes to `undefined` while the pointer is over the element (a tab that becomes
@@ -108,5 +109,37 @@ light ring there means the frame was baked into the media.
 - `npm run lab:record -- sliding-tabs "Albums@0.4,Places@1.2,Photos@2.0,People@2.8,Albums@3.6,Places@4.4,Photos@5.2" --duration 6.6 --width 480 --dpr 4`
 - `npm run lab:record -- icon-tabs "Calendar@0.5,Notes@1.3,Photos@2.1,Music@2.9,Inbox@3.7" --duration 4.6 --width 480 --dpr 4`
 - `npm run lab:record -- expanding-search "type:berry@0.5,key:ArrowDown@2.0,key:ArrowDown@2.4,key:ArrowDown@2.8,key:ArrowDown@3.1,key:ArrowUp@3.7,key:ArrowUp@4.1,key:Enter@4.6" --duration 5.4 --timers --width 480 --dpr 4`
+- `npm run lab:record -- expanding-search --phone-poster`
 - `npm run lab:record -- detaching-accordion "Where to stay@0.5,Coming back@1.7,Coming back@2.9,Getting there@3.7,Getting there@4.9" --duration 5.8 --width 480 --dpr 4`
 - `npm run lab:record -- listening-pill "Dictate@0.5,Dictate@4.3" --duration 5.6 --timers --width 480 --dpr 4`
+- `npm run lab:record -- product-options "Cooled@1.2,Drive@2.0,Geared@2.8,+@3.6,+@4.0,+@4.4,−@5.2,−@5.5,−@5.8,Standard@6.5" --duration 7.4 --width 1200 --dpr 2`
+- `npm run lab:record -- product-options --phone-poster`
+
+## Writing a description
+
+`meta.description` stays a one-liner: it is the list-page blurb and the SEO
+meta description. For anything longer, add `src/lab/<slug>/description.md`.
+When the file exists the page renders it beneath the stage inside the same
+`.prose-content` styles the writing posts use; when it is absent nothing changes.
+
+The file goes through the same markdown pipeline as `content/posts`, so
+headings (with anchor links), paragraphs, fenced code blocks with a language
+tag, external links (opening in a new tab) and `![[file|Caption|WxH]]` embeds all
+behave as in a post. Write body copy only, no frontmatter and no top-level `# title`
+(the page already has one). A couple of plain paragraphs is fine; if you do add
+sections, start them at `##`.
+
+Caveats:
+- Image embeds resolve relative to the markdown file, so a `![[still.jpg]]`
+  must live in `src/lab/images/` (not `content/images/`). Videos are served
+  from `/images/`, so `.mp4` embeds still go in `content/images/` with a poster.
+- `[toc]` works but is usually overkill here; the heading rail from posts is not
+  rendered on demo pages.
+- The "Copy post" button, read time and `.md` mirror are post-only features.
+
+## Tuning with DialKit
+
+Import `useDialKit` from `dialkit` inside a demo; the panel appears in `astro dev`
+only. Production builds alias `dialkit` to `dialkit-stub.ts`, which returns each
+control's default, so the defaults in code are what ships. Copy tuned values
+back into the config by hand.
