@@ -483,7 +483,7 @@ describe('Build Output Validation', () => {
     });
   });
 
-  describe('Social thumbnails', () => {
+  describe('Link previews', () => {
     /** The content of the first <meta> whose `attr` equals `value`. */
     function metaContent(html: string, attr: string, value: string): string | undefined {
       const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
@@ -499,6 +499,45 @@ describe('Build Output Validation', () => {
       };
       return walk(parse(html));
     }
+
+    /** The text of the page's <title>. */
+    function titleText(html: string): string | undefined {
+      const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
+        if ('tagName' in node && node.tagName === 'title') {
+          return node.childNodes.map((c) => ('value' in c ? c.value : '')).join('');
+        }
+        if (!('childNodes' in node)) return undefined;
+        for (const child of node.childNodes) {
+          const found = walk(child);
+          if (found !== undefined) return found;
+        }
+        return undefined;
+      };
+      return walk(parse(html));
+    }
+
+    it.each([
+      ['index.html', 'Roni Helppi', 'Roni Helppi'],
+      ['about/index.html', 'About', 'About | Roni Helppi'],
+      ['contact/index.html', 'Contact', 'Contact | Roni Helppi'],
+      ['writing/index.html', 'Writing', 'Writing | Roni Helppi'],
+      ['projects/index.html', 'Projects', 'Projects | Roni Helppi'],
+      ['lab/index.html', 'Lab', 'Lab | Roni Helppi'],
+      ['404.html', 'Page Not Found', 'Page Not Found | Roni Helppi'],
+      ['projects/vuoro/index.html', 'Vuoro', 'Vuoro | Roni Helppi'],
+      ['lab/sliding-tabs/index.html', 'Sliding tabs', 'Sliding tabs | Roni Helppi'],
+      [
+        'writing/a-practical-guide-to-writing-your-own-obsidian-skills/index.html',
+        'A practical guide to writing your own Obsidian skills',
+        'A practical guide to writing your own Obsidian skills | Roni Helppi',
+      ],
+    ])('%s is shared as the page name alone and titled with the site name after it', async (file, shared, tab) => {
+      const html = await readFile(join(distPath, file), 'utf-8');
+      expect(metaContent(html, 'property', 'og:title')).toBe(shared);
+      expect(metaContent(html, 'name', 'twitter:title')).toBe(shared);
+      expect(metaContent(html, 'property', 'og:site_name')).toBe('Roni Helppi');
+      expect(titleText(html)).toBe(tab);
+    });
 
     it.each(['writing', 'projects', 'lab'])('every %s page points og:image at its own generated card', async (section) => {
       const sectionPath = join(distPath, section);

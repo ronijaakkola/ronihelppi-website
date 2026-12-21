@@ -60,6 +60,7 @@ npm run check
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
 │   │   ├── title.test.ts                     # Title extraction tests
+│   │   ├── page-title.test.ts                # Browser title: page name, then the site name; home is the site name alone
 │   │   ├── hero-swap.test.ts                 # Hero pill swap: which pill changes next, and to which picture
 │   │   ├── showcase.test.ts                  # Selected work row: curated pictures only, orders that keep a project's pictures apart
 │   │   └── page-lifecycle.test.ts            # onPage: once per page, teardown before next
@@ -89,19 +90,20 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (235 tests)
+### Unit Tests (237 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
 - **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
 - **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
 - **Social thumbnails** (7 tests): the card is a 1200×630 PNG, draws the title and the section, steps the title size down for long titles and keeps its padding clear
 
-### Build Validation Tests (42 tests)
+### Build Validation Tests (52 tests)
 - HTML structure and file generation
 - Dynamic route generation for posts, projects and Lab demos (including that a demo's `post` names a built post)
 - Image path validation
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
+- Titles: each kind of page is shared under its own name (`og:title`, `twitter:title`) and titled `<name> | Roni Helppi` in the browser
 - Social thumbnails: every post, project and Lab demo page names its own generated card in `og:image` and `twitter:image`, and that PNG was built at 1200×630
 
 ### E2E Tests (305 tests)

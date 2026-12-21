@@ -16,3 +16,17 @@ Nothing needs doing for new content. The build writes `dist/og/<section>/<slug>.
 Edit `card.ts`, run `npm run dev` and open `/og/writing/<slug>.png`. Satori supports flexbox and a subset of CSS; a `div` with more than one child needs `display: flex`.
 
 Link previews are cached by the sites that show them, often for days. After a design change, an already shared link keeps its old image until that cache expires.
+
+## Titles
+
+A page has one name and it is shown two ways. Pages pass only the name to `BaseLayout`.
+
+| Page | Name | In a link preview | In the browser tab |
+|---|---|---|---|
+| Home | Roni Helppi | Roni Helppi | Roni Helppi |
+| About, Contact, Writing, Projects, Lab | the section | About | About \| Roni Helppi |
+| Post | the post's title | the title | the title \| Roni Helppi |
+| Project | the project's name | Vuoro | Vuoro \| Roni Helppi |
+| Lab demo | the demo's title | Sliding tabs | Sliding tabs \| Roni Helppi |
+
+Link previews print the site name themselves, from `og:site_name`, so the shared title leaves it out. The browser title adds it with `documentTitle` (`src/utils/page-title.ts`).

@@ -4,8 +4,10 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Lightbox from '../components/Lightbox.astro';
 import ContactDialog from '../components/ContactDialog.astro';
+import { SITE_NAME, documentTitle } from '../utils/page-title';
 
 interface Props {
+  /** The page's own name, without the site name: "About", a post's title. */
   title: string;
   description?: string;
   image?: string;
@@ -18,7 +20,6 @@ interface Props {
   mdPath?: string;
 }
 
-const SITE_NAME = 'Roni Helppi';
 const DEFAULT_DESCRIPTION = 'Senior designer & engineer at Reaktor, speaking all sides of digital. Portfolio and writings on design, technology, and creative work.';
 
 const {
@@ -241,7 +242,7 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
     <link rel="preload" href="/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/allo-500-rond40-latin.woff2" as="font" type="font/woff2" crossorigin />
 
-    <title>{title}</title>
+    <title>{documentTitle(title)}</title>
 
     <!-- Structured Data -->
     {allSchemas.map((schema) => (
