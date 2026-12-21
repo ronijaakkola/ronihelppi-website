@@ -1,0 +1,49 @@
+.root {
+  margin-top: 16px;
+}
+
+/* Dark in both themes, like a Lab stage */
+.card {
+  --ink: #f5f4f0;
+  --quiet: #a3a3a3;
+  --line: rgba(255, 255, 255, 0.14);
+  --accent: #86e57f;
+  border-radius: 24px;
+  background: #1f1f1f;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  padding: 8px 0;
+  /* A drawing the camera has moved in on is cut off at the stage, not at its own frame */
+  overflow: hidden;
+  cursor: grab;
+  /* A sideways drag turns the motor; an upright one still scrolls the page */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+/* The drawing's own box */
+.frame {
+  position: relative;
+}
+
+.iso {
+  display: block;
+  overflow: visible;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav {
+  padding: 8px 0 20px;
+}
