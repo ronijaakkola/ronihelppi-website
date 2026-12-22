@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap');
-
 /* The row's padding and the gap between tabs are both 4px; IconTabs.tsx works
    out the tab widths and the pill from the same number (GAP). */
 .row {

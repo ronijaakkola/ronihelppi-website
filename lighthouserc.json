@@ -9,7 +9,10 @@
         "http://localhost:4321/about",
         "http://localhost:4321/writing",
         "http://localhost:4321/projects",
-        "http://localhost:4321/lab"
+        "http://localhost:4321/lab",
+        "http://localhost:4321/projects/resokill",
+        "http://localhost:4321/writing/every-monday-my-agent-ships-me-a-magazine",
+        "http://localhost:4321/lab/product-options"
       ],
       "numberOfRuns": 3
     },

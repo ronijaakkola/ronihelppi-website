@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
-
 /* Type scales with the stage, but a row never drops under the 44px tap
    target, so the row and body heights are variables the frame can add up.
    Whole pixels, and even for a row, so that borders and centred text all round

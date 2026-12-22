@@ -56,6 +56,7 @@ npm run check
 │   ├── utils/
 │   │   ├── remark-obsidian-images.test.ts    # Remark plugin tests
 │   │   ├── rehype-table-scroll.test.ts       # Tables get a scroll wrapper
+│   │   ├── rehype-article-images.test.ts     # Markdown pictures get the article widths and sizes
 │   │   ├── content-slugs.test.ts             # Filenames that would share one slug
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
@@ -90,17 +91,20 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (237 tests)
+### Unit Tests (240 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
+- **Article images** (3 tests): markdown pictures that Astro processes get widths and sizes, others are left alone
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
 - **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
 - **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
 - **Social thumbnails** (7 tests): the card is a 1200×630 PNG, draws the title and the section, steps the title size down for long titles and keeps its padding clear
 
-### Build Validation Tests (57 tests)
+### Build Validation Tests (60 tests)
 - HTML structure and file generation
 - Dynamic route generation for posts, projects and Lab demos (including that a demo's `post` names a built post)
 - Image path validation
+- Image sizes: every picture in a post or project comes in several widths, and no `sizes` attribute uses a CSS variable (browsers drop it)
+- No page or stylesheet loads a font from Google
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 - Titles: each kind of page is shared under its own name (`og:title`, `twitter:title`) and titled `<name> | Roni Helppi` in the browser
@@ -149,6 +153,8 @@ Lighthouse CI now runs during PR validation instead of deploy-time verification:
 - **Accessibility**: 100/100
 - **Best Practices**: 100/100
 - **SEO**: 100/100
+
+It audits the five main pages plus one project, one post and one Lab demo, because those templates load different images and scripts.
 
 Configuration is in `lighthouserc.json`. Assert category scores only; the `lighthouse:recommended` preset adds strict per-audit assertions that fail on CI variance.
 
