@@ -12,6 +12,7 @@ import { rehypeHeadingLinks } from './src/utils/rehype-heading-links';
 import { rehypeTableScroll } from './src/utils/rehype-table-scroll';
 import { remarkCodeTitle } from './src/utils/remark-code-title';
 import { remarkToc } from './src/utils/remark-toc';
+import { lastmodOf } from './src/utils/sitemap-lastmod';
 import { fileURLToPath } from 'node:url';
 import { heroPicturesTool } from './src/dev/hero-pictures/integration';
 import { labPreviewTool } from './src/dev/lab-preview/integration';
@@ -38,7 +39,13 @@ export default defineConfig({
   },
   integrations: [
     // Hidden pages, /hidden itself included, are reached by their address only
-    sitemap({ filter: (page) => !page.includes('/hidden/') }),
+    sitemap({
+      filter: (page) => !page.includes('/hidden/'),
+      serialize: (item) => ({
+        ...item,
+        lastmod: lastmodOf(fileURLToPath(new URL('./dist/', import.meta.url)), new URL(item.url).pathname),
+      }),
+    }),
     react(),
     heroPicturesTool(),
     labPreviewTool(),

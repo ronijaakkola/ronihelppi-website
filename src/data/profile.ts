@@ -4,7 +4,7 @@
 
 // Short summary line (the llms.txt blockquote / site tagline).
 export const tagline =
-  'Senior designer & engineer at Reaktor. Personal website with writing and project case studies.';
+  'Senior designer & engineer at Reaktor. Personal website with writing, projects, and interaction prototypes.';
 
 export const bio =
   'Roni Helppi is a Senior Product Designer at Reaktor, working across design and engineering. Previously at Gofore, Leadin, and Atostek. Interests include AI, generative tools, game development, and the intersection of design and code.';

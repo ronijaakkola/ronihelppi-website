@@ -4,6 +4,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Lightbox from '../components/Lightbox.astro';
 import ContactDialog from '../components/ContactDialog.astro';
+import { OG_DEFAULT_PATH, OG_SIZE } from '../og/path';
 import { SITE_NAME, documentTitle } from '../utils/page-title';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
   imageSize?: { width: number; height: number };
   type?: 'website' | 'article';
   publishedTime?: string;
+  modifiedTime?: string;
   schemas?: Record<string, unknown>[];
   /** Site-root-relative path to a plain-markdown twin of this page, if any. */
   mdPath?: string;
@@ -29,10 +31,11 @@ const DEFAULT_DESCRIPTION = 'Senior designer & engineer at Reaktor, speaking all
 const {
   title,
   description = DEFAULT_DESCRIPTION,
-  image,
-  imageSize,
+  image = OG_DEFAULT_PATH,
+  imageSize = image === OG_DEFAULT_PATH ? OG_SIZE : undefined,
   type = 'website',
   publishedTime,
+  modifiedTime,
   schemas = [],
   mdPath,
   noindex = false,
@@ -40,16 +43,18 @@ const {
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(image || '/og-default.png', Astro.site).href;
+const ogImage = new URL(image, Astro.site).href;
 
-// Auto-generate BreadcrumbList from URL path
+// Auto-generate BreadcrumbList from URL path. The page itself goes by its title;
+// a slug has lost the title's capitals and punctuation.
 const pathSegments = Astro.url.pathname.split('/').filter(Boolean);
 const breadcrumbItems = [
   { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.href }
 ];
 pathSegments.forEach((segment, i) => {
   const url = new URL(pathSegments.slice(0, i + 1).join('/') + '/', Astro.site);
-  const name = segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
+  const isPage = i === pathSegments.length - 1;
+  const name = isPage ? title : segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
   breadcrumbItems.push({
     '@type': 'ListItem',
     position: i + 2,
@@ -58,7 +63,7 @@ pathSegments.forEach((segment, i) => {
   });
 });
 
-const breadcrumbSchema = pathSegments.length > 0 ? {
+const breadcrumbSchema = pathSegments.length > 0 && !noindex ? {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: breadcrumbItems,
@@ -220,7 +225,7 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
     <link rel="alternate" type="text/plain" title="LLM content" href="/llms.txt" />
     {mdPath && <link rel="alternate" type="text/markdown" title="Markdown source" href={mdPath} />}
     <link rel="canonical" href={canonicalURL} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
     <meta name="description" content={description} />
     <meta name="author" content="Roni Helppi" />
 
@@ -234,11 +239,13 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
     <meta property="og:image" content={ogImage} />
     {imageSize && <meta property="og:image:width" content={String(imageSize.width)} />}
     {imageSize && <meta property="og:image:height" content={String(imageSize.height)} />}
+    <meta property="og:image:alt" content={title} />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
-    {type === 'article' && <meta property="article:author" content="https://ronihelppi.com/about" />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {type === 'article' && <meta property="article:author" content="https://ronihelppi.com/about/" />}
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@Nashtanir" />
     <meta name="twitter:creator" content="@Nashtanir" />
     <meta name="twitter:title" content={title} />

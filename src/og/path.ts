@@ -10,5 +10,8 @@ export function ogImagePath(section: OgSection, slug: string): string {
   return `/og/${section}/${slug}.png`;
 }
 
+/** The thumbnail of every page without one of its own: home, about, the section lists. */
+export const OG_DEFAULT_PATH = '/og/default.png';
+
 /** The size link previews are drawn at, in pixels. */
 export const OG_SIZE = { width: 1200, height: 630 } as const;

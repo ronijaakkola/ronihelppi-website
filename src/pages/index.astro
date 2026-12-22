@@ -10,7 +10,7 @@ import LabMocks from '../components/home/LabMocks.astro';
 import HeroPill from '../components/home/HeroPill.astro';
 import { getTitleFromEntry } from '../utils/title';
 import { sortByDateDesc } from '../utils/sortByDate';
-import { personSchema } from '../utils/schemas';
+import { getPersonSchema, personRef } from '../utils/schemas';
 import { contact } from '../data/profile';
 import { heroPictures } from '../utils/hero-pictures';
 
@@ -25,8 +25,10 @@ const schemas = [
     '@type': 'WebSite',
     name: 'Roni Helppi',
     url: 'https://ronihelppi.com',
+    inLanguage: 'en',
+    publisher: { '@id': personRef['@id'] },
   },
-  personSchema,
+  { '@context': 'https://schema.org', ...(await getPersonSchema()) },
 ];
 
 const elsewhere = [

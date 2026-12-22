@@ -3,7 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { OG_SIZE, ogImagePath } from '../../og/path';
 import Icon from '../../components/Icon.astro';
 import LabStage from '../../lab/LabStage';
-import { labEntries, labNeighbours, labPreviewPaths, labSourceUrl, formatLabDate, type LabEntry } from '../../lab';
+import { labEntries, labNeighbours, labPreviewPaths, labDescription, labSourceUrl, formatLabDate, type LabEntry } from '../../lab';
+import { personRef } from '../../utils/schemas';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
 export function getStaticPaths() {
@@ -36,10 +37,10 @@ const schemas = [
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: meta.title,
-    ...(meta.description && { description: meta.description }),
+    description: labDescription(meta),
     datePublished: meta.date.toISOString(),
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageURL },
-    author: { '@type': 'Person', name: 'Roni Helppi', url: 'https://ronihelppi.com' },
+    author: personRef,
     image: new URL(preview.poster, Astro.site).href,
     ...(meta.tags.length && { keywords: meta.tags }),
   },
@@ -48,7 +49,7 @@ const schemas = [
 
 <BaseLayout
   title={meta.title}
-  description={meta.description ?? `${meta.title}, an interaction prototype from Roni Helppi's lab.`}
+  description={labDescription(meta)}
   image={ogImagePath('lab', slug)}
   imageSize={OG_SIZE}
   type="article"

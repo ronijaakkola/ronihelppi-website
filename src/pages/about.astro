@@ -2,31 +2,25 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import HeroBand from '../components/about/HeroBand.astro';
-import { personSchema } from '../utils/schemas';
+import { getPersonSchema } from '../utils/schemas';
 import Icon from '../components/Icon.astro';
 import { experience, contact } from '../data/profile';
 import { yearsOf } from '../data/years';
 
-const profilePageSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfilePage',
-  mainEntity: personSchema,
-};
-
-const aboutPageSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'AboutPage',
-  name: 'About Roni Helppi',
-  url: 'https://ronihelppi.com/about/',
-  about: personSchema,
-};
-
-const schemas = [personSchema, profilePageSchema, aboutPageSchema];
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    name: 'About Roni Helppi',
+    url: 'https://ronihelppi.com/about/',
+    mainEntity: await getPersonSchema(),
+  },
+];
 ---
 
 <BaseLayout
   title="About"
-  description="Senior Product Designer at Reaktor with experience at Gofore, Leadin, and Atostek. Learn about my background, case studies, and how to get in touch."
+  description="Roni Helppi is a Senior Product Designer at Reaktor, working across design and engineering. Background, work experience, and how to get in touch."
   schemas={schemas}
 >
   <main id="main-content" class="main">

@@ -1,109 +1,86 @@
 import { getCollection } from 'astro:content';
 import { getTitleFromEntry } from '../utils/title';
 import { sortByDateDesc } from '../utils/sortByDate';
+import { sortProjects } from '../utils/sortProjects';
+import { llmMarkdown } from '../utils/llm-markdown';
+import { tagName } from '../utils/tag-name';
 import { bio, experience, contact } from '../data/profile';
+import { labDescription, labEntries, labSourceUrl } from '../lab';
 import type { APIContext } from 'astro';
 
-function stripMarkdownToPlainText(body: string): string {
-  return body
-    // Remove aria-hidden asides (decorative pull quotes duplicating body text)
-    .replace(/<aside[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/aside>/g, '')
-    .replace(/^\[toc\]$/gm, '') // Remove the [toc] rendering directive
-    .replace(/!\[\[.*?\]\]/g, '') // Remove Obsidian images
-    .replace(/!\[.*?\]\(.*?\)/g, '') // Remove standard images
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert links to text
-    .replace(/```[\s\S]*?```/g, '') // Remove code blocks
-    .replace(/`([^`]+)`/g, '$1') // Remove inline code markers
-    .replace(/^#{1,6}\s+/gm, '') // Remove heading markers but keep text
-    .replace(/^\s*[-*+]\s+/gm, '- ') // Normalize list markers
-    .replace(/^\s*>\s?/gm, '') // Remove blockquote markers
-    .replace(/\*\*([^*]+)\*\*/g, '$1') // Remove bold
-    .replace(/\*([^*]+)\*/g, '$1') // Remove italic
-    .replace(/~~([^~]+)~~/g, '$1') // Remove strikethrough
-    .replace(/^---$/gm, '') // Remove horizontal rules
-    .replace(/\n{3,}/g, '\n\n') // Collapse multiple newlines
-    .trim();
-}
+const labWriteups = import.meta.glob<string>('../lab/*/description.md', { query: '?raw', import: 'default', eager: true });
+
+const day = (date: Date) => date.toISOString().split('T')[0];
 
 export async function GET(context: APIContext) {
+  const site = context.site!;
   const posts = sortByDateDesc(await getCollection('posts'));
-  const projects = sortByDateDesc(await getCollection('projects'));
+  const projects = sortProjects(await getCollection('projects'));
 
-  const lines: string[] = [];
+  const entry = (title: string, facts: (string | false | undefined)[], body = '') =>
+    [`### ${title}`, '', ...facts.filter(Boolean).map((fact) => `- ${fact}`), '', llmMarkdown(body, site), '', '---', ''];
 
-  lines.push('# Roni Helppi — Full Site Content');
-  lines.push('');
-  lines.push('> This file contains all writing and project content from ronihelppi.com in plain text, intended for LLM ingestion.');
-  lines.push('> For a summary, see https://ronihelppi.com/llms.txt');
-  lines.push('');
-  lines.push(`> Generated: ${new Date().toISOString().split('T')[0]}`);
-  lines.push('');
-
-  // About section
-  lines.push('---');
-  lines.push('');
-  lines.push('## About');
-  lines.push('');
-  lines.push(bio);
-  lines.push('');
-  lines.push('### Experience');
-  lines.push('');
-  for (const entry of experience) {
-    lines.push(`- ${entry.date} — ${entry.role}, ${entry.company}`);
-  }
-  lines.push('');
-  lines.push(`Contact: ${contact.email}`);
-  lines.push(`LinkedIn: ${contact.linkedin}`);
-  lines.push(`GitHub: ${contact.github}`);
-  lines.push(`X: ${contact.x}`);
-  lines.push('');
-
-  // Writing section
-  lines.push('---');
-  lines.push('');
-  lines.push('## Writing');
-  lines.push('');
-
-  for (const post of posts) {
-    const title = getTitleFromEntry(post);
-    const date = post.data.date.toISOString().split('T')[0];
-    const url = new URL(`/writing/${post.id}/`, context.site).href;
-
-    lines.push(`### ${title}`);
-    lines.push('');
-    lines.push(`Date: ${date}`);
-    lines.push(`URL: ${url}`);
-    lines.push(`Summary: ${post.data.description}`);
-    lines.push('');
-    lines.push(stripMarkdownToPlainText(post.body || ''));
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-  }
-
-  // Projects section
-  lines.push('## Projects');
-  lines.push('');
-
-  for (const project of projects) {
-    const title = getTitleFromEntry(project);
-    const date = project.data.date.toISOString().split('T')[0];
-    const url = new URL(`/projects/${project.id}/`, context.site).href;
-
-    lines.push(`### ${title}`);
-    lines.push('');
-    lines.push(`Date: ${date}`);
-    lines.push(`URL: ${url}`);
-    lines.push(`Summary: ${project.data.description}`);
-    if (project.data.tags) {
-      lines.push(`Tags: ${project.data.tags.join(', ')}`);
-    }
-    lines.push('');
-    lines.push(stripMarkdownToPlainText(project.body || ''));
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-  }
+  const lines = [
+    '# Roni Helppi — Full Site Content',
+    '',
+    '> This file contains all writing, projects, and Lab write-ups from ronihelppi.com in Markdown, intended for LLM ingestion.',
+    `> For a summary, see ${new URL('/llms.txt', site).href}`,
+    '',
+    `> Generated: ${day(new Date())}`,
+    '',
+    '---',
+    '',
+    '## About',
+    '',
+    bio,
+    '',
+    '### Experience',
+    '',
+    ...experience.map((item) => `- ${item.date} — ${item.role}, ${item.company}`),
+    '',
+    '### Contact',
+    '',
+    `- Email: ${contact.email}`,
+    `- LinkedIn: ${contact.linkedin}`,
+    `- GitHub: ${contact.github}`,
+    `- X: ${contact.x}`,
+    '',
+    '---',
+    '',
+    '## Writing',
+    '',
+    ...posts.flatMap((post) =>
+      entry(getTitleFromEntry(post), [
+        `Date: ${day(post.data.date)}`,
+        post.data.dateModified && `Updated: ${day(post.data.dateModified)}`,
+        `URL: ${new URL(`/writing/${post.id}/`, site).href}`,
+        `Summary: ${post.data.description}`,
+      ], post.body),
+    ),
+    '## Projects',
+    '',
+    ...projects.flatMap((project) =>
+      entry(getTitleFromEntry(project), [
+        `Date: ${day(project.data.date)}`,
+        `URL: ${new URL(`/projects/${project.id}/`, site).href}`,
+        `Summary: ${project.data.description}`,
+        project.data.tags && `Tags: ${project.data.tags.map(tagName).join(', ')}`,
+        ...(project.data.meta ?? []).map(({ label, value }) => `${label}: ${value}`),
+        ...(project.data.links ?? []).map(({ label, url }) => `${label}: ${url}`),
+      ], project.body),
+    ),
+    '## Lab',
+    '',
+    ...labEntries.flatMap(({ slug, meta }) =>
+      entry(meta.title, [
+        `Date: ${day(meta.date)}`,
+        `URL: ${new URL(`/lab/${slug}/`, site).href}`,
+        `Source: ${labSourceUrl(slug)}`,
+        `Summary: ${labDescription(meta)}`,
+        meta.tags.length > 0 && `Tags: ${meta.tags.join(', ')}`,
+      ], labWriteups[`../lab/${slug}/description.md`]),
+    ),
+  ];
 
   return new Response(lines.join('\n'), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

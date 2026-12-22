@@ -45,6 +45,11 @@ export function labNeighbours(entries: LabEntry[], index: number): { newer: LabE
   return { newer: entries[index - 1] ?? null, older: entries[index + 1] ?? null };
 }
 
+/** What a demo is, in one line, for search results and llms.txt. */
+export function labDescription(meta: LabMeta): string {
+  return meta.description ?? meta.seoDescription ?? `${meta.title}, an interaction prototype from Roni Helppi's lab.`;
+}
+
 export function labSourceUrl(slug: string): string {
   return `${GITHUB_REPO_URL}/tree/master/src/lab/${slug}`;
 }

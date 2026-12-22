@@ -117,8 +117,10 @@ light ring there means the frame was baked into the media.
 
 ## Writing a description
 
-`meta.description` stays a one-liner: it is the list-page blurb and the SEO
-meta description. For anything longer, add `src/lab/<slug>/description.md`.
+`meta.description` stays a one-liner: it is shown on the demo page and doubles as
+the SEO meta description. Most demos leave it out and give `meta.seoDescription`
+instead: one line for search results, link previews and `llms.txt` that is not
+shown on the page. A published demo needs one of the two. For anything longer, add `src/lab/<slug>/description.md`.
 When the file exists the page renders it beneath the stage inside the same
 `.prose-content` styles the writing posts use; when it is absent nothing changes.
 

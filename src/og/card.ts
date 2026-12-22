@@ -5,7 +5,8 @@ import sharp from 'sharp';
 import { OG_SIZE, type OgSection } from './path';
 
 // The social thumbnail of a post, project or Lab demo: the header's logo tile,
-// the site address with the section, and the page title.
+// the site address with the section, and the page title. The site's own card has
+// no section and a line under the title.
 //
 // One image serves every viewer, so it is drawn in the light theme only. The
 // colours are the light values of the tokens named beside them in
@@ -51,7 +52,16 @@ const el = (type: string, props: Record<string, unknown>, children?: unknown): E
   props: children === undefined ? props : { ...props, children },
 });
 
-function card(title: string, section: OgSection): Element {
+// A type, not an interface: Astro's route props need an index signature
+export type OgCard = {
+  title: string;
+  /** Written after the site address. */
+  section?: OgSection;
+  /** A quieter line under the title. */
+  subtitle?: string;
+};
+
+function card({ title, section, subtitle }: OgCard): Element {
   const address = { fontFamily: 'Inter', fontWeight: 500, fontSize: 30, letterSpacing: -0.3 };
   return el(
     'div',
@@ -90,32 +100,37 @@ function card(title: string, section: OgSection): Element {
         ),
         el('div', { style: { display: 'flex', ...address } }, [
           el('span', { style: { color: COLOR.text } }, 'ronihelppi.com'),
-          el('span', { style: { color: COLOR.muted } }, `/${section}`),
+          ...(section ? [el('span', { style: { color: COLOR.muted } }, `/${section}`)] : []),
         ]),
       ]),
-      el(
-        'div',
-        {
-          style: {
-            fontFamily: 'Allo',
-            fontWeight: 500,
-            fontSize: titleFontSize(title),
-            lineHeight: 1.1,
-            letterSpacing: -1.5,
-            color: COLOR.text,
-            textWrap: 'balance',
+      el('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } }, [
+        el(
+          'div',
+          {
+            style: {
+              fontFamily: 'Allo',
+              fontWeight: 500,
+              fontSize: titleFontSize(title),
+              lineHeight: 1.1,
+              letterSpacing: -1.5,
+              color: COLOR.text,
+              textWrap: 'balance',
+            },
           },
-        },
-        title,
-      ),
+          title,
+        ),
+        ...(subtitle
+          ? [el('div', { style: { fontFamily: 'Inter', fontWeight: 500, fontSize: 36, letterSpacing: -0.5, color: COLOR.muted } }, subtitle)]
+          : []),
+      ]),
     ],
   );
 }
 
 /** Draws a page's social thumbnail as a PNG. */
-export async function renderOgImage({ title, section }: { title: string; section: OgSection }): Promise<Buffer> {
+export async function renderOgImage(content: OgCard): Promise<Buffer> {
   // Satori takes React elements; these plain objects have the same shape
-  const svg = await satori(card(title, section) as unknown as Parameters<typeof satori>[0], {
+  const svg = await satori(card(content) as unknown as Parameters<typeof satori>[0], {
     ...OG_SIZE,
     fonts: FONTS,
   });
