@@ -67,6 +67,19 @@ function idsAndClasses(html: string): Set<string> {
   return names;
 }
 
+/** The attributes of every <img> on the page. */
+function images(html: string): Record<string, string>[] {
+  const found: Record<string, string>[] = [];
+  const walk = (node: DefaultTreeAdapterTypes.Node) => {
+    if ('tagName' in node && node.tagName === 'img') {
+      found.push(Object.fromEntries(node.attrs.map((a) => [a.name, a.value])));
+    }
+    if ('childNodes' in node) node.childNodes.forEach(walk);
+  };
+  walk(parse(html));
+  return found;
+}
+
 /** Every link on the page: its address and its text. */
 function links(html: string): { href: string; text: string }[] {
   const textOf = (node: DefaultTreeAdapterTypes.Node): string => {
@@ -403,7 +416,55 @@ describe('Build Output Validation', () => {
     });
   });
 
+  describe('Image sizes', () => {
+    /** Every project and post page, as [path, html]. */
+    async function articlePages(): Promise<[string, string][]> {
+      const pages: [string, string][] = [];
+      for (const section of ['projects', 'writing']) {
+        const entries = await readdir(join(distPath, section), { withFileTypes: true });
+        for (const entry of entries.filter((e) => e.isDirectory())) {
+          const file = join(section, entry.name, 'index.html');
+          pages.push([file, await readFile(join(distPath, file), 'utf-8')]);
+        }
+      }
+      return pages;
+    }
+
+    it('offers every article picture in several widths', async () => {
+      // The cover and the pictures in the text; the lightbox's own <img> has no src yet.
+      const pictures = (await articlePages()).flatMap(([file, html]) =>
+        images(html).filter((img) => img.src).map((img) => ({ file, ...img }) as Record<string, string>),
+      );
+      expect(pictures.length).toBeGreaterThan(0);
+      for (const picture of pictures) {
+        const label = `${picture.file}: ${picture.src}`;
+        expect(picture.srcset?.split(', ').length, label).toBeGreaterThan(1);
+        expect(picture.sizes, label).toBeTruthy();
+      }
+    });
+
+    it('uses no CSS variable in a sizes attribute', async () => {
+      // Browsers drop a size they can't parse, and var() is one: phones then
+      // fall through to the desktop size.
+      const files = (await readdir(distPath, { recursive: true })).filter((f) => f.endsWith('.html'));
+      const sizes = (await Promise.all(files.map(async (f) => images(await readFile(join(distPath, f), 'utf-8')))))
+        .flat()
+        .flatMap((img) => img.sizes ?? []);
+      expect(sizes.length).toBeGreaterThan(0);
+      for (const value of sizes) expect(value).not.toContain('var(');
+    });
+  });
+
   describe('Static Assets', () => {
+    it('no page or stylesheet loads a font from Google', async () => {
+      // Small stylesheets are inlined into the pages, so check both.
+      const files = (await readdir(distPath, { recursive: true })).filter((f) => /\.(html|css)$/.test(f));
+      expect(files.length).toBeGreaterThan(0);
+      for (const file of files) {
+        expect(await readFile(join(distPath, file), 'utf-8'), file).not.toContain('fonts.googleapis.com');
+      }
+    });
+
     it('favicon exists', async () => {
       const faviconPath = join(distPath, 'favicon.svg');
       await expect(access(faviconPath)).resolves.not.toThrow();

@@ -87,7 +87,7 @@ const schemas = [
             query is the one that switches the shell's ratio below. */}
         <picture>
           {meta.phoneAspectRatio && <source media="(max-width: 600px)" srcset={preview.posterPhone} />}
-          <img class="lab-shell-poster" src={preview.poster} alt="" />
+          <img class="lab-shell-poster" src={preview.poster} alt="" fetchpriority="high" />
         </picture>
       </div>
 

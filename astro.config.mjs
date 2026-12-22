@@ -7,6 +7,7 @@ import { remarkObsidianImages } from './src/utils/remark-obsidian-images';
 import rehypeExternalLinks from 'rehype-external-links';
 import { rehypeExternalLinkPunctuation } from './src/utils/rehype-external-link-punctuation';
 import { rehypeCodeBlocks } from './src/utils/rehype-code-blocks';
+import { rehypeArticleImages } from './src/utils/rehype-article-images';
 import { rehypeImageFigure } from './src/utils/rehype-image-figure';
 import { rehypeHeadingLinks } from './src/utils/rehype-heading-links';
 import { rehypeTableScroll } from './src/utils/rehype-table-scroll';
@@ -78,6 +79,7 @@ export default defineConfig({
       remarkPlugins: [remarkObsidianImages, remarkCodeTitle, remarkToc],
       rehypePlugins: [
         rehypeCodeBlocks,
+        rehypeArticleImages,
         rehypeImageFigure,
         rehypeTableScroll,
         rehypeHeadingLinks,
