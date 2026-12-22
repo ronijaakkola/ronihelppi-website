@@ -23,6 +23,19 @@ function metaContent(html: string, attr: string, value: string): string | undefi
   return walk(parse(html));
 }
 
+/** Every JSON-LD block on the page, parsed. */
+function jsonLd(html: string): Record<string, any>[] {
+  const found: Record<string, any>[] = [];
+  const walk = (node: DefaultTreeAdapterTypes.Node) => {
+    if ('tagName' in node && node.tagName === 'script' && node.attrs.some((a) => a.name === 'type' && a.value === 'application/ld+json')) {
+      found.push(JSON.parse(node.childNodes.map((c) => ('value' in c ? c.value : '')).join('')));
+    }
+    if ('childNodes' in node) node.childNodes.forEach(walk);
+  };
+  walk(parse(html));
+  return found;
+}
+
 /** The text of the page's <title>. */
 function titleText(html: string): string | undefined {
   const walk = (node: DefaultTreeAdapterTypes.Node): string | undefined => {
@@ -608,6 +621,113 @@ describe('Build Output Validation', () => {
     });
   });
 
+  describe('Search and agent metadata', () => {
+    const read = (path: string) => readFile(join(distPath, path), 'utf-8');
+    const pagesIn = async (section: string) =>
+      (await readdir(join(distPath, section), { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
+    const guide = 'writing/a-practical-guide-to-writing-your-own-obsidian-skills';
+
+    it('dates every post, project and demo in the sitemap, and each section by its newest page', async () => {
+      const sitemap = await read('sitemap-0.xml');
+      const lastmod = new Map(
+        [...sitemap.matchAll(/<url><loc>https:\/\/ronihelppi\.com\/(.*?)<\/loc>(?:<lastmod>(.*?)<\/lastmod>)?/g)].map((m) => [m[1], m[2]]),
+      );
+      for (const section of ['writing', 'projects', 'lab']) {
+        const dates: string[] = [];
+        for (const slug of await pagesIn(section)) {
+          const html = await read(`${section}/${slug}/index.html`);
+          const expected =
+            metaContent(html, 'property', 'article:modified_time') ?? metaContent(html, 'property', 'article:published_time');
+          expect(expected, slug).toBeTruthy();
+          expect(lastmod.get(`${section}/${slug}/`), slug).toBe(expected);
+          dates.push(expected!);
+        }
+        expect(lastmod.get(`${section}/`), section).toBe(dates.sort().at(-1));
+      }
+      // No date is known for these, so none is claimed
+      expect(lastmod.has('about/')).toBe(true);
+      expect(lastmod.get('about/')).toBeUndefined();
+    });
+
+    it('gives an edited post its modified time', async () => {
+      const html = await read(`${guide}/index.html`);
+      const post = jsonLd(html).find((s) => s['@type'] === 'BlogPosting')!;
+      expect(post.dateModified).not.toBe(post.datePublished);
+      expect(metaContent(html, 'property', 'article:modified_time')).toBe(post.dateModified);
+    });
+
+    it('lists every post, project and demo by name in llms.txt and llms-full.txt', async () => {
+      const [index, full] = [await read('llms.txt'), await read('llms-full.txt')];
+      for (const section of ['writing', 'projects', 'lab']) {
+        for (const slug of await pagesIn(section)) {
+          const title = metaContent(await read(`${section}/${slug}/index.html`), 'property', 'og:title');
+          // Posts and projects link to their markdown twin, demos to their page
+          const path = section === 'lab' ? `${section}/${slug}/` : `${section}/${slug}.md`;
+          expect(index).toContain(`- [${title}](https://ronihelppi.com/${path}): `);
+          expect(full).toContain(`### ${title}\n`);
+          expect(full).toContain(`URL: https://ronihelppi.com/${section}/${slug}/`);
+        }
+      }
+    });
+
+    it('keeps code samples and links in llms-full.txt', async () => {
+      const [full, source] = [await read('llms-full.txt'), await read(`${guide}.md`)];
+      const samples = source.match(/^```[\s\S]*?^```/gm) ?? [];
+      expect(samples.length).toBeGreaterThan(0);
+      for (const sample of samples) expect(full).toContain(sample);
+      expect(full).toMatch(/\[[^\]]+\]\(https:\/\//);
+    });
+
+    it('names the current page in its breadcrumb by its title', async () => {
+      const last = async (path: string) =>
+        jsonLd(await read(path)).find((s) => s['@type'] === 'BreadcrumbList')!.itemListElement.at(-1).name;
+      expect(await last('projects/resokill/index.html')).toBe('RESOKILL');
+      expect(await last(`${guide}/index.html`)).toBe('A practical guide to writing your own Obsidian skills');
+    });
+
+    it('describes one person, by one id, with a portrait that was built', async () => {
+      const id = 'https://ronihelppi.com/#person';
+      const home = jsonLd(await read('index.html')).filter((s) => s['@type'] === 'Person');
+      expect(home).toHaveLength(1);
+      expect(home[0]['@id']).toBe(id);
+      expect(home[0].image).not.toContain('/og/');
+      await access(join(distPath, new URL(home[0].image).pathname));
+
+      const about = jsonLd(await read('about/index.html'));
+      expect(about.filter((s) => s['@type'] !== 'BreadcrumbList')).toHaveLength(1);
+      expect(about.find((s) => s['@type'] === 'ProfilePage')!.mainEntity['@id']).toBe(id);
+
+      const post = jsonLd(await read(`${guide}/index.html`)).find((s) => s['@type'] === 'BlogPosting')!;
+      expect(post.author['@id']).toBe(id);
+    });
+
+    it('writes project keywords without the tag mark', async () => {
+      for (const slug of await pagesIn('projects')) {
+        const work = jsonLd(await read(`projects/${slug}/index.html`)).find((s) => s['@type'] === 'CreativeWork')!;
+        expect(work.keywords.length, slug).toBeGreaterThan(0);
+        for (const keyword of work.keywords) expect(keyword).not.toContain('#');
+      }
+    });
+
+    it('keeps the error page out of search results', async () => {
+      const html = await read('404.html');
+      expect(metaContent(html, 'name', 'robots')).toBe('noindex');
+      expect(jsonLd(html)).toEqual([]);
+    });
+
+    it('shares pages without their own thumbnail under the generated site card', async () => {
+      for (const page of ['about', 'contact', 'writing', 'projects', 'lab']) {
+        expect(metaContent(await read(`${page}/index.html`), 'property', 'og:image'), page).toBe('https://ronihelppi.com/og/default.png');
+      }
+      const html = await read('index.html');
+      expect(metaContent(html, 'property', 'og:image')).toBe('https://ronihelppi.com/og/default.png');
+      const meta = await sharp(join(distPath, 'og/default.png')).metadata();
+      expect(metaContent(html, 'property', 'og:image:width')).toBe(String(meta.width));
+      expect(metaContent(html, 'property', 'og:image:height')).toBe(String(meta.height));
+      expect(metaContent(html, 'name', 'twitter:card')).toBe('summary_large_image');
+    });
+  });
+
   describe('Link previews', () => {
     it.each([
       ['index.html', 'Roni Helppi', 'Roni Helppi'],
@@ -667,6 +787,8 @@ describe('Build Output Validation', () => {
         'Google-Extended',
         'anthropic-ai',
         'ClaudeBot',
+        'Claude-User',
+        'Claude-SearchBot',
         'CCBot',
         'PerplexityBot',
         'Bytespider',
@@ -702,7 +824,7 @@ describe('Build Output Validation', () => {
         expect(metaContent(await read(path), 'name', 'robots'), path).toBe('noindex');
       }
       // A page that is listed has no such tag
-      expect(metaContent(await read('about/index.html'), 'name', 'robots')).toBeUndefined();
+      expect(metaContent(await read('about/index.html'), 'name', 'robots')).toBe('max-image-preview:large');
 
       const sitemap = await read('sitemap-0.xml');
       expect(sitemap).toContain('https://ronihelppi.com/about/');

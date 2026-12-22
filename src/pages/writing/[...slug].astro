@@ -9,6 +9,7 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import HeadingRail from '../../components/HeadingRail.astro';
 import { readTime } from '../../utils/readTime';
 import { getTitleFromEntry } from '../../utils/title';
+import { personRef } from '../../utils/schemas';
 import { extractH2Headings } from '../../utils/extract-headings';
 
 export async function getStaticPaths() {
@@ -68,16 +69,8 @@ const schemas = [
       '@type': 'WebPage',
       '@id': postURL,
     },
-    author: {
-      '@type': 'Person',
-      name: 'Roni Helppi',
-      url: 'https://ronihelppi.com',
-    },
-    publisher: {
-      '@type': 'Person',
-      name: 'Roni Helppi',
-      url: 'https://ronihelppi.com',
-    },
+    author: personRef,
+    publisher: personRef,
     ...(heroImageUrl && { image: new URL(heroImageUrl, Astro.site).href }),
     ...(post.data.tags && { keywords: post.data.tags }),
   },
@@ -91,6 +84,7 @@ const schemas = [
   imageSize={OG_SIZE}
   type="article"
   publishedTime={post.data.date.toISOString()}
+  modifiedTime={post.data.dateModified?.toISOString()}
   schemas={schemas}
   mdPath={`/writing/${post.id}.md`}
 >

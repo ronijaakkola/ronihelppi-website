@@ -58,6 +58,7 @@ npm run check
 │   │   ├── rehype-table-scroll.test.ts       # Tables get a scroll wrapper
 │   │   ├── rehype-article-images.test.ts     # Markdown pictures get the article widths and sizes
 │   │   ├── content-slugs.test.ts             # Filenames that would share one slug
+│   │   ├── llm-markdown.test.ts              # Markdown bodies made ready for llms-full.txt
 │   │   ├── sortByDate.test.ts                # Date sorting tests
 │   │   ├── readTime.test.ts                  # Read time calculation tests
 │   │   ├── title.test.ts                     # Title extraction tests
@@ -91,15 +92,16 @@ npm run check
 
 ## What's Tested
 
-### Unit Tests (240 tests)
+### Unit Tests (253 tests)
 - **Remark Plugin** (16 tests): Obsidian image syntax transformation
 - **Article images** (3 tests): markdown pictures that Astro processes get widths and sizes, others are left alone
 - **Content Authoring** (1 test): post hero images use relative paths. The collection schemas themselves are validated by `astro build` / `astro check` against the real content
 - **Utility Functions** (41 tests): sortByDate, readTime, title extraction, the home project row order, the hero pill swap, experience years
-- **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/`
-- **Social thumbnails** (7 tests): the card is a 1200×630 PNG, draws the title and the section, steps the title size down for long titles and keeps its padding clear
+- **Lab completeness** (1 test per demo folder + 1 per published demo): each `meta.ts` has a component LabStage can load, and each published demo has its preview assets in `public/` and a line for search results
+- **llms-full.txt markdown** (6 tests): headings, embeds and links are adapted, fenced code is left as written
+- **Social thumbnails** (8 tests): the card is a 1200×630 PNG, draws the title and the section, steps the title size down for long titles and keeps its padding clear
 
-### Build Validation Tests (60 tests)
+### Build Validation Tests (69 tests)
 - HTML structure and file generation
 - Dynamic route generation for posts, projects and Lab demos (including that a demo's `post` names a built post)
 - Image path validation
@@ -108,7 +110,8 @@ npm run check
 - DOCTYPE and tag closure validation
 - Favicons: the SVG carries its dark-scheme colours, the `.ico` and touch icon exist
 - Titles: each kind of page is shared under its own name (`og:title`, `twitter:title`) and titled `<name> | Roni Helppi` in the browser
-- Social thumbnails: every post, project and Lab demo page names its own generated card in `og:image` and `twitter:image`, and that PNG was built at 1200×630
+- Social thumbnails: every post, project and Lab demo page names its own generated card in `og:image` and `twitter:image`, and that PNG was built at 1200×630; every other page shares the generated site card
+- Search and agent metadata: `lastmod` in the sitemap matches each page's own dates, `llms.txt` and `llms-full.txt` list every post, project and demo, one Person in the structured data, breadcrumbs by title, the 404 page `noindex`
 - Hidden pages (`src/pages/hidden/`): every one marked `noindex`, left out of the sitemap, without the site header and footer, listed at `/hidden` under its own title, and linked from no page outside `/hidden`
 
 ### E2E Tests (305 tests)

@@ -14,7 +14,7 @@ const schemas = [
     '@type': 'CollectionPage',
     name: 'Writing',
     url: 'https://ronihelppi.com/writing/',
-    description: 'Articles by Roni Helppi on design, technology, AI, and creative work.',
+    description: 'Articles by Roni Helppi on design, software, and AI tooling.',
     hasPart: posts.map((post) => ({
       '@type': 'BlogPosting',
       headline: getTitleFromEntry(post),
@@ -26,7 +26,7 @@ const schemas = [
 
 <BaseLayout
   title="Writing"
-  description="Thoughts on design, technology, and creative work. Articles about UX design, software development, and the intersection of digital and physical."
+  description="Articles by Roni Helppi on design, software, and AI tooling: practical guides, and write-ups of things built along the way."
   schemas={schemas}
 >
   <main id="main-content" class="main">

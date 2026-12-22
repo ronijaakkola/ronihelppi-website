@@ -5,10 +5,11 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 import { getTitleFromEntry } from '../../utils/title';
 import { sortProjects } from '../../utils/sortProjects';
+import { tagName } from '../../utils/tag-name';
 
 const projects = sortProjects(await getCollection('projects'));
 
-const getCategoryFromTag = (tag: string) => tag.replace('#', '').toLowerCase();
+const getCategoryFromTag = (tag: string) => tagName(tag).toLowerCase();
 
 // Filters come from the content tags: "All" first, then the categories A–Z
 const categoryCounts = new Map<string, number>();
@@ -32,7 +33,7 @@ const schemas = [
     '@type': 'CollectionPage',
     name: 'Projects',
     url: 'https://ronihelppi.com/projects/',
-    description: 'Selected projects and case studies by Roni Helppi across UX design, games, and creative technology.',
+    description: 'Apps, games, and experiments by Roni Helppi.',
     hasPart: projects.map((item) => ({
       '@type': 'CreativeWork',
       name: getTitleFromEntry(item),
@@ -44,7 +45,7 @@ const schemas = [
 
 <BaseLayout
   title="Projects"
-  description="Selected projects and case studies in UX design, game development, and creative technology. Explore my portfolio of design work."
+  description="Apps, games, and experiments designed and built by Roni Helppi, with notes on how each one was made and what it taught."
   schemas={schemas}
 >
   <main id="main-content" class="main">

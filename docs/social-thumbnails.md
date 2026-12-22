@@ -2,7 +2,7 @@
 
 Every post, project and published Lab demo gets its own link preview image, drawn at build time: the header's logo tile, `ronihelppi.com/<section>` and the page title, 1200×630, in the light theme.
 
-Nothing needs doing for new content. The build writes `dist/og/<section>/<slug>.png` and the page's `og:image` and `twitter:image` point at it. Other pages (home, about, the section lists) keep `public/og-default.png`.
+Nothing needs doing for new content. The build writes `dist/og/<section>/<slug>.png` and the page's `og:image` and `twitter:image` point at it. Other pages (home, about, the section lists) share the site's own card, `/og/default.png`: the same design with the name and "Designer & Engineer". Its text is in `src/pages/og/[...path].png.ts`.
 
 ## Where things are
 

@@ -51,6 +51,12 @@ describe('renderOgImage', () => {
     expect(a.equals(b)).toBe(false);
   });
 
+  it('draws the line under the title when there is one', async () => {
+    const without = await renderOgImage({ title: 'Same title' });
+    const withLine = await renderOgImage({ title: 'Same title', subtitle: 'A line' });
+    expect(without.equals(withLine)).toBe(false);
+  });
+
   it('draws the section path: the same title differs between sections', async () => {
     const a = await renderOgImage({ title: 'Same title', section: 'writing' });
     const b = await renderOgImage({ title: 'Same title', section: 'lab' });

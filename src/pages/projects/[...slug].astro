@@ -9,6 +9,8 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { sortProjects } from '../../utils/sortProjects';
 import { getTitleFromEntry } from '../../utils/title';
+import { personRef } from '../../utils/schemas';
+import { tagName } from '../../utils/tag-name';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -43,13 +45,9 @@ const schemas = [
       '@type': 'WebPage',
       '@id': projectURL,
     },
-    author: {
-      '@type': 'Person',
-      name: 'Roni Helppi',
-      url: 'https://ronihelppi.com',
-    },
+    author: personRef,
     image: new URL(item.data.coverImage.src, Astro.site).href,
-    ...(item.data.tags && { keywords: item.data.tags }),
+    ...(item.data.tags && { keywords: item.data.tags.map(tagName) }),
   },
 ];
 ---

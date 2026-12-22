@@ -19,6 +19,10 @@ describe('every lab demo is complete', () => {
     }
   });
 
+  it.each(labEntries.map((e) => [e.slug, e.meta] as const))('%s (published) has a line for search results', (slug, meta) => {
+    expect(meta.description ?? meta.seoDescription, `description or seoDescription in src/lab/${slug}/meta.ts`).toBeTruthy();
+  });
+
   it.each(labEntries.filter((e) => e.meta.phoneAspectRatio).map((e) => e.slug))(
     '%s (phone layout) has its phone poster',
     (slug) => {

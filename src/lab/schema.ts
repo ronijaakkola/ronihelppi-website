@@ -6,6 +6,11 @@ export const labMetaSchema = z.object({
   title: z.string().min(1),
   /** Shown under the demo when present. Most demos need none. */
   description: z.string().min(1).optional(),
+  /**
+   * One line for search results, link previews and llms.txt, never shown on the
+   * page. A published demo without a `description` needs it.
+   */
+  seoDescription: z.string().min(1).optional(),
   date: z.coerce.date(),
   published: z.boolean(),
   tags: z.array(z.string()).default([]),
