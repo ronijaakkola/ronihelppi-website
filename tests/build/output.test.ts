@@ -39,6 +39,38 @@ function titleText(html: string): string | undefined {
   return walk(parse(html));
 }
 
+/** The ids and class names used anywhere on the page. */
+function idsAndClasses(html: string): Set<string> {
+  const names = new Set<string>();
+  const walk = (node: DefaultTreeAdapterTypes.Node) => {
+    if ('attrs' in node) {
+      for (const { name, value } of node.attrs) {
+        if (name === 'id' || name === 'class') value.split(/\s+/).forEach((v) => names.add(v));
+      }
+    }
+    if ('childNodes' in node) node.childNodes.forEach(walk);
+  };
+  walk(parse(html));
+  return names;
+}
+
+/** Every link on the page: its address and its text. */
+function links(html: string): { href: string; text: string }[] {
+  const textOf = (node: DefaultTreeAdapterTypes.Node): string => {
+    if (node.nodeName === '#text' && 'value' in node) return node.value;
+    return 'childNodes' in node ? node.childNodes.map(textOf).join('') : '';
+  };
+  const found: { href: string; text: string }[] = [];
+  const walk = (node: DefaultTreeAdapterTypes.Node) => {
+    if ('tagName' in node && node.tagName === 'a') {
+      found.push({ href: node.attrs.find((a) => a.name === 'href')?.value ?? '', text: textOf(node) });
+    }
+    if ('childNodes' in node) node.childNodes.forEach(walk);
+  };
+  walk(parse(html));
+  return found;
+}
+
 describe('Build Output Validation', () => {
   const distPath = join(process.cwd(), 'dist');
 
@@ -589,16 +621,57 @@ describe('Build Output Validation', () => {
   });
 
   describe('Hidden pages', () => {
-    it('builds the 3D SVG prototype, kept out of search results and the sitemap', async () => {
-      const page = await readFile(join(distPath, 'hidden/prototypes/3d-svg-prototype/index.html'), 'utf-8');
-      expect(metaContent(page, 'name', 'robots')).toBe('noindex');
-      expect(titleText(page)).toBe('3D SVG | Roni Helppi');
-      // A page that is listed has no such tag
-      expect(metaContent(await readFile(join(distPath, 'about/index.html'), 'utf-8'), 'name', 'robots')).toBeUndefined();
+    const hiddenPages = async () =>
+      (await readdir(join(distPath, 'hidden'), { recursive: true }))
+        .filter((path) => path.endsWith('index.html'))
+        .map((path) => join('hidden', path))
+        .sort();
+    const read = (path: string) => readFile(join(distPath, path), 'utf-8');
 
-      const sitemap = await readFile(join(distPath, 'sitemap-0.xml'), 'utf-8');
+    it('builds the list and the 3D SVG prototype', async () => {
+      expect(await hiddenPages()).toEqual(
+        expect.arrayContaining(['hidden/index.html', 'hidden/prototypes/3d-svg-prototype/index.html'])
+      );
+      expect(titleText(await read('hidden/index.html'))).toBe('Hidden pages | Roni Helppi');
+      expect(titleText(await read('hidden/prototypes/3d-svg-prototype/index.html'))).toBe('3D SVG | Roni Helppi');
+    });
+
+    it('keeps every hidden page out of search results and the sitemap', async () => {
+      for (const path of await hiddenPages()) {
+        expect(metaContent(await read(path), 'name', 'robots'), path).toBe('noindex');
+      }
+      // A page that is listed has no such tag
+      expect(metaContent(await read('about/index.html'), 'name', 'robots')).toBeUndefined();
+
+      const sitemap = await read('sitemap-0.xml');
       expect(sitemap).toContain('https://ronihelppi.com/about/');
-      expect(sitemap).not.toContain('/hidden/');
+      expect(sitemap).not.toMatch(/\/hidden\b/);
+    });
+
+    it('lists every other hidden page at /hidden, under its own title', async () => {
+      const others = (await hiddenPages()).filter((path) => path !== 'hidden/index.html');
+      const expected = await Promise.all(
+        others.map(async (path) => ({
+          href: `/${path.replace('/index.html', '')}`,
+          title: metaContent(await read(path), 'property', 'og:title'),
+        }))
+      );
+      const listed = links(await read('hidden/index.html'));
+      expect(listed.map(({ href }) => href).sort()).toEqual(expected.map(({ href }) => href));
+      for (const { href, title } of expected) {
+        expect(listed.find((link) => link.href === href)?.text).toContain(title);
+      }
+    });
+
+    it('leaves the site header, footer, menu and contact dialog off every hidden page', async () => {
+      const siteParts = ['header', 'mobile-menu', 'site-footer', 'contact-dialog', 'skip-link'];
+      const found = async (path: string) => {
+        const names = idsAndClasses(await read(path));
+        return siteParts.filter((part) => names.has(part));
+      };
+      for (const path of await hiddenPages()) expect(await found(path), path).toEqual([]);
+      // The names still match something on a listed page
+      expect(await found('about/index.html')).toEqual(siteParts);
     });
 
     it('no other page links to a hidden page', async () => {
@@ -608,7 +681,7 @@ describe('Build Output Validation', () => {
           const fullPath = join(dir, entry.name);
           if (entry.isDirectory()) {
             if (fullPath !== join(distPath, 'hidden')) await walk(fullPath);
-          } else if (/\.(html|xml|txt|md)$/.test(entry.name) && (await readFile(fullPath, 'utf-8')).includes('/hidden/')) {
+          } else if (/\.(html|xml|txt|md)$/.test(entry.name) && /\/hidden\b/.test(await readFile(fullPath, 'utf-8'))) {
             linked.push(fullPath);
           }
         }
