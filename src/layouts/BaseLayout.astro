@@ -260,7 +260,7 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
   </head>
   <body>
     {!bare && <a href="#main-content" class="skip-link">Skip to main content</a>}
-    <div class="site-wrapper">
+    <div class:list={['site-wrapper', { 'site-wrapper--bare': bare }]}>
       {!bare && <Header />}
       <slot />
       {!bare && <footer class="site-footer">
@@ -304,6 +304,13 @@ const allSchemas = [...schemas, ...(breadcrumbSchema ? [breadcrumbSchema] : [])]
 
   .skip-link:focus {
     top: 12px;
+  }
+
+  /* No header above or footer below: the page keeps its own distance from the
+     screen edges */
+  .site-wrapper--bare .main {
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
 
   .site-footer {

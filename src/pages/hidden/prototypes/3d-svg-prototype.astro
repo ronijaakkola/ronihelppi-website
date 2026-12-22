@@ -1,27 +1,24 @@
 ---
-// A hidden page: nothing links here, it is kept out of search results and the sitemap,
+// A hidden page: only the list at /hidden links here, it is kept out of search results and the sitemap,
 // and it is `bare`, without the site's header and footer.
 // A prototype of the product options motor drawn in SVG at any turn.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Turntable from '../../../prototypes/3d-svg/Turntable';
+
+/** The page's name, also in the list at /hidden. */
+export const title = '3D SVG';
 ---
 
-<BaseLayout title="3D SVG" description="A prototype: an isometric SVG drawing of a motor that turns, with a step for each part." noindex bare>
+<BaseLayout title={title} description="A prototype: an isometric SVG drawing of a motor that turns, with a step for each part." noindex bare>
   <main id="main-content" class="main">
     <div class="layout">
-      <h1 class="title">3D SVG</h1>
+      <h1 class="title">{title}</h1>
       <Turntable client:only="react" />
     </div>
   </main>
 </BaseLayout>
 
 <style>
-  .main {
-    /* No header above, so the page keeps its own distance from the top edge */
-    padding-top: calc(24px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  }
-
   /* Small, so the stage and its controls fit a phone without scrolling */
   .title {
     margin: 0;

@@ -37,7 +37,7 @@ export default defineConfig({
     defaultStrategy: 'viewport',
   },
   integrations: [
-    // Pages under /hidden/ are reached by their address only
+    // Hidden pages, /hidden itself included, are reached by their address only
     sitemap({ filter: (page) => !page.includes('/hidden/') }),
     react(),
     heroPicturesTool(),
