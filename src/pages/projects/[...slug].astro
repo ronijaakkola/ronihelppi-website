@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { OG_SIZE, ogImagePath } from '../../og/path';
+import { ARTICLE_IMAGE_SIZES, ARTICLE_IMAGE_WIDTHS } from '../../utils/article-images';
 import Icon from '../../components/Icon.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
@@ -82,8 +83,8 @@ const schemas = [
             src={item.data.coverImage}
             alt={item.data.coverImageAlt || `Cover image for ${title}`}
             class="cover-image"
-            widths={[600, 880, 1200, 1760]}
-            sizes="(max-width: 960px) calc(100vw - 2 * var(--page-gutter)), 880px"
+            widths={ARTICLE_IMAGE_WIDTHS}
+            sizes={ARTICLE_IMAGE_SIZES}
             format="webp"
             quality={82}
             loading="eager"
