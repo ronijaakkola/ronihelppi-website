@@ -11,6 +11,8 @@
   background: #191919;
   color: #8e8e93;
   font: 500 13px/20px 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+  /* The font shorthand resets the body's alternates (src/styles/global.css) */
+  font-feature-settings: 'cv08', 'cv05', 'cv03', 'cv04', 'cv06';
   letter-spacing: -0.01em;
 }
 
