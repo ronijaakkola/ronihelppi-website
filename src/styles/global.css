@@ -194,8 +194,8 @@
   src: url('/fonts/allo-500-rond40-latin.woff2') format('woff2');
 }
 
-/* Inter 4 variable, Latin subset (@fontsource-variable/inter 5.3.2,
-   SIL OFL 1.1, public/fonts/inter-OFL.txt). */
+/* Inter 4 variable (SIL OFL 1.1, public/fonts/inter-OFL.txt), cut to Latin by
+   scripts/subset-inter.py. */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -318,7 +318,9 @@ body {
   color: var(--color-text);
   background-color: var(--color-bg);
   min-height: 100svh;
-  font-feature-settings: 'cv11', 'ss03';
+  /* Clearer I and l (AI and Al differ), open 6 and 9, simpler u. The font
+     file only has the alternates scripts/subset-inter.py keeps. */
+  font-feature-settings: 'cv08', 'cv05', 'cv03', 'cv04', 'cv06';
 }
 
 /* Pretty wrapping is for reading text only. */
@@ -381,6 +383,14 @@ a,
 button,
 [role='button'] {
   touch-action: manipulation;
+}
+
+/* Browsers reset these on form controls; keep the body's alternates */
+button,
+input,
+select,
+textarea {
+  font-feature-settings: inherit;
 }
 
 /* A long press on a control doesn't select its label */
